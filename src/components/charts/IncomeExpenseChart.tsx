@@ -16,8 +16,8 @@ export function IncomeExpenseChart({ months, height = 240 }: { months: MonthTota
     <div>
       <ChartLegend
         items={[
-          { label: 'Ingresos', color: c.income },
-          { label: 'Gastos', color: c.expense },
+          { label: 'Te entró', color: c.income },
+          { label: 'Gastaste', color: c.expense },
         ]}
       />
       <div role="img" aria-label="Gráfica de ingresos y gastos por mes">
@@ -39,9 +39,9 @@ export function IncomeExpenseChart({ months, height = 240 }: { months: MonthTota
                 const d = payload[0].payload as Datum
                 return (
                   <TooltipBox title={formatMonth(d.month)}>
-                    <TooltipRow color={c.income} label="Ingresos" value={formatCOP(d.income)} />
-                    <TooltipRow color={c.expense} label="Gastos" value={formatCOP(d.expense)} />
-                    <TooltipRow label="Balance" value={formatCOP(d.income - d.expense)} strong />
+                    <TooltipRow color={c.income} label="Te entró" value={formatCOP(d.income)} />
+                    <TooltipRow color={c.expense} label="Gastaste" value={formatCOP(d.expense)} />
+                    <TooltipRow label="Te sobró" value={formatCOP(d.income - d.expense)} strong />
                   </TooltipBox>
                 )
               }}
@@ -57,7 +57,7 @@ export function IncomeExpenseChart({ months, height = 240 }: { months: MonthTota
 
 export function ChartLegend({ items }: { items: { label: string; color: string }[] }) {
   return (
-    <ul className="mb-2 flex gap-4 text-xs text-slate-600 dark:text-slate-400">
+    <ul className="mb-2 flex gap-4 text-xs font-semibold text-muted">
       {items.map((i) => (
         <li key={i.label} className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: i.color }} />
@@ -70,8 +70,8 @@ export function ChartLegend({ items }: { items: { label: string; color: string }
 
 export function TooltipBox({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="min-w-48 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg dark:border-slate-700 dark:bg-slate-900">
-      <p className="mb-1.5 font-semibold text-slate-900 dark:text-slate-100">{title}</p>
+    <div className="min-w-48 rounded-[14px] bg-float px-3 py-2 text-xs shadow-pop">
+      <p className="mb-1.5 font-semibold text-fg">{title}</p>
       <div className="space-y-1">{children}</div>
     </div>
   )
@@ -79,12 +79,12 @@ export function TooltipBox({ title, children }: { title: string; children: React
 
 export function TooltipRow({ color, label, value, strong }: { color?: string; label: string; value: string; strong?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-4 text-slate-600 dark:text-slate-300">
+    <div className="flex items-center justify-between gap-4 text-muted">
       <span className="flex items-center gap-1.5">
         {color ? <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: color }} /> : <span className="w-2" />}
         {label}
       </span>
-      <span className={`tabular-nums ${strong ? 'font-semibold text-slate-900 dark:text-slate-100' : ''}`}>{value}</span>
+      <span className={`tabular-nums ${strong ? 'font-semibold text-fg' : ''}`}>{value}</span>
     </div>
   )
 }

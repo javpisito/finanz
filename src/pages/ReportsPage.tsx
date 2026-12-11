@@ -4,7 +4,7 @@ import { CategoryBars } from '../components/charts/CategoryBars'
 import { IncomeExpenseChart } from '../components/charts/IncomeExpenseChart'
 import { ChevronLeftIcon, ChevronRightIcon } from '../components/Icons'
 import { MonthPicker } from '../components/MonthPicker'
-import { Card, ErrorText, PageHeader } from '../components/ui'
+import { Card, CardTitle, ErrorText, PageHeader, Segmented, Tile } from '../components/ui'
 import { currentMonth, formatCOP, formatMonth, shiftMonth } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { useAppState } from '../state/AppState'
@@ -12,7 +12,12 @@ import type { PeriodTotals } from '../types'
 
 type Mode = 'month' | 'year'
 
-const percentFormatter = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 1 })
+const MODES: { id: Mode; label: string }[] = [
+  { id: 'month', label: 'Un mes' },
+  { id: 'year', label: 'Todo el año' },
+]
+
+const percentFormatter = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 0 })
 
 async function loadPeriod(period: string, mode: Mode) {
   const year = period.slice(0, 4)
@@ -35,13 +40,15 @@ async function loadComparison(a: string, b: string) {
   return { totalsA, totalsB, rows: compareByCategory(catA, catB) }
 }
 
+const shortMonth = (m: string) => formatMonth(m).replace(/ de \d{4}$/, '')
+
 export function ReportsPage() {
   const { dataVersion } = useAppState()
   const [mode, setMode] = useState<Mode>('month')
   const [month, setMonth] = useState(currentMonth())
   const [year, setYear] = useState(currentMonth().slice(0, 4))
   const period = mode === 'month' ? month : year
-  const periodName = mode === 'month' ? formatMonth(month).toLowerCase() : year
+  const periodName = mode === 'month' ? shortMonth(month).toLowerCase() : year
 
   const { data, error } = useAsync(() => loadPeriod(period, mode), [period, mode, dataVersion])
 
@@ -53,24 +60,10 @@ export function ReportsPage() {
     <>
       <PageHeader
         title="Reportes"
+        subtitle="Mira cómo te ha ido con la plata en un mes o en todo el año."
         actions={
           <>
-            <div role="radiogroup" aria-label="Periodo" className="flex rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
-              {(['month', 'year'] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  role="radio"
-                  aria-checked={mode === m}
-                  onClick={() => setMode(m)}
-                  className={`rounded-md px-3 py-1 text-sm font-medium ${
-                    mode === m ? 'bg-white shadow-sm dark:bg-slate-700' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                  }`}
-                >
-                  {m === 'month' ? 'Mes' : 'Año'}
-                </button>
-              ))}
-            </div>
+            <Segmented label="Periodo" items={MODES} value={mode} onChange={setMode} />
             {mode === 'month' ? <MonthPicker month={month} onChange={setMonth} /> : <YearPicker year={year} onChange={setYear} />}
           </>
         }
@@ -79,36 +72,37 @@ export function ReportsPage() {
 
       {data && (
         <div className="space-y-4">
-          <Totals totals={data.totals} />
+          <Totals key={period} totals={data.totals} periodName={periodName} />
 
           {data.months && (
-            <Card>
-              <h2 className="mb-4 text-sm font-semibold">Resumen por mes · {year}</h2>
+            <Card i={1}>
+              <CardTitle>Mes a mes en {year}</CardTitle>
               <IncomeExpenseChart months={data.months} height={220} />
               <table className="mt-5 w-full text-sm">
-                <thead className="text-left text-xs text-slate-500">
-                  <tr className="border-b border-slate-200 dark:border-slate-800">
-                    <th className="py-2 font-medium">Mes</th>
-                    <th className="py-2 text-right font-medium">Ingresos</th>
-                    <th className="py-2 text-right font-medium">Gastos</th>
-                    <th className="py-2 text-right font-medium">Balance</th>
+                <thead className="text-left text-xs text-muted">
+                  <tr className="border-b border-line">
+                    <th className="py-2 font-semibold">Mes</th>
+                    <th className="py-2 text-right font-semibold">Te entró</th>
+                    <th className="py-2 text-right font-semibold">Gastaste</th>
+                    <th className="py-2 text-right font-semibold">Te sobró</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 tabular-nums dark:divide-slate-800">
-                  {data.months.map((m) => (
-                    <tr key={m.month} className={m.income === 0 && m.expense === 0 ? 'text-slate-400' : ''}>
-                      <td className="py-1.5">{formatMonth(m.month).replace(/ de \d{4}$/, '')}</td>
-                      <td className="py-1.5 text-right">{formatCOP(m.income)}</td>
-                      <td className="py-1.5 text-right">{formatCOP(m.expense)}</td>
-                      <td
-                        className={`py-1.5 text-right ${m.income === 0 && m.expense === 0 ? '' : 'font-medium'} ${m.income - m.expense < 0 ? 'text-expense' : ''}`}
-                      >
-                        {formatCOP(m.income - m.expense)}
-                      </td>
-                    </tr>
-                  ))}
+                <tbody className="divide-y divide-line tabular-nums">
+                  {data.months.map((m) => {
+                    const empty = m.income === 0 && m.expense === 0
+                    return (
+                      <tr key={m.month} className={empty ? 'text-faint' : ''}>
+                        <td className="py-1.5">{shortMonth(m.month)}</td>
+                        <td className="py-1.5 text-right">{empty ? '—' : formatCOP(m.income)}</td>
+                        <td className="py-1.5 text-right">{empty ? '—' : formatCOP(m.expense)}</td>
+                        <td className={`py-1.5 text-right ${empty ? '' : 'font-semibold'} ${m.income - m.expense < 0 ? 'text-expense' : ''}`}>
+                          {empty ? '—' : formatCOP(m.income - m.expense)}
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
-                <tfoot className="border-t border-slate-200 font-semibold tabular-nums dark:border-slate-800">
+                <tfoot className="border-t border-line-strong font-semibold tabular-nums">
                   <tr>
                     <td className="py-2">Total {year}</td>
                     <td className="py-2 text-right text-income">{formatCOP(data.totals.income)}</td>
@@ -123,58 +117,57 @@ export function ReportsPage() {
           )}
 
           <div className="grid grid-cols-3 gap-4">
-            <Card className="col-span-2">
-              <h2 className="mb-4 text-sm font-semibold">Gastos por categoría · {periodName}</h2>
+            <Card i={2} className="col-span-2">
+              <CardTitle>¿En qué gastaste en {periodName}?</CardTitle>
               {data.expenses.length > 0 ? (
                 <CategoryBars rows={data.expenses} />
               ) : (
-                <p className="py-6 text-center text-sm text-slate-500">No hay gastos en este periodo.</p>
+                <p className="py-6 text-center text-sm text-muted">No hay gastos en {periodName}.</p>
               )}
             </Card>
-            <Card>
-              <h2 className="mb-4 text-sm font-semibold">Ingresos por fuente · {periodName}</h2>
+            <Card i={3}>
+              <CardTitle>¿De dónde te entró?</CardTitle>
               {data.incomes.length > 0 ? (
-                <ul className="divide-y divide-slate-100 text-sm dark:divide-slate-800">
+                <ul className="divide-y divide-line text-sm">
                   {data.incomes.map((r) => (
-                    <li key={r.category_id} className="flex justify-between py-2">
-                      <span>{r.name}</span>
-                      <span className="font-medium tabular-nums">{formatCOP(r.amount)}</span>
+                    <li key={r.category_id} className="flex justify-between gap-3 py-2.5">
+                      <span className="truncate font-semibold">{r.name}</span>
+                      <span className="font-semibold tabular-nums">{formatCOP(r.amount)}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="py-6 text-center text-sm text-slate-500">No hay ingresos en este periodo.</p>
+                <p className="py-6 text-center text-sm text-muted">No te entró nada en {periodName}.</p>
               )}
             </Card>
           </div>
         </div>
       )}
 
-      <Card className="mt-4">
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="text-sm font-semibold">Comparar meses</h2>
+      <Card i={4} className="mt-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-[15px] font-semibold">Comparar dos meses</h2>
           <div className="flex items-center gap-2">
             <MonthPicker month={monthA} onChange={setMonthA} />
-            <span className="text-sm text-slate-500">contra</span>
+            <span className="text-sm text-muted">contra</span>
             <MonthPicker month={monthB} onChange={setMonthB} />
           </div>
         </div>
         {comparison && (
           <table className="w-full text-sm">
-            <thead className="text-left text-xs text-slate-500">
-              <tr className="border-b border-slate-200 dark:border-slate-800">
-                <th className="py-2 font-medium">Concepto</th>
-                <th className="py-2 text-right font-medium">{formatMonth(monthA)}</th>
-                <th className="py-2 text-right font-medium">{formatMonth(monthB)}</th>
-                <th className="py-2 text-right font-medium">Diferencia</th>
-                <th className="w-20 py-2 text-right font-medium">Cambio</th>
+            <thead className="text-left text-xs text-muted">
+              <tr className="border-b border-line">
+                <th className="py-2 font-semibold" />
+                <th className="py-2 text-right font-semibold">{shortMonth(monthA)}</th>
+                <th className="py-2 text-right font-semibold">{shortMonth(monthB)}</th>
+                <th className="w-52 py-2 text-right font-semibold">¿Qué cambió?</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 tabular-nums dark:divide-slate-800">
-              <CompareRow label="Ingresos" a={comparison.totalsA.income} b={comparison.totalsB.income} upIsGood strong />
-              <CompareRow label="Gastos" a={comparison.totalsA.expense} b={comparison.totalsB.expense} strong />
+            <tbody className="divide-y divide-line tabular-nums">
+              <CompareRow label="Te entró" a={comparison.totalsA.income} b={comparison.totalsB.income} upIsGood strong />
+              <CompareRow label="Gastaste" a={comparison.totalsA.expense} b={comparison.totalsB.expense} strong />
               <CompareRow
-                label="Balance"
+                label="Te sobró"
                 a={comparison.totalsA.income - comparison.totalsA.expense}
                 b={comparison.totalsB.income - comparison.totalsB.expense}
                 upIsGood
@@ -182,13 +175,13 @@ export function ReportsPage() {
               />
               {comparison.rows.length > 0 && (
                 <tr>
-                  <td colSpan={5} className="pb-1 pt-4 text-xs font-medium text-slate-500">
+                  <td colSpan={4} className="pb-1 pt-4 text-xs font-semibold text-muted">
                     Gastos por categoría
                   </td>
                 </tr>
               )}
               {comparison.rows.map((r) => (
-                <CompareRow key={r.category_id} label={r.name} color={r.color} a={r.a} b={r.b} />
+                <CompareRow key={r.category_id} label={r.name} a={r.a} b={r.b} />
               ))}
             </tbody>
           </table>
@@ -198,82 +191,56 @@ export function ReportsPage() {
   )
 }
 
-function Totals({ totals }: { totals: PeriodTotals }) {
-  const balance = totals.income - totals.expense
-  const savingsRate = totals.income > 0 ? balance / totals.income : null
+function Totals({ totals, periodName }: { totals: PeriodTotals; periodName: string }) {
+  const left = totals.income - totals.expense
+  const savingsRate = totals.income > 0 ? left / totals.income : null
   return (
-    <div className="grid grid-cols-4 gap-4">
-      <Tile label="Ingresos" value={formatCOP(totals.income)} className="text-income" />
-      <Tile label="Gastos" value={formatCOP(totals.expense)} className="text-expense" />
-      <Tile label="Balance" value={formatCOP(balance)} className={balance < 0 ? 'text-expense' : ''} />
+    <section aria-label="Resumen" className="grid grid-cols-4 gap-4">
+      <Tile i={0} label={`Te entró en ${periodName}`} value={totals.income} format={formatCOP} valueClassName="text-income" />
+      <Tile i={1} label={`Gastaste en ${periodName}`} value={totals.expense} format={formatCOP} valueClassName="text-expense" />
       <Tile
-        label="Tasa de ahorro"
-        value={savingsRate === null ? '—' : percentFormatter.format(savingsRate)}
-        hint="Balance ÷ ingresos"
-        className={savingsRate !== null && savingsRate < 0 ? 'text-expense' : ''}
+        i={2}
+        label={left < 0 ? 'Gastaste de más' : 'Te sobró'}
+        value={Math.abs(left)}
+        format={formatCOP}
+        valueClassName={left < 0 ? 'text-expense' : ''}
       />
-    </div>
+      <Tile
+        i={3}
+        tone="ink"
+        label="Ahorraste"
+        value={savingsRate === null ? 0 : Math.round(savingsRate * 100)}
+        format={(v) => (savingsRate === null ? '—' : percentFormatter.format(v / 100))}
+        note={savingsRate === null ? 'Aún no te ha entrado plata' : 'De cada $100 que te entraron'}
+      />
+    </section>
   )
 }
 
-function Tile({ label, value, className = '', hint }: { label: string; value: string; className?: string; hint?: string }) {
-  return (
-    <Card>
-      <p className="text-sm text-slate-500" title={hint}>
-        {label}
-      </p>
-      <p className={`mt-1 text-2xl font-semibold ${className}`}>{value}</p>
-    </Card>
-  )
-}
-
-// Para gastos, subir es malo (rojo); para ingresos y balance, subir es bueno (verde)
-function CompareRow({
-  label,
-  a,
-  b,
-  upIsGood = false,
-  strong = false,
-  color,
-}: {
-  label: string
-  a: number
-  b: number
-  upIsGood?: boolean
-  strong?: boolean
-  color?: string | null
-}) {
+// Explica la diferencia en palabras. Para gastos, subir es malo (rojo); para lo demás, subir es bueno (verde).
+function CompareRow({ label, a, b, upIsGood = false, strong = false }: { label: string; a: number; b: number; upIsGood?: boolean; strong?: boolean }) {
   const diff = b - a
   const good = diff === 0 ? null : upIsGood ? diff > 0 : diff < 0
-  const tone = good === null ? 'text-slate-400' : good ? 'text-income' : 'text-expense'
-  const change = a !== 0 ? percentFormatter.format(diff / Math.abs(a)) : b !== 0 ? 'nuevo' : '—'
+  const tone = good === null ? 'text-faint' : good ? 'text-income' : 'text-expense'
+  const text = diff === 0 ? 'Igual' : `${formatCOP(Math.abs(diff))} ${diff > 0 ? 'más' : 'menos'}`
   return (
-    <tr className={strong ? 'font-medium' : ''}>
-      <td className="py-1.5">
-        <span className="flex items-center gap-2">
-          {color !== undefined && <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color ?? '#94a3b8' }} />}
-          {label}
-        </span>
-      </td>
+    <tr className={strong ? 'font-semibold' : ''}>
+      <td className="py-1.5">{label}</td>
       <td className="py-1.5 text-right">{formatCOP(a)}</td>
       <td className="py-1.5 text-right">{formatCOP(b)}</td>
-      <td className={`py-1.5 text-right ${tone}`}>
-        {diff > 0 ? '+' : ''}
-        {formatCOP(diff)}
-      </td>
-      <td className={`py-1.5 text-right text-xs ${tone}`}>{diff > 0 && change !== 'nuevo' ? `+${change}` : change}</td>
+      <td className={`py-1.5 text-right ${tone}`}>{text}</td>
     </tr>
   )
 }
 
 function YearPicker({ year, onChange }: { year: string; onChange: (y: string) => void }) {
-  const arrow = 'px-2 py-2 text-slate-500 hover:text-slate-900 dark:hover:text-white'
+  const arrow = 'grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-well hover:text-fg'
   return (
-    <div className="flex items-center rounded-lg border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900">
+    <div className="flex h-10 items-center rounded-full bg-glass px-1 shadow-[inset_0_0_0_1px_var(--cb-line-2)]">
       <button type="button" className={arrow} aria-label="Año anterior" onClick={() => onChange(String(Number(year) - 1))}>
         <ChevronLeftIcon />
       </button>
-      <span className="min-w-20 text-center text-sm">{year}</span>
+      <span className="min-w-20 text-center text-[13.5px] font-semibold">{year}</span>
       <button type="button" className={arrow} aria-label="Año siguiente" onClick={() => onChange(String(Number(year) + 1))}>
         <ChevronRightIcon />
       </button>

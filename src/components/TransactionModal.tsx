@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { listAccounts } from '../db/accounts'
 import { listCategories } from '../db/categories'
 import { createTransaction, updateTransaction } from '../db/transactions'
@@ -6,13 +6,13 @@ import { todayISO } from '../lib/format'
 import { getLastAccountId, setLastAccountId } from '../lib/prefs'
 import { useAppState } from '../state/AppState'
 import type { AccountWithBalance, CategoryWithUsage, TransactionInput, TransactionKind, TransactionRow } from '../types'
-import { AmountInput, Button, ErrorText, Field, Input, Modal, Select } from './ui'
+import { AmountInput, Button, ErrorText, Field, Input, Modal, Segmented } from './ui'
 import { errorMessage } from '../lib/errors'
 
-const KINDS: { value: TransactionKind; label: string; active: string }[] = [
-  { value: 'expense', label: 'Gasto', active: 'bg-expense text-white' },
-  { value: 'income', label: 'Ingreso', active: 'bg-income text-white' },
-  { value: 'transfer', label: 'Transferencia', active: 'bg-transfer text-white' },
+const KINDS: { id: TransactionKind; label: string }[] = [
+  { id: 'expense', label: 'Gasto' },
+  { id: 'income', label: 'Ingreso' },
+  { id: 'transfer', label: 'Entre mis cuentas' },
 ]
 
 // Modal de movimiento: registro rápido (Ctrl+N) o edición desde la tabla
@@ -43,6 +43,45 @@ function initialForm(editing: TransactionRow | null): TransactionInput {
     category_id: null,
     description: '',
   }
+}
+
+// Botón de opción (categoría o cuenta): se elige con un clic, sin abrir listas
+function Chip({
+  selected,
+  onClick,
+  children,
+  disabled,
+}: {
+  selected: boolean
+  onClick: () => void
+  children: ReactNode
+  disabled?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      disabled={disabled}
+      onClick={onClick}
+      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors disabled:opacity-30 ${
+        selected ? 'bg-ink text-on-ink' : 'bg-glass text-fg shadow-[inset_0_0_0_1px_var(--cb-line-2)] hover:bg-glass-strong'
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
+
+function ChipGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <p className="mb-1.5 text-[12.5px] font-semibold text-muted">{label}</p>
+      <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
+        {children}
+      </div>
+    </div>
+  )
 }
 
 function TransactionForm({ editing, onClose }: { editing: TransactionRow | null; onClose: () => void }) {
@@ -102,85 +141,76 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
 
   const kindCategories = categories.filter((c) => c.kind === form.kind)
   const isTransfer = form.kind === 'transfer'
+  const fromLabel = isTransfer ? 'Sale de' : form.kind === 'income' ? '¿A qué cuenta entró?' : '¿De qué cuenta salió?'
 
   return (
-    <Modal open title={editing ? 'Editar movimiento' : 'Registro rápido'} onClose={onClose}>
-      <form onSubmit={submit} className="space-y-4">
-        <div role="radiogroup" aria-label="Tipo de movimiento" className="grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
-          {KINDS.map((k) => (
-            <button
-              key={k.value}
-              type="button"
-              role="radio"
-              aria-checked={form.kind === k.value}
-              onClick={() => changeKind(k.value)}
-              className={`rounded-md py-1.5 text-sm font-medium transition-colors ${
-                form.kind === k.value ? k.active : 'text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-700'
-              }`}
-            >
-              {k.label}
-            </button>
-          ))}
-        </div>
+    <Modal open title={editing ? 'Editar movimiento' : 'Registrar'} onClose={onClose} width="max-w-xl">
+      <form
+        onSubmit={submit}
+        className="space-y-5"
+        onKeyDown={(e) => {
+          // Enter guarda aunque el foco esté en un botón de opción (categoría, cuenta o tipo)
+          const target = e.target as HTMLElement
+          if (e.key === 'Enter' && target.getAttribute('role') === 'radio') {
+            e.preventDefault()
+            e.currentTarget.requestSubmit()
+          }
+        }}
+      >
+        <Segmented label="Tipo de movimiento" items={KINDS} value={form.kind} onChange={changeKind} />
 
-        <Field label="Monto">
-          <AmountInput autoFocus value={form.amount} onChange={(amount) => set({ amount })} className="text-lg" />
+        <Field label="¿Cuánto?">
+          <AmountInput autoFocus value={form.amount} onChange={(amount) => set({ amount })} className="h-14 text-2xl font-semibold" />
         </Field>
 
-        <div className="grid grid-cols-2 gap-4">
-          <Field label={isTransfer ? 'Desde la cuenta' : 'Cuenta'}>
-            <Select value={form.account_id || ''} onChange={(e) => set({ account_id: Number(e.target.value) })}>
-              <option value="" disabled>
-                Elige una cuenta…
-              </option>
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
+        {!isTransfer && (
+          <ChipGroup label={form.kind === 'expense' ? '¿En qué?' : '¿De dónde vino?'}>
+            {kindCategories.map((c) => (
+              <Chip key={c.id} selected={form.category_id === c.id} onClick={() => set({ category_id: c.id })}>
+                <span aria-hidden="true">{c.icon}</span>
+                {c.name}
+              </Chip>
+            ))}
+          </ChipGroup>
+        )}
 
-          {isTransfer ? (
-            <Field label="Hacia la cuenta">
-              <Select value={form.to_account_id ?? ''} onChange={(e) => set({ to_account_id: Number(e.target.value) || null })}>
-                <option value="" disabled>
-                  Elige el destino…
-                </option>
-                {accounts
-                  .filter((a) => a.id !== form.account_id)
-                  .map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                    </option>
-                  ))}
-              </Select>
-            </Field>
-          ) : (
-            <Field label="Categoría">
-              <Select value={form.category_id ?? ''} onChange={(e) => set({ category_id: Number(e.target.value) || null })}>
-                <option value="" disabled>
-                  Elige una categoría…
-                </option>
-                {kindCategories.map((c) => (
-                  // Sin emoji al inicio: así se puede buscar escribiendo las primeras letras
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          )}
-        </div>
+        <ChipGroup label={fromLabel}>
+          {accounts.map((a) => (
+            <Chip
+              key={a.id}
+              selected={form.account_id === a.id}
+              onClick={() =>
+                set({ account_id: a.id, to_account_id: form.to_account_id === a.id ? null : form.to_account_id })
+              }
+            >
+              {a.name}
+            </Chip>
+          ))}
+        </ChipGroup>
 
-        <div className="grid grid-cols-[10rem_1fr] gap-4">
+        {isTransfer && (
+          <ChipGroup label="Entra a">
+            {accounts.map((a) => (
+              <Chip
+                key={a.id}
+                selected={form.to_account_id === a.id}
+                disabled={a.id === form.account_id}
+                onClick={() => set({ to_account_id: a.id })}
+              >
+                {a.name}
+              </Chip>
+            ))}
+          </ChipGroup>
+        )}
+
+        <div className="grid grid-cols-[11rem_1fr] gap-4">
           <Field label="Fecha">
             <Input type="date" required value={form.date} onChange={(e) => set({ date: e.target.value })} />
           </Field>
-          <Field label="Descripción (opcional)">
+          <Field label="Nota (opcional)">
             <Input
               value={form.description ?? ''}
-              placeholder={isTransfer ? 'Ej: paso para gastos de la semana' : 'Ej: almuerzo con el equipo'}
+              placeholder={isTransfer ? 'Ej: plata para la semana' : 'Ej: almuerzo con el equipo'}
               onChange={(e) => set({ description: e.target.value })}
             />
           </Field>
@@ -189,9 +219,9 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
         <ErrorText>{error}</ErrorText>
 
         <div className="flex items-center justify-between pt-1">
-          <p className="text-xs text-slate-400">Enter guarda · Esc cierra</p>
+          <p className="text-xs text-faint">Enter guarda · Esc cierra</p>
           <div className="flex gap-2">
-            <Button variant="secondary" onClick={onClose}>
+            <Button variant="ghost" onClick={onClose}>
               Cancelar
             </Button>
             <Button type="submit" disabled={saving}>

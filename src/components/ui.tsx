@@ -1,16 +1,27 @@
-import { useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
+import {
+  useEffect,
+  useRef,
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  type SelectHTMLAttributes,
+} from 'react'
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { formatThousands, parseAmount } from '../lib/format'
 
-// Componentes básicos de la interfaz
+// Componentes básicos de la interfaz, con el estilo Corbel (píldoras, vidrio, movimiento suave)
+
+// Curva de Corbel: llega rápido y se asienta despacio
+export const EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1]
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-indigo-600 text-white hover:bg-indigo-500 disabled:bg-indigo-300 dark:disabled:bg-indigo-900',
-  secondary:
-    'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800',
-  ghost: 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
-  danger: 'text-expense hover:bg-red-50 dark:hover:bg-red-950',
+  primary: 'bg-ink text-on-ink hover:opacity-90',
+  secondary: 'bg-glass text-fg shadow-[inset_0_0_0_1px_var(--cb-line-2)] hover:bg-glass-strong',
+  ghost: 'text-muted hover:bg-well hover:text-fg',
+  danger: 'text-expense hover:bg-expense-soft',
 }
 
 export function Button({
@@ -19,11 +30,11 @@ export function Button({
   className = '',
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: 'sm' | 'md' }) {
-  const sizing = size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-4 py-2 text-sm'
+  const sizing = size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-[13.5px]'
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 ${sizing} ${buttonStyles[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-semibold transition-[background-color,color,opacity] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg disabled:cursor-not-allowed disabled:opacity-40 ${sizing} ${buttonStyles[variant]} ${className}`}
       {...props}
     />
   )
@@ -33,7 +44,7 @@ export function Button({
 const withWidth = (className: string) => (/(^|\s)w-/.test(className) ? className : `w-full ${className}`)
 
 const fieldBase =
-  'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100'
+  'h-10 rounded-[14px] border-0 bg-glass px-3.5 text-sm text-fg shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none transition-shadow placeholder:text-faint focus:shadow-[inset_0_0_0_1.5px_var(--cb-text)]'
 
 export function Input({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={`${fieldBase} ${withWidth(className)}`} {...props} />
@@ -46,7 +57,7 @@ export function Select({ className = '', ...props }: SelectHTMLAttributes<HTMLSe
 export function Field({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   return (
     <label className={`block ${className}`}>
-      <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">{label}</span>
+      <span className="mb-1.5 block text-[12.5px] font-semibold text-muted">{label}</span>
       {children}
     </label>
   )
@@ -68,7 +79,7 @@ export function AmountInput({
   const shown = value === 0 ? '' : `${negative ? '-' : ''}${formatThousands(Math.abs(value))}`
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-400">$</span>
+      <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm text-faint">$</span>
       <Input
         inputMode="numeric"
         autoComplete="off"
@@ -115,31 +126,34 @@ export function Modal({
   if (!open) return null
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/40 p-4 pt-[10vh] backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/25 p-4 pt-[8vh] backdrop-blur-[6px] dark:bg-black/60"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div
+      <motion.div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full ${width} rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900`}
+        className={`w-full ${width} rounded-[28px] bg-float shadow-pop`}
+        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.4, ease: EXPO }}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3 dark:border-slate-800">
-          <h2 className="text-base font-semibold">{title}</h2>
+        <div className="flex items-center justify-between px-6 pb-1 pt-5">
+          <h2 className="text-xl font-bold tracking-[-0.02em]">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md px-2 py-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+            className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-well hover:text-fg"
             aria-label="Cerrar"
           >
             ✕
           </button>
         </div>
-        <div className="p-5">{children}</div>
-      </div>
+        <div className="px-6 pb-6 pt-3">{children}</div>
+      </motion.div>
     </div>
   )
 }
@@ -154,30 +168,74 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 px-6 py-16 text-center dark:border-slate-700">
-      <p className="text-base font-semibold">{title}</p>
-      <p className="mt-1 max-w-sm text-sm text-slate-500">{message}</p>
+    <div className="pane flex flex-col items-center justify-center px-6 py-16 text-center">
+      <p className="text-lg font-semibold">{title}</p>
+      <p className="mt-1 max-w-sm text-sm text-muted">{message}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   )
 }
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+// Panel de vidrio que entra subiendo, en orden de lectura (`i` = posición)
+export function Card({ children, className = '', i = 0 }: { children: ReactNode; className?: string; i?: number }) {
   return (
-    <section
-      className={`rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 ${className}`}
+    <motion.section
+      className={`pane p-5 ${className}`}
+      initial={{ opacity: 0, y: 18, scale: 0.99 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.7, ease: EXPO, delay: 0.04 + i * 0.06 }}
     >
       {children}
-    </section>
+    </motion.section>
+  )
+}
+
+export function CardTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <header className="mb-4 flex min-h-8 items-center justify-between gap-3">
+      <h2 className="text-[15px] font-semibold">{children}</h2>
+      {action}
+    </header>
+  )
+}
+
+// Título grande: las letras suben desde una máscara por palabra
+function RiseTitle({ text }: { text: string }) {
+  const words = text.split(' ')
+  let n = 0
+  return (
+    <h1 aria-label={text} className="text-[34px] font-semibold leading-[1.05] tracking-[-0.025em]">
+      {words.map((w, wi) => (
+        <span key={`${text}-${wi}`} aria-hidden="true">
+          <span className="-mb-[.08em] inline-block overflow-hidden pb-[.08em] align-top">
+            {[...w].map((c, ci) => {
+              const delay = n++ * 0.02
+              return (
+                <motion.span
+                  key={ci}
+                  className="inline-block"
+                  initial={{ y: '110%' }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.8, ease: EXPO, delay }}
+                >
+                  {c}
+                </motion.span>
+              )
+            })}
+          </span>
+          {wi < words.length - 1 ? ' ' : null}
+        </span>
+      ))}
+    </h1>
   )
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <header className="mb-6 flex items-end justify-between gap-4">
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+        <RiseTitle text={title} />
+        {subtitle && <p className="mt-2 text-sm text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </header>
@@ -187,8 +245,141 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 export function ErrorText({ children }: { children: ReactNode }) {
   if (!children) return null
   return (
-    <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-expense dark:bg-red-950/50">
+    <p role="alert" className="rounded-[14px] bg-expense-soft px-3.5 py-2.5 text-sm font-semibold text-expense">
       {children}
     </p>
+  )
+}
+
+// Control segmentado de columnas iguales: la píldora solo se desliza en x. Flechas ← → cambian.
+export function Segmented<T extends string>({
+  items,
+  value,
+  onChange,
+  label,
+  small = false,
+}: {
+  items: { id: T; label: string }[]
+  value: T
+  onChange: (v: T) => void
+  label: string
+  small?: boolean
+}) {
+  const i = Math.max(0, items.findIndex((x) => x.id === value))
+  const onKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    e.preventDefault()
+    const n = (i + (e.key === 'ArrowRight' ? 1 : items.length - 1)) % items.length
+    const next = items[n]
+    if (!next) return
+    onChange(next.id)
+    e.currentTarget.querySelectorAll('button')[n]?.focus()
+  }
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      onKeyDown={onKey}
+      className="relative inline-grid auto-cols-fr grid-flow-col rounded-full bg-well p-[3px]"
+    >
+      <span
+        className="pointer-events-none absolute inset-y-[3px] left-[3px]"
+        style={{ width: `calc((100% - 6px) / ${items.length})` }}
+        aria-hidden="true"
+      >
+        <motion.span
+          className="block h-full rounded-full bg-glass-strong shadow-[0_2px_8px_rgba(20,20,20,.1)] dark:bg-white/15"
+          initial={false}
+          animate={{ x: `${i * 100}%` }}
+          transition={{ duration: 0.5, ease: EXPO }}
+        />
+      </span>
+      {items.map((it) => {
+        const on = it.id === value
+        return (
+          <button
+            key={it.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            tabIndex={on ? 0 : -1}
+            onClick={() => onChange(it.id)}
+            className={`relative z-[1] whitespace-nowrap rounded-full font-semibold transition-colors ${
+              small ? 'h-7 px-3 text-xs' : 'h-8 px-4 text-[13px]'
+            } ${on ? 'text-fg' : 'text-muted hover:text-fg'}`}
+          >
+            {it.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+// Cifra que cuenta hasta su valor, desde donde está, pasando por un formateador
+export function Count({
+  value,
+  format,
+  duration = 1.1,
+  delay = 0,
+}: {
+  value: number
+  format: (n: number) => string
+  duration?: number
+  delay?: number
+}) {
+  const reduce = useReducedMotion()
+  const mv = useMotionValue(value)
+  const text = useTransform(mv, (v) => format(Math.round(v)))
+  const first = useRef(true)
+  useEffect(() => {
+    if (reduce) {
+      mv.set(value)
+      return
+    }
+    // La primera vez arranca en 0 para que se vea contar
+    if (first.current) {
+      mv.set(0)
+      first.current = false
+    }
+    const c = animate(mv, value, { duration, delay, ease: [0.33, 1, 0.68, 1] })
+    return () => c.stop()
+  }, [value, duration, delay, reduce, mv])
+  return <motion.span>{text}</motion.span>
+}
+
+// Tarjeta de cifra destacada (los "tiles" de Corbel). `tone="ink"` es la oscura; las demás, vidrio.
+export function Tile({
+  label,
+  value,
+  format,
+  tone = 'glass',
+  valueClassName = '',
+  note,
+  i = 0,
+}: {
+  label: string
+  value: number
+  format: (n: number) => string
+  tone?: 'ink' | 'glass'
+  valueClassName?: string
+  note?: ReactNode
+  i?: number
+}) {
+  const ink = tone === 'ink'
+  return (
+    <motion.article
+      className={`grid min-w-0 content-start gap-2 rounded-[22px] px-5 pb-4 pt-[18px] ${ink ? 'bg-ink text-on-ink' : 'pane'}`}
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.1 + i * 0.07 }}
+      whileHover={{ y: -3, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
+    >
+      <h2 className={`text-[12.5px] font-semibold ${ink ? 'opacity-75' : 'text-muted'}`}>{label}</h2>
+      <p className={`whitespace-nowrap text-[26px] font-semibold leading-[1.1] tracking-[-0.025em] ${valueClassName}`}>
+        <Count value={value} format={format} delay={0.25} />
+      </p>
+      {note && <p className={`text-[12.5px] ${ink ? 'opacity-70' : 'text-faint'}`}>{note}</p>}
+    </motion.article>
   )
 }

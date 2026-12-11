@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { createCategory, deleteCategory, listCategories, setCategoryArchived, updateCategory } from '../../db/categories'
-import { ArchiveIcon, EditIcon, PlusIcon, RestoreIcon, TrashIcon } from '../../components/Icons'
+import { PlusIcon } from '../../components/Icons'
 import { Button, Card, ErrorText, Field, Input, Modal } from '../../components/ui'
 import { errorMessage } from '../../lib/errors'
 import { confirmAction } from '../../lib/confirm'
@@ -8,7 +8,7 @@ import { useAsync } from '../../lib/useAsync'
 import { useAppState } from '../../state/AppState'
 import type { CategoryInput, CategoryKind, CategoryWithUsage } from '../../types'
 
-const KIND_TITLES: Record<CategoryKind, string> = { income: 'Categorías de ingreso', expense: 'Categorías de gasto' }
+const KIND_TITLES: Record<CategoryKind, string> = { income: 'De dónde te entra plata', expense: 'En qué gastas' }
 
 export function CategoriesSection() {
   const { dataVersion, refreshData } = useAppState()
@@ -38,8 +38,8 @@ export function CategoriesSection() {
   return (
     <Card>
       <div className="mb-4">
-        <h2 className="text-base font-semibold">Categorías</h2>
-        <p className="text-xs text-slate-500">Las categorías con movimientos o presupuestos no se borran: se archivan.</p>
+        <h2 className="text-[17px] font-semibold">Categorías</h2>
+        <p className="text-xs text-muted">Son las opciones que ves al registrar un movimiento.</p>
       </div>
       <ErrorText>{loadError ?? actionError}</ErrorText>
 
@@ -49,7 +49,7 @@ export function CategoriesSection() {
           return (
             <div key={kind}>
               <div className="mb-2 flex items-center justify-between">
-                <h3 className={`text-sm font-medium ${kind === 'income' ? 'text-income' : 'text-expense'}`}>
+                <h3 className="text-sm font-semibold text-muted">
                   {KIND_TITLES[kind]}
                 </h3>
                 <Button variant="ghost" size="sm" onClick={() => setEditing({ newKind: kind })}>
@@ -57,53 +57,51 @@ export function CategoriesSection() {
                 </Button>
               </div>
               {categories && items.length === 0 && (
-                <p className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500 dark:border-slate-700">
+                <p className="rounded-[14px] border border-dashed border-line-strong p-4 text-center text-sm text-muted">
                   No hay categorías.{' '}
-                  <button type="button" className="text-indigo-600 underline" onClick={() => setEditing({ newKind: kind })}>
+                  <button type="button" className="font-semibold text-fg underline underline-offset-[3px]" onClick={() => setEditing({ newKind: kind })}>
                     Crear la primera
                   </button>
                 </p>
               )}
-              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+              <ul className="divide-y divide-line">
                 {items.map((c) => (
-                  <li key={c.id} className={`flex items-center gap-3 py-1.5 text-sm ${c.archived ? 'text-slate-400' : ''}`}>
+                  <li key={c.id} className={`flex items-center gap-3 py-1.5 text-sm ${c.archived ? 'text-faint' : ''}`}>
                     <span
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm"
                       style={{ backgroundColor: `${c.color ?? '#94a3b8'}22` }}
                     >
                       {c.icon ?? '•'}
                     </span>
-                    <span className="flex-1 truncate">
+                    <span className="flex-1 truncate font-semibold">
                       {c.name}
                       {c.archived && (
-                        <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] dark:bg-slate-800">archivada</span>
+                        <span className="ml-2 rounded-full bg-well px-2 py-0.5 text-[11px] font-medium">archivada</span>
                       )}
                     </span>
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c.color ?? '#94a3b8' }} />
-                    <div className="flex gap-0.5">
-                      <Button variant="ghost" size="sm" title="Editar" aria-label={`Editar ${c.name}`} onClick={() => setEditing(c)}>
-                        <EditIcon />
+                    <div className="flex gap-1">
+                      <Button variant="ghost" size="sm" onClick={() => setEditing(c)}>
+                        Editar
                       </Button>
                       {c.archived ? (
-                        <Button variant="ghost" size="sm" title="Restaurar" aria-label={`Restaurar ${c.name}`} onClick={() => run(() => setCategoryArchived(c.id, false))}>
-                          <RestoreIcon />
+                        <Button variant="ghost" size="sm" onClick={() => run(() => setCategoryArchived(c.id, false))}>
+                          Volver a usar
                         </Button>
                       ) : (
-                        <Button variant="ghost" size="sm" title="Archivar" aria-label={`Archivar ${c.name}`} onClick={() => run(() => setCategoryArchived(c.id, true))}>
-                          <ArchiveIcon />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          title="Deja de salir al registrar, pero sus movimientos se conservan"
+                          onClick={() => run(() => setCategoryArchived(c.id, true))}
+                        >
+                          Archivar
                         </Button>
                       )}
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        title="Eliminar"
-                        aria-label={`Eliminar ${c.name}`}
-                        className={c.usage_count > 0 ? 'invisible' : ''}
-                        disabled={c.usage_count > 0}
-                        onClick={() => remove(c)}
-                      >
-                        <TrashIcon />
-                      </Button>
+                      {c.usage_count === 0 && (
+                        <Button variant="danger" size="sm" onClick={() => remove(c)}>
+                          Eliminar
+                        </Button>
+                      )}
                     </div>
                   </li>
                 ))}
@@ -161,7 +159,7 @@ function CategoryForm({
     }
   }
 
-  const title = category ? 'Editar categoría' : kind === 'income' ? 'Nueva categoría de ingreso' : 'Nueva categoría de gasto'
+  const title = category ? 'Editar categoría' : kind === 'income' ? 'Nueva fuente de ingreso' : 'Nueva categoría de gasto'
 
   return (
     <Modal open title={title} onClose={onClose} width="max-w-md">
@@ -181,7 +179,7 @@ function CategoryForm({
           <Field label="Color">
             <input
               type="color"
-              className="h-[38px] w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-900"
+              className="h-[38px] w-full cursor-pointer rounded-[14px] border-0 bg-glass p-1 shadow-[inset_0_0_0_1px_var(--cb-line-2)]"
               value={form.color ?? '#64748b'}
               onChange={(e) => setForm({ ...form, color: e.target.value })}
             />

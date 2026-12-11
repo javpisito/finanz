@@ -4,6 +4,7 @@ import {
   formatCompactCOP,
   formatCOP,
   formatDate,
+  formatDayHeading,
   formatMonth,
   formatShortMonth,
   parseAmount,
@@ -32,6 +33,13 @@ describe('format', () => {
     // 11 pm del 31 de diciembre en hora local sigue siendo 31
     expect(todayISO(new Date(2026, 11, 31, 23, 30))).toBe('2026-12-31')
     expect(currentMonth(new Date(2026, 0, 5))).toBe('2026-01')
+  })
+
+  it('nombra los días de la lista de movimientos', () => {
+    expect(formatDayHeading('2026-12-11', '2026-12-11')).toBe('Hoy')
+    expect(formatDayHeading('2026-12-10', '2026-12-11')).toBe('Ayer')
+    expect(formatDayHeading('2026-11-30', '2026-12-01')).toBe('Ayer')
+    expect(formatDayHeading('2026-12-07', '2026-12-11')).toBe('Lunes 7 de diciembre')
   })
 
   it('abrevia pesos para ejes', () => {

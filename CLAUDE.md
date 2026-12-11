@@ -115,7 +115,8 @@ goal_contributions (
 
 ## Diseño
 
-- Barra lateral fija con las secciones; contenido a la derecha.
+- Estilo "Corbel" (monocromo, paneles de vidrio, fuente Urbanist, animaciones con `motion`): pestañas en píldora arriba, botón "Registrar" siempre visible y un dock a la izquierda con Configuración y el cambio de tema.
+- Textos en palabras sencillas ("Te entró", "Gastaste", "Te sobró", "límite").
 - Modo claro y oscuro.
 - Ingresos en verde, gastos en rojo, transferencias en gris.
 - Ventana mínima 1100×700.

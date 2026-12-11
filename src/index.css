@@ -3,10 +3,103 @@
 /* Modo oscuro controlado por la clase `dark` en <html> */
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --color-income: #16a34a;
-  --color-expense: #dc2626;
-  --color-transfer: #64748b;
+/*
+  Estilo "Corbel" (paleta mono): fondo con manchas suaves, paneles de vidrio y píldoras negras.
+  Los tokens cambian solos entre modo claro y oscuro; los componentes usan las utilidades
+  semánticas (bg-pane, bg-ink, text-muted, border-line…) en lugar de colores fijos.
+*/
+:root {
+  --cb-bg: #efefed;
+  --cb-mesh-a: #e1e1de;
+  --cb-mesh-b: #f9f9f7;
+  --cb-mesh-c: #e6e6e3;
+  --cb-glass: rgba(255, 255, 255, 0.64);
+  --cb-glass-2: rgba(255, 255, 255, 0.78);
+  --cb-glass-3: rgba(255, 255, 255, 0.94);
+  --cb-rim: rgba(255, 255, 255, 0.92);
+  --cb-float: #fcfcfb;
+  --cb-well: rgba(17, 17, 17, 0.06);
+  --cb-line: rgba(17, 17, 17, 0.09);
+  --cb-line-2: rgba(17, 17, 17, 0.17);
+  --cb-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 22px 44px -30px rgba(0, 0, 0, 0.22);
+  --cb-shadow-pop: 0 24px 60px -18px rgba(20, 20, 20, 0.3), 0 2px 6px rgba(20, 20, 20, 0.08);
+  --cb-text: #121212;
+  --cb-muted: #4f4f4c;
+  --cb-faint: #636360;
+  --cb-ink: #121212;
+  --cb-on-ink: #f6f6f4;
+  --cb-income: #15803d;
+  --cb-expense: #c2261d;
+  --cb-income-soft: #d9efe0;
+  --cb-expense-soft: #f8e1da;
+  color-scheme: light;
+}
+
+.dark {
+  --cb-bg: #0b0b0b;
+  --cb-mesh-a: rgba(255, 255, 255, 0.05);
+  --cb-mesh-b: rgba(255, 255, 255, 0.025);
+  --cb-mesh-c: rgba(255, 255, 255, 0.035);
+  --cb-glass: rgba(255, 255, 255, 0.045);
+  --cb-glass-2: rgba(255, 255, 255, 0.08);
+  --cb-glass-3: #202020;
+  --cb-rim: rgba(255, 255, 255, 0.075);
+  --cb-float: #1a1a1a;
+  --cb-well: rgba(255, 255, 255, 0.065);
+  --cb-line: rgba(255, 255, 255, 0.085);
+  --cb-line-2: rgba(255, 255, 255, 0.16);
+  --cb-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 48px -30px rgba(0, 0, 0, 0.8);
+  --cb-shadow-pop: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --cb-text: #ededeb;
+  --cb-muted: #a9a9a5;
+  --cb-faint: #8e8e8a;
+  --cb-ink: #ededeb;
+  --cb-on-ink: #111111;
+  --cb-income: #5fd08f;
+  --cb-expense: #f2937c;
+  --cb-income-soft: rgba(95, 208, 143, 0.13);
+  --cb-expense-soft: rgba(242, 147, 124, 0.13);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Urbanist Variable', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+
+  --color-page: var(--cb-bg);
+  --color-pane: var(--cb-glass);
+  --color-glass: var(--cb-glass-2);
+  --color-glass-strong: var(--cb-glass-3);
+  --color-float: var(--cb-float);
+  --color-well: var(--cb-well);
+  --color-line: var(--cb-line);
+  --color-line-strong: var(--cb-line-2);
+  --color-fg: var(--cb-text);
+  --color-muted: var(--cb-muted);
+  --color-faint: var(--cb-faint);
+  --color-ink: var(--cb-ink);
+  --color-on-ink: var(--cb-on-ink);
+
+  --color-income: var(--cb-income);
+  --color-expense: var(--cb-expense);
+  --color-income-soft: var(--cb-income-soft);
+  --color-expense-soft: var(--cb-expense-soft);
+  --color-transfer: #77776f;
+
+  /* Grises neutros: los "slate" de Tailwind son azulados y Corbel usa grises cálidos */
+  --color-slate-50: #f6f6f4;
+  --color-slate-100: #ececea;
+  --color-slate-200: #e0e0dd;
+  --color-slate-300: #cfcfca;
+  --color-slate-400: #7a7a75;
+  --color-slate-500: #636360;
+  --color-slate-600: #4f4f4c;
+  --color-slate-700: #3a3a38;
+  --color-slate-800: #262625;
+  --color-slate-900: #1a1a1a;
+  --color-slate-950: #0b0b0b;
+
+  --shadow-pane: var(--cb-shadow);
+  --shadow-pop: var(--cb-shadow-pop);
 }
 
 html,
@@ -16,8 +109,93 @@ body,
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
-  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--cb-bg);
+  color: var(--cb-text);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Las cifras en columnas se alinean */
+td {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--cb-ink);
+  color: var(--cb-on-ink);
+}
+
+@layer components {
+  /* Panel de vidrio: el contenedor de todas las tarjetas */
+  .pane {
+    position: relative;
+    min-width: 0;
+    border-radius: 22px;
+    background: var(--cb-glass);
+    box-shadow:
+      inset 0 0 0 1px var(--cb-rim),
+      var(--cb-shadow);
+  }
+
+  /* Fondo con tres manchas que se mueven muy despacio */
+  .mesh i {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.95;
+  }
+  .mesh i:nth-child(1) {
+    width: 62vmax;
+    height: 62vmax;
+    left: -18vmax;
+    top: -24vmax;
+    background: radial-gradient(closest-side, var(--cb-mesh-a), transparent);
+    animation: drift-a 26s ease-in-out infinite alternate;
+  }
+  .mesh i:nth-child(2) {
+    width: 70vmax;
+    height: 70vmax;
+    right: -24vmax;
+    bottom: -30vmax;
+    background: radial-gradient(closest-side, var(--cb-mesh-b), transparent);
+    animation: drift-b 32s ease-in-out infinite alternate;
+  }
+  .mesh i:nth-child(3) {
+    width: 46vmax;
+    height: 46vmax;
+    right: 8vmax;
+    top: -16vmax;
+    background: radial-gradient(closest-side, var(--cb-mesh-c), transparent);
+    animation: drift-c 22s ease-in-out infinite alternate;
+  }
+
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--cb-line-2) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mesh i {
+      animation: none;
+    }
+  }
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate3d(8vmax, 6vmax, 0) scale(1.08);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate3d(-7vmax, -5vmax, 0) scale(1.1);
+  }
+}
+@keyframes drift-c {
+  to {
+    transform: translate3d(-6vmax, 7vmax, 0) scale(0.92);
+  }
 }
 
 /* Recharts marca con un borde el área enfocada al hacer clic; el tooltip ya da el detalle */

@@ -3,40 +3,37 @@ import { Link } from 'react-router-dom'
 import { listAccounts } from '../db/accounts'
 import { budgetLevel, listBudgetStatus } from '../db/budgets'
 import { goalProgress, listGoals } from '../db/goals'
-import { getLastMonths, getPeriodTotals, getTotalsByCategory, groupSmallest } from '../db/reports'
+import { getPeriodTotals, getTotalsByCategory, groupSmallest } from '../db/reports'
 import { countTransactions } from '../db/transactions'
-import { CategoryDonut } from '../components/charts/CategoryDonut'
-import { IncomeExpenseChart } from '../components/charts/IncomeExpenseChart'
+import { CategoryBars } from '../components/charts/CategoryBars'
 import { MonthPicker } from '../components/MonthPicker'
 import { ProgressBar } from '../components/ProgressBar'
-import { Button, Card, ErrorText, PageHeader } from '../components/ui'
+import { Button, Card, CardTitle, ErrorText, PageHeader, Tile } from '../components/ui'
 import { ACCOUNT_TYPE_LABELS, currentMonth, formatCOP, formatMonth, todayISO } from '../lib/format'
 import { LEVEL_BAR, LEVEL_TEXT } from '../lib/levels'
 import { useAsync } from '../lib/useAsync'
 import { useAppState } from '../state/AppState'
 
 async function loadDashboard(month: string) {
-  const [accounts, totals, categories, lastMonths, goals, budgets, count] = await Promise.all([
+  const [accounts, totals, categories, goals, budgets, count] = await Promise.all([
     listAccounts(),
     getPeriodTotals(month),
     getTotalsByCategory(month),
-    getLastMonths(month, 6),
     listGoals(),
     listBudgetStatus(month),
     countTransactions(),
   ])
-  const budgeted = budgets.filter((b) => b.budget !== null)
   return {
     accounts,
     totals,
     categories: groupSmallest(categories, 6),
-    lastMonths,
-    goals: goals.filter((g) => g.status === 'active'),
-    budgetAlerts: budgeted
-      .map((b) => ({ ...b, level: budgetLevel(b.spent, b.budget as number) }))
+    // Solo las metas con un monto objetivo dicen algo en el inicio
+    goals: goals.filter((g) => g.status === 'active' && g.target_amount > 0),
+    budgetAlerts: budgets
+      .filter((b) => b.budget !== null)
+      .map((b) => ({ ...b, budget: b.budget as number, level: budgetLevel(b.spent, b.budget as number) }))
       .filter((b) => b.level !== 'ok')
-      .sort((x, y) => y.spent / (y.budget as number) - x.spent / (x.budget as number)),
-    hasBudgets: budgeted.length > 0,
+      .sort((x, y) => y.spent / y.budget - x.spent / x.budget),
     isEmpty: count === 0,
   }
 }
@@ -47,8 +44,8 @@ export function DashboardPage() {
   const { data, error } = useAsync(() => loadDashboard(month), [month, dataVersion])
 
   const totalBalance = data?.accounts.reduce((s, a) => s + a.balance, 0) ?? 0
-  const balance = data ? data.totals.income - data.totals.expense : 0
-  const monthName = formatMonth(month).toLowerCase()
+  const left = data ? data.totals.income - data.totals.expense : 0
+  const monthName = formatMonth(month).replace(/ de \d{4}$/, '').toLowerCase()
 
   return (
     <>
@@ -58,158 +55,121 @@ export function DashboardPage() {
       {data && (
         <div className="space-y-4">
           {data.isEmpty && (
-            <div className="flex items-center justify-between gap-4 rounded-2xl border border-dashed border-slate-300 px-6 py-5 dark:border-slate-700">
+            <Card className="flex items-center justify-between gap-6">
               <div>
-                <p className="font-semibold">Bienvenido a Mis Finanzas</p>
-                <p className="mt-0.5 text-sm text-slate-500">
-                  Registra tu primer movimiento para ver aquí tus gráficas. Primero puedes ajustar los saldos iniciales en Configuración.
+                <p className="text-lg font-semibold">Empieza registrando lo que gastas y lo que te entra</p>
+                <p className="mt-1 text-sm text-muted">
+                  Con cada registro, esta pantalla te muestra en qué se va tu plata. Si tus cuentas ya tienen saldo, ponlo en
+                  Configuración.
                 </p>
               </div>
-              <Button className="whitespace-nowrap" onClick={openNewTransaction}>
-                Registrar movimiento
-              </Button>
-            </div>
+              <Button onClick={openNewTransaction}>Registrar el primero</Button>
+            </Card>
           )}
 
-          <div className="grid grid-cols-4 gap-4">
-            <Stat label="Ingresos del mes" value={data.totals.income} className="text-income" />
-            <Stat label="Gastos del mes" value={data.totals.expense} className="text-expense" />
-            <Stat label="Balance del mes" value={balance} className={balance < 0 ? 'text-expense' : ''} />
-            <Stat label="Saldo total hoy" value={totalBalance} className={totalBalance < 0 ? 'text-expense' : ''} />
-          </div>
+          <section aria-label="Resumen" className="grid grid-cols-4 gap-4">
+            <Tile i={0} tone="ink" label="Tienes en total" value={totalBalance} format={formatCOP} note={`Sumando tus ${data.accounts.length} cuentas`} />
+            <Tile i={1} label={`Te entró en ${monthName}`} value={data.totals.income} format={formatCOP} valueClassName="text-income" />
+            <Tile i={2} label={`Gastaste en ${monthName}`} value={data.totals.expense} format={formatCOP} valueClassName="text-expense" />
+            <Tile
+              i={3}
+              label={left < 0 ? 'Gastaste de más' : 'Te sobró'}
+              value={Math.abs(left)}
+              format={formatCOP}
+              valueClassName={left < 0 ? 'text-expense' : ''}
+              note={left < 0 ? 'Gastaste más de lo que te entró' : 'Lo que te entró menos lo que gastaste'}
+            />
+          </section>
 
-          <div className="grid grid-cols-5 gap-4">
-            <Panel title="Gastos por categoría" className="col-span-3">
+          <div className="grid grid-cols-12 gap-4">
+            <Card i={1} className="col-span-7">
+              <CardTitle action={<SmallLink to="/movimientos">Ver movimientos</SmallLink>}>¿En qué se te fue la plata?</CardTitle>
               {data.categories.length > 0 ? (
-                <CategoryDonut rows={data.categories} />
+                <CategoryBars rows={data.categories} compact />
               ) : (
-                <Empty>No hay gastos en {monthName}.</Empty>
+                <Empty>Aún no hay gastos en {monthName}.</Empty>
               )}
-            </Panel>
+            </Card>
 
-            <Panel title="Saldo por cuenta" className="col-span-2" link={{ to: '/configuracion', label: 'Gestionar' }}>
-              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            <Card i={2} className="col-span-5">
+              <CardTitle action={<SmallLink to="/configuracion">Editar</SmallLink>}>Tus cuentas</CardTitle>
+              <ul className="divide-y divide-line">
                 {data.accounts.map((a) => (
-                  <li key={a.id} className="flex items-center justify-between py-2 text-sm">
-                    <span>
-                      {a.name} <span className="text-xs text-slate-400">· {ACCOUNT_TYPE_LABELS[a.type]}</span>
+                  <li key={a.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="min-w-0">
+                      <b className="block truncate font-semibold">{a.name}</b>
+                      <small className="text-xs text-faint">{ACCOUNT_TYPE_LABELS[a.type]}</small>
                     </span>
-                    <span className={`font-medium tabular-nums ${a.balance < 0 ? 'text-expense' : ''}`}>{formatCOP(a.balance)}</span>
+                    <span className={`font-semibold tabular-nums ${a.balance < 0 ? 'text-expense' : ''}`}>{formatCOP(a.balance)}</span>
                   </li>
                 ))}
               </ul>
-            </Panel>
+            </Card>
           </div>
 
-          <div className="grid grid-cols-5 gap-4">
-            <Panel title="Ingresos vs gastos · últimos 6 meses" className="col-span-3">
-              {data.lastMonths.some((m) => m.income > 0 || m.expense > 0) ? (
-                <IncomeExpenseChart months={data.lastMonths} />
-              ) : (
-                <Empty>Aún no hay ingresos ni gastos en los últimos 6 meses.</Empty>
-              )}
-            </Panel>
-
-            <div className="col-span-2 space-y-4">
-              <Panel title="Presupuestos en alerta" link={{ to: '/presupuestos', label: 'Ver todos' }}>
-                {data.budgetAlerts.length > 0 ? (
-                  <ul className="space-y-3">
+          {(data.budgetAlerts.length > 0 || data.goals.length > 0) && (
+            <div className="grid grid-cols-2 gap-4">
+              {data.budgetAlerts.length > 0 && (
+                <Card i={3}>
+                  <CardTitle action={<SmallLink to="/presupuestos">Ver presupuestos</SmallLink>}>Ojo con estos gastos</CardTitle>
+                  <ul className="space-y-4">
                     {data.budgetAlerts.map((b) => (
                       <li key={b.category_id} className="text-sm">
-                        <div className="mb-1 flex justify-between">
-                          <span>{b.name}</span>
-                          <span className={`text-xs font-medium tabular-nums ${LEVEL_TEXT[b.level]}`}>
+                        <div className="mb-1.5 flex justify-between gap-2">
+                          <span className="font-semibold">{b.name}</span>
+                          <span className={`text-xs font-semibold tabular-nums ${LEVEL_TEXT[b.level]}`}>
                             {b.level === 'over'
-                              ? `Te pasaste ${formatCOP(b.spent - (b.budget as number))}`
-                              : `${Math.floor((b.spent / (b.budget as number)) * 100)} %`}
+                              ? `Te pasaste ${formatCOP(b.spent - b.budget)}`
+                              : `Te quedan ${formatCOP(b.budget - b.spent)}`}
                           </span>
                         </div>
-                        <ProgressBar percent={(b.spent / (b.budget as number)) * 100} className={LEVEL_BAR[b.level]} label={`Presupuesto de ${b.name}`} />
+                        <ProgressBar percent={(b.spent / b.budget) * 100} className={LEVEL_BAR[b.level]} label={`Presupuesto de ${b.name}`} />
                       </li>
                     ))}
                   </ul>
-                ) : (
-                  <Empty>
-                    {data.hasBudgets ? (
-                      'Todo bajo control: ningún presupuesto pasa del 80 %.'
-                    ) : (
-                      <>
-                        No hay presupuestos para este mes. <Link className="text-indigo-600 underline dark:text-indigo-400" to="/presupuestos">Definir topes</Link>
-                      </>
-                    )}
-                  </Empty>
-                )}
-              </Panel>
+                </Card>
+              )}
 
-              <Panel title="Metas de ahorro" link={{ to: '/metas', label: 'Ver metas' }}>
-                {data.goals.length > 0 ? (
-                  <ul className="space-y-3">
+              {data.goals.length > 0 && (
+                <Card i={4}>
+                  <CardTitle action={<SmallLink to="/metas">Ver metas</SmallLink>}>Tus metas de ahorro</CardTitle>
+                  <ul className="space-y-4">
                     {data.goals.map((g) => {
                       const p = goalProgress(g, todayISO())
                       return (
                         <li key={g.id} className="text-sm">
-                          <div className="mb-1 flex justify-between gap-2">
-                            <span className="truncate">{g.name}</span>
-                            <span className="text-xs tabular-nums text-slate-500">
-                              {g.target_amount > 0 ? `${formatCOP(p.saved)} · ${p.percent} %` : 'sin monto objetivo'}
+                          <div className="mb-1.5 flex justify-between gap-2">
+                            <span className="truncate font-semibold">{g.name}</span>
+                            <span className="text-xs tabular-nums text-muted">
+                              {formatCOP(p.saved)} de {formatCOP(g.target_amount)}
                             </span>
                           </div>
-                          <ProgressBar percent={p.percent} color={g.color ?? '#6366f1'} label={`Progreso de ${g.name}`} />
+                          <ProgressBar percent={p.percent} color={g.color ?? undefined} label={`Progreso de ${g.name}`} />
                         </li>
                       )
                     })}
                   </ul>
-                ) : (
-                  <Empty>
-                    No tienes metas activas. <Link className="text-indigo-600 underline dark:text-indigo-400" to="/metas">Crear una meta</Link>
-                  </Empty>
-                )}
-              </Panel>
+                </Card>
+              )}
             </div>
-          </div>
+          )}
         </div>
       )}
     </>
   )
 }
 
-function Stat({ label, value, className = '' }: { label: string; value: number; className?: string }) {
+function SmallLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Card>
-      <p className="truncate text-sm text-slate-500" title={label}>
-        {label}
-      </p>
-      <p className={`mt-1 text-2xl font-semibold ${className}`}>{formatCOP(value)}</p>
-    </Card>
-  )
-}
-
-function Panel({
-  title,
-  children,
-  className = '',
-  link,
-}: {
-  title: string
-  children: ReactNode
-  className?: string
-  link?: { to: string; label: string }
-}) {
-  return (
-    <Card className={className}>
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-sm font-semibold">{title}</h2>
-        {link && (
-          <Link to={link.to} className="text-xs text-indigo-600 hover:underline dark:text-indigo-400">
-            {link.label}
-          </Link>
-        )}
-      </div>
+    <Link
+      to={to}
+      className="text-[12.5px] font-semibold text-muted underline decoration-line-strong underline-offset-[3px] hover:text-fg hover:decoration-current"
+    >
       {children}
-    </Card>
+    </Link>
   )
 }
 
 function Empty({ children }: { children: ReactNode }) {
-  return <p className="py-6 text-center text-sm text-slate-500">{children}</p>
+  return <p className="py-8 text-center text-sm text-muted">{children}</p>
 }

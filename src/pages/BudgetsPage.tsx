@@ -3,7 +3,7 @@ import { budgetLevel, copyBudgetsFromPreviousMonth, listBudgetStatus, setBudget 
 import { MonthPicker } from '../components/MonthPicker'
 import { ProgressBar } from '../components/ProgressBar'
 import { LEVEL_BAR, LEVEL_TEXT } from '../lib/levels'
-import { AmountInput, Button, Card, ErrorText, PageHeader } from '../components/ui'
+import { AmountInput, Button, Card, Count, ErrorText, PageHeader } from '../components/ui'
 import { errorMessage } from '../lib/errors'
 import { currentMonth, formatCOP, formatMonth, shiftMonth } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
@@ -15,6 +15,7 @@ export function BudgetsPage() {
   const [month, setMonth] = useState(currentMonth())
   const [message, setMessage] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [showOthers, setShowOthers] = useState(false)
   const { data: rows, error } = useAsync(() => listBudgetStatus(month), [month, dataVersion])
 
   // Al cambiar de mes se limpian los avisos del mes anterior
@@ -25,11 +26,13 @@ export function BudgetsPage() {
   }
 
   const budgeted = rows?.filter((r) => r.budget !== null) ?? []
+  const others = rows?.filter((r) => r.budget === null) ?? []
   const totalBudget = budgeted.reduce((s, r) => s + (r.budget ?? 0), 0)
   const totalSpent = budgeted.reduce((s, r) => s + r.spent, 0)
-  const unbudgetedSpent = (rows ?? []).filter((r) => r.budget === null).reduce((s, r) => s + r.spent, 0)
   const available = totalBudget - totalSpent
-  const previous = formatMonth(shiftMonth(month, -1)).toLowerCase()
+  const level = budgetLevel(totalSpent, totalBudget)
+  const monthName = formatMonth(month).replace(/ de \d{4}$/, '').toLowerCase()
+  const previous = formatMonth(shiftMonth(month, -1)).replace(/ de \d{4}$/, '').toLowerCase()
 
   async function copyPrevious() {
     setActionError(null)
@@ -37,8 +40,8 @@ export function BudgetsPage() {
       const copied = await copyBudgetsFromPreviousMonth(month)
       setMessage(
         copied > 0
-          ? `Se ${copied === 1 ? 'copió 1 tope' : `copiaron ${copied} topes`} de ${previous}.`
-          : `No hay topes nuevos para copiar de ${previous}.`,
+          ? `Listo: se ${copied === 1 ? 'copió 1 límite' : `copiaron ${copied} límites`} de ${previous}.`
+          : `${previous.charAt(0).toUpperCase() + previous.slice(1)} no tiene límites nuevos para copiar.`,
       )
       refreshData()
     } catch (e) {
@@ -60,13 +63,15 @@ export function BudgetsPage() {
     <>
       <PageHeader
         title="Presupuestos"
-        subtitle="Escribe el tope y presiona Enter; déjalo vacío para quitarlo."
+        subtitle="Ponle un límite a lo que quieres gastar en cada cosa durante el mes."
         actions={
           <>
+            {budgeted.length > 0 && (
+              <Button variant="ghost" size="sm" onClick={copyPrevious}>
+                Copiar límites de {previous}
+              </Button>
+            )}
             <MonthPicker month={month} onChange={changeMonth} />
-            <Button variant="secondary" className="whitespace-nowrap" onClick={copyPrevious}>
-              Copiar presupuesto del mes anterior
-            </Button>
           </>
         }
       />
@@ -74,42 +79,73 @@ export function BudgetsPage() {
       <div className="space-y-4">
         <ErrorText>{error ?? actionError}</ErrorText>
         {message && (
-          <p role="status" className="rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
+          <p role="status" className="rounded-[14px] bg-glass px-4 py-2.5 text-sm font-semibold shadow-[inset_0_0_0_1px_var(--cb-line)]">
             {message}
           </p>
         )}
 
         {rows && budgeted.length === 0 && (
-          <div className="flex items-center justify-between gap-4 rounded-2xl border border-dashed border-slate-300 px-6 py-5 dark:border-slate-700">
+          <Card className="flex items-center justify-between gap-6">
             <div>
-              <p className="font-semibold">Aún no hay presupuesto para {formatMonth(month).toLowerCase()}</p>
-              <p className="mt-0.5 text-sm text-slate-500">
-                Escribe un tope en cualquier categoría de la lista, o trae los topes de {previous}.
+              <p className="text-lg font-semibold">Aún no tienes límites para {monthName}</p>
+              <p className="mt-1 text-sm text-muted">
+                Escribe un límite en las categorías de abajo, o usa los mismos de {previous}.
               </p>
             </div>
-            <Button onClick={copyPrevious}>Copiar de {previous}</Button>
-          </div>
+            <Button onClick={copyPrevious}>Usar los de {previous}</Button>
+          </Card>
         )}
 
         {rows && budgeted.length > 0 && (
-          <div className="grid grid-cols-3 gap-4">
-            <Summary label="Presupuestado" value={totalBudget} />
-            <Summary label="Gastado en categorías con tope" value={totalSpent} tone={budgetLevel(totalSpent, totalBudget)} />
-            <Summary label={available < 0 ? 'Te pasaste por' : 'Disponible'} value={Math.abs(available)} tone={available < 0 ? 'over' : undefined} />
-          </div>
+          <Card>
+            <p className="text-[15px] text-muted">
+              En {monthName} llevas gastado{' '}
+              <b className="text-fg">
+                <Count value={totalSpent} format={formatCOP} />
+              </b>{' '}
+              de los <b className="text-fg">{formatCOP(totalBudget)}</b> que planeaste.
+            </p>
+            <p className={`mt-1 text-[26px] font-semibold tracking-[-0.025em] ${available < 0 ? 'text-expense' : ''}`}>
+              {available < 0 ? `Te pasaste ${formatCOP(-available)}` : `Te quedan ${formatCOP(available)}`}
+            </p>
+            <div className="mt-3">
+              <ProgressBar percent={totalBudget ? (totalSpent / totalBudget) * 100 : 0} className={LEVEL_BAR[level]} label="Presupuesto del mes" />
+            </div>
+          </Card>
         )}
 
-        {rows && (
-          <Card className="p-0">
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-              {rows.map((r) => (
+        {rows && budgeted.length > 0 && (
+          <Card i={1} className="p-0">
+            <h2 className="border-b border-line px-5 py-3 text-[15px] font-semibold">Con límite</h2>
+            <ul className="divide-y divide-line">
+              {budgeted.map((r) => (
                 <BudgetRow key={`${r.category_id}-${r.budget ?? 0}`} row={r} onSave={(amount) => save(r.category_id, amount)} />
               ))}
             </ul>
-            {unbudgetedSpent > 0 && budgeted.length > 0 && (
-              <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500 dark:border-slate-800">
-                Gastos en categorías sin tope este mes: <b className="text-slate-700 dark:text-slate-300">{formatCOP(unbudgetedSpent)}</b>
-              </p>
+          </Card>
+        )}
+
+        {rows && others.length > 0 && (
+          <Card i={2} className="p-0">
+            {budgeted.length > 0 ? (
+              <button
+                type="button"
+                aria-expanded={showOthers}
+                onClick={() => setShowOthers(!showOthers)}
+                className="flex w-full items-center justify-between px-5 py-3 text-left"
+              >
+                <span className="text-[15px] font-semibold">Sin límite ({others.length})</span>
+                <span className="text-[12.5px] font-semibold text-muted">{showOthers ? 'Ocultar' : 'Mostrar para ponerles límite'}</span>
+              </button>
+            ) : (
+              <h2 className="px-5 py-3 text-[15px] font-semibold">Tus categorías de gasto</h2>
+            )}
+            {(showOthers || budgeted.length === 0) && (
+              <ul className="divide-y divide-line border-t border-line">
+                {others.map((r) => (
+                  <BudgetRow key={`${r.category_id}-0`} row={r} onSave={(amount) => save(r.category_id, amount)} />
+                ))}
+              </ul>
             )}
           </Card>
         )}
@@ -118,19 +154,8 @@ export function BudgetsPage() {
   )
 }
 
-function Summary({ label, value, tone }: { label: string; value: number; tone?: 'ok' | 'warning' | 'over' }) {
-  return (
-    <Card>
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className={`mt-1 text-2xl font-semibold tabular-nums ${tone && tone !== 'ok' ? LEVEL_TEXT[tone] : ''}`}>
-        {formatCOP(value)}
-      </p>
-    </Card>
-  )
-}
-
 function BudgetRow({ row, onSave }: { row: BudgetStatus; onSave: (amount: number) => void }) {
-  // La fila se monta de nuevo cuando el tope cambia desde afuera (ver la key en la lista)
+  // La fila se monta de nuevo cuando el límite cambia desde afuera (ver la key en la lista)
   const [draft, setDraft] = useState(row.budget ?? 0)
 
   function commit() {
@@ -138,21 +163,23 @@ function BudgetRow({ row, onSave }: { row: BudgetStatus; onSave: (amount: number
   }
 
   const hasBudget = row.budget !== null
-  const percent = hasBudget ? (row.spent / (row.budget as number)) * 100 : 0
-  const level = hasBudget ? budgetLevel(row.spent, row.budget as number) : 'ok'
+  const budget = row.budget ?? 0
+  const percent = hasBudget ? (row.spent / budget) * 100 : 0
+  const level = hasBudget ? budgetLevel(row.spent, budget) : 'ok'
 
   return (
     <li className="grid grid-cols-[minmax(0,14rem)_1fr_10rem] items-center gap-6 px-5 py-3">
       <div className="flex min-w-0 items-center gap-3">
         <span
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm"
-          style={{ backgroundColor: `${row.color ?? '#94a3b8'}22` }}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm"
+          style={{ backgroundColor: `${row.color ?? '#8e8e89'}22` }}
+          aria-hidden="true"
         >
           {row.icon ?? '•'}
         </span>
-        <span className={`truncate text-sm font-medium ${row.archived ? 'text-slate-400' : ''}`}>
+        <span className={`truncate text-sm font-semibold ${row.archived ? 'text-faint' : ''}`}>
           {row.name}
-          {row.archived && <span className="ml-2 text-[11px] font-normal">(archivada)</span>}
+          {row.archived && <span className="ml-2 text-[11px] font-medium">(archivada)</span>}
         </span>
       </div>
 
@@ -161,27 +188,31 @@ function BudgetRow({ row, onSave }: { row: BudgetStatus; onSave: (amount: number
           <>
             <ProgressBar percent={percent} className={LEVEL_BAR[level]} label={`Presupuesto de ${row.name}`} />
             <div className="mt-1.5 flex justify-between text-xs">
-              <span className="text-slate-500">
-                <span className="tabular-nums">{formatCOP(row.spent)}</span> de{' '}
-                <span className="tabular-nums">{formatCOP(row.budget as number)}</span>
+              <span className="tabular-nums text-faint">
+                {formatCOP(row.spent)} de {formatCOP(budget)}
               </span>
-              <span className={`font-medium tabular-nums ${LEVEL_TEXT[level]}`}>
-                {row.spent > (row.budget as number)
-                  ? `Te pasaste ${formatCOP(row.spent - (row.budget as number))}`
-                  : `${Math.floor(percent)} %`}
+              <span className={`font-semibold tabular-nums ${LEVEL_TEXT[level]}`}>
+                {row.spent > budget ? `Te pasaste ${formatCOP(row.spent - budget)}` : `Te quedan ${formatCOP(budget - row.spent)}`}
               </span>
             </div>
           </>
         ) : (
-          <p className="text-xs text-slate-400">
-            Sin tope{row.spent > 0 && <> · gastado <span className="tabular-nums">{formatCOP(row.spent)}</span></>}
+          <p className="text-xs text-faint">
+            {row.spent > 0 ? (
+              <>
+                Llevas <span className="tabular-nums">{formatCOP(row.spent)}</span> gastado este mes
+              </>
+            ) : (
+              'Sin gastos este mes'
+            )}
           </p>
         )}
       </div>
 
       <AmountInput
-        aria-label={`Tope de ${row.name}`}
-        placeholder="Definir tope"
+        aria-label={`Límite de ${row.name}`}
+        placeholder="Poner límite"
+        title="Escribe el límite y presiona Enter. Déjalo vacío para quitarlo."
         value={draft}
         onChange={setDraft}
         onBlur={commit}

@@ -1,34 +1,40 @@
+import { motion } from 'motion/react'
 import { formatCOP } from '../../lib/format'
 import type { CategoryTotal } from '../../types'
+import { EXPO } from '../ui'
 
-const percentFormatter = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 1 })
+const percentFormatter = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 0 })
 
-// Lista de barras horizontales por categoría (de mayor a menor), alineadas para comparar.
-// El monto va al final de cada barra; el porcentaje del total, al lado del nombre.
-export function CategoryBars({ rows }: { rows: CategoryTotal[] }) {
+// Barras horizontales por categoría, de mayor a menor. El monto va al final; el porcentaje, junto al nombre.
+export function CategoryBars({ rows, compact = false }: { rows: CategoryTotal[]; compact?: boolean }) {
   const total = rows.reduce((s, r) => s + r.amount, 0)
   const max = Math.max(...rows.map((r) => r.amount), 1)
 
   return (
-    <ul className="space-y-2.5">
-      {rows.map((r) => (
+    <ul className="space-y-3">
+      {rows.map((r, i) => (
         <li
           key={r.category_id}
-          className="grid grid-cols-[12rem_1fr_8rem] items-center gap-4 text-sm"
-          title={`${r.name}: ${formatCOP(r.amount)} (${percentFormatter.format(r.amount / total)})`}
+          className={`grid items-center gap-4 text-sm ${compact ? 'grid-cols-[11rem_1fr_6.5rem]' : 'grid-cols-[13rem_1fr_8rem]'}`}
+          title={`${r.name}: ${formatCOP(r.amount)} (${percentFormatter.format(r.amount / total)} del total)`}
         >
           <span className="flex min-w-0 items-center gap-2">
-            <span className="shrink-0">{r.icon ?? '•'}</span>
-            <span className="truncate text-slate-700 dark:text-slate-300">{r.name}</span>
-            <span className="text-xs tabular-nums text-slate-400">{percentFormatter.format(r.amount / total)}</span>
+            <span className="shrink-0" aria-hidden="true">
+              {r.icon ?? '•'}
+            </span>
+            <span className="truncate font-semibold">{r.name}</span>
+            <span className="text-xs tabular-nums text-faint">{percentFormatter.format(r.amount / total)}</span>
           </span>
-          <span className="h-3 rounded-r bg-slate-100 dark:bg-slate-800">
-            <span
-              className="block h-full rounded-r"
-              style={{ width: `${(r.amount / max) * 100}%`, backgroundColor: r.color ?? '#94a3b8' }}
+          <span className="h-2.5 overflow-hidden rounded-full bg-well">
+            <motion.span
+              className="block h-full rounded-full"
+              style={{ backgroundColor: r.color ?? '#8e8e89' }}
+              initial={{ width: 0 }}
+              animate={{ width: `${(r.amount / max) * 100}%` }}
+              transition={{ duration: 1, ease: EXPO, delay: 0.2 + i * 0.06 }}
             />
           </span>
-          <span className="text-right font-medium tabular-nums">{formatCOP(r.amount)}</span>
+          <span className="text-right font-semibold tabular-nums">{formatCOP(r.amount)}</span>
         </li>
       ))}
     </ul>

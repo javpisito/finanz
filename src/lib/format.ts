@@ -86,5 +86,19 @@ export const ACCOUNT_TYPE_LABELS: Record<string, string> = {
 export const TRANSACTION_KIND_LABELS: Record<string, string> = {
   income: 'Ingreso',
   expense: 'Gasto',
-  transfer: 'Transferencia',
+  transfer: 'Entre mis cuentas',
+}
+
+const dayFormatter = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })
+
+// Encabezado de un día en la lista de movimientos: "Hoy", "Ayer" o "Lunes 7 de diciembre"
+export function formatDayHeading(iso: string, today: string = todayISO()): string {
+  if (iso === today) return 'Hoy'
+  const [y, m, d] = today.split('-').map(Number)
+  const yesterday = new Date(y, m - 1, d - 1)
+  const yIso = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`
+  if (iso === yIso) return 'Ayer'
+  const [iy, im, id] = iso.split('-').map(Number)
+  const text = dayFormatter.format(new Date(iy, im - 1, id)).replace(',', '')
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }

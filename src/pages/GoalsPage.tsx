@@ -15,7 +15,7 @@ type Dialog =
   | { type: 'contribute'; goal: GoalWithSaved; mode: 'add' | 'withdraw' }
   | { type: 'history'; goal: GoalWithSaved }
 
-const DEFAULT_COLOR = '#6366f1'
+const DEFAULT_COLOR = '#2563eb'
 
 export function GoalsPage() {
   const { dataVersion, refreshData } = useAppState()
@@ -54,10 +54,10 @@ export function GoalsPage() {
     <>
       <PageHeader
         title="Metas de ahorro"
-        subtitle="Registra aportes y retiros para ver cuánto llevas y cuánto te falta por mes."
+        subtitle="Guarda plata para algo y mira cuánto te falta."
         actions={
           <Button onClick={() => setDialog({ type: 'form', goal: null })}>
-            <PlusIcon /> Nueva meta
+            <PlusIcon /> Crear meta
           </Button>
         }
       />
@@ -84,7 +84,7 @@ export function GoalsPage() {
 
         {done.length > 0 && (
           <section>
-            <h2 className="mb-3 text-sm font-semibold text-slate-500">Cumplidas</h2>
+            <h2 className="mb-3 text-sm font-semibold text-muted">Cumplidas</h2>
             <div className="grid grid-cols-2 gap-4">{done.map(card)}</div>
           </section>
         )}
@@ -93,7 +93,7 @@ export function GoalsPage() {
           <section>
             <button
               type="button"
-              className="mb-3 text-sm font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+              className="mb-3 text-sm font-semibold text-muted hover:text-fg"
               onClick={() => setShowArchived(!showArchived)}
             >
               {showArchived ? '▾' : '▸'} Archivadas ({archived.length})
@@ -153,12 +153,15 @@ function GoalCard({
 
   return (
     <Card className="relative overflow-hidden">
-      <span className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: color }} />
+      
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="font-semibold">{goal.name}</h3>
-          <p className="text-xs text-slate-500">
-            {goal.target_date ? `Fecha objetivo: ${formatDate(goal.target_date)}` : 'Sin fecha objetivo'}
+          <h3 className="flex items-center gap-2 text-[17px] font-semibold">
+            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
+            {goal.name}
+          </h3>
+          <p className="text-xs text-faint">
+            {goal.target_date ? `Para el ${formatDate(goal.target_date)}` : 'Sin fecha límite'}
           </p>
         </div>
         <Button variant="ghost" size="sm" title="Editar meta" aria-label={`Editar ${goal.name}`} onClick={onEdit}>
@@ -167,15 +170,15 @@ function GoalCard({
       </div>
 
       <div className="mt-4 flex items-end justify-between">
-        <p className="text-2xl font-semibold tabular-nums">{formatCOP(p.saved)}</p>
-        <p className="text-sm text-slate-500">
+        <p className="text-[28px] font-semibold tracking-[-0.025em] tabular-nums">{formatCOP(p.saved)}</p>
+        <p className="text-sm text-muted">
           {hasTarget ? (
             <>
               de <span className="tabular-nums">{formatCOP(goal.target_amount)}</span> ·{' '}
-              <b className="text-slate-700 dark:text-slate-200">{p.percent} %</b>
+              <b className="text-fg">{p.percent} %</b>
             </>
           ) : (
-            'sin monto objetivo'
+            'sin monto definido'
           )}
         </p>
       </div>
@@ -185,11 +188,11 @@ function GoalCard({
 
       <div className="mt-3 min-h-10 text-sm">
         {!hasTarget && (
-          <p className="text-slate-500">
-            <button type="button" className="text-indigo-600 underline dark:text-indigo-400" onClick={onEdit}>
-              Define el monto objetivo
+          <p className="text-muted">
+            <button type="button" className="font-semibold text-fg underline underline-offset-[3px]" onClick={onEdit}>
+              Dime cuánto quieres juntar
             </button>{' '}
-            para ver tu progreso.
+            para ver cuánto te falta.
           </p>
         )}
         {hasTarget && p.reached && (
@@ -203,29 +206,29 @@ function GoalCard({
           </div>
         )}
         {hasTarget && !p.reached && (
-          <p className="text-slate-600 dark:text-slate-300">
-            Faltan <b className="tabular-nums">{formatCOP(p.remaining)}</b>
+          <p className="text-muted">
+            Te faltan <b className="tabular-nums text-fg">{formatCOP(p.remaining)}</b>
             {p.perMonth !== null && p.monthsLeft !== null && (
               <>
-                {' '}· ahorra <b className="tabular-nums">{formatCOP(p.perMonth)}</b> al mes durante {p.monthsLeft}{' '}
+                {' '}· guarda <b className="tabular-nums text-fg">{formatCOP(p.perMonth)}</b> al mes durante {p.monthsLeft}{' '}
                 {p.monthsLeft === 1 ? 'mes' : 'meses'}
               </>
             )}
             {p.overdue && <span className="text-expense"> · la fecha objetivo ya pasó</span>}
-            {!goal.target_date && <span className="text-slate-400"> · agrega una fecha para calcular el aporte mensual</span>}
+            {!goal.target_date && <span className="text-faint"> · ponle una fecha y te digo cuánto guardar al mes</span>}
           </p>
         )}
       </div>
 
-      <div className="mt-4 flex gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+      <div className="mt-4 flex gap-2 border-t border-line pt-4">
         <Button size="sm" onClick={onAdd}>
-          <PlusIcon /> Aportar
+          <PlusIcon /> Guardar plata
         </Button>
         <Button variant="secondary" size="sm" onClick={onWithdraw} disabled={p.saved <= 0}>
-          Retirar
+          Sacar plata
         </Button>
         <Button variant="ghost" size="sm" onClick={onHistory} className="ml-auto">
-          Historial ({goal.contribution_count})
+          Ver historial ({goal.contribution_count})
         </Button>
       </div>
     </Card>

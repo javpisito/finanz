@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { createAccount, deleteAccount, listAccounts, setAccountArchived, updateAccount } from '../../db/accounts'
-import { ArchiveIcon, EditIcon, PlusIcon, RestoreIcon, TrashIcon } from '../../components/Icons'
+import { PlusIcon } from '../../components/Icons'
 import { AmountInput, Button, Card, EmptyState, ErrorText, Field, Input, Modal, Select } from '../../components/ui'
 import { errorMessage } from '../../lib/errors'
 import { confirmAction } from '../../lib/confirm'
@@ -37,11 +37,11 @@ export function AccountsSection() {
     <Card>
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold">Cuentas</h2>
-          <p className="text-xs text-slate-500">Las cuentas con movimientos no se borran: se archivan.</p>
+          <h2 className="text-[17px] font-semibold">Tus cuentas</h2>
+          <p className="text-xs text-muted">Si una cuenta ya tenía plata antes de usar la app, ponla en “Saldo inicial”.</p>
         </div>
         <Button variant="secondary" onClick={() => setEditing('new')}>
-          <PlusIcon /> Nueva cuenta
+          <PlusIcon /> Agregar cuenta
         </Button>
       </div>
 
@@ -57,22 +57,22 @@ export function AccountsSection() {
 
       {accounts && accounts.length > 0 && (
         <table className="w-full text-sm">
-          <thead className="text-left text-xs text-slate-500">
+          <thead className="text-left text-xs text-muted">
             <tr>
               <th className="py-2 font-medium">Nombre</th>
               <th className="py-2 font-medium">Tipo</th>
               <th className="py-2 text-right font-medium">Saldo inicial</th>
-              <th className="py-2 text-right font-medium">Saldo actual</th>
-              <th className="w-32" />
+              <th className="py-2 text-right font-medium">Tienes hoy</th>
+              <th className="w-56" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          <tbody className="divide-y divide-line">
             {accounts.map((a) => (
-              <tr key={a.id} className={a.archived ? 'text-slate-400' : ''}>
-                <td className="py-2">
+              <tr key={a.id} className={a.archived ? 'text-faint' : ''}>
+                <td className="py-2.5 font-semibold">
                   {a.name}
                   {a.archived && (
-                    <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] dark:bg-slate-800">archivada</span>
+                    <span className="ml-2 rounded-full bg-well px-2 py-0.5 text-[11px] font-medium">archivada</span>
                   )}
                 </td>
                 <td className="py-2">{ACCOUNT_TYPE_LABELS[a.type]}</td>
@@ -81,31 +81,29 @@ export function AccountsSection() {
                   {formatCOP(a.balance)}
                 </td>
                 <td className="py-1 text-right">
-                  <div className="flex justify-end gap-0.5">
-                    <Button variant="ghost" size="sm" title="Editar" aria-label={`Editar ${a.name}`} onClick={() => setEditing(a)}>
-                      <EditIcon />
+                  <div className="flex justify-end gap-1">
+                    <Button variant="ghost" size="sm" onClick={() => setEditing(a)}>
+                      Editar
                     </Button>
                     {a.archived ? (
-                      <Button variant="ghost" size="sm" title="Restaurar" aria-label={`Restaurar ${a.name}`} onClick={() => run(() => setAccountArchived(a.id, false))}>
-                        <RestoreIcon />
+                      <Button variant="ghost" size="sm" onClick={() => run(() => setAccountArchived(a.id, false))}>
+                        Volver a usar
                       </Button>
                     ) : (
-                      <Button variant="ghost" size="sm" title="Archivar" aria-label={`Archivar ${a.name}`} onClick={() => run(() => setAccountArchived(a.id, true))}>
-                        <ArchiveIcon />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        title="La cuenta se oculta del registro, pero sus movimientos se conservan"
+                        onClick={() => run(() => setAccountArchived(a.id, true))}
+                      >
+                        Archivar
                       </Button>
                     )}
-                    {/* Con movimientos no se puede borrar; se deja el espacio para que los botones queden alineados */}
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      title="Eliminar"
-                      aria-label={`Eliminar ${a.name}`}
-                      className={a.transaction_count > 0 ? 'invisible' : ''}
-                      disabled={a.transaction_count > 0}
-                      onClick={() => remove(a)}
-                    >
-                      <TrashIcon />
-                    </Button>
+                    {a.transaction_count === 0 && (
+                      <Button variant="danger" size="sm" onClick={() => remove(a)}>
+                        Eliminar
+                      </Button>
+                    )}
                   </div>
                 </td>
               </tr>

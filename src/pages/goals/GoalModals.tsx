@@ -71,16 +71,16 @@ export function GoalFormModal({
   }
 
   return (
-    <Modal open title={goal ? 'Editar meta' : 'Nueva meta'} onClose={onClose} width="max-w-md">
+    <Modal open title={goal ? 'Editar meta' : 'Crear meta'} onClose={onClose} width="max-w-md">
       <form onSubmit={submit} className="space-y-4">
-        <Field label="Nombre">
+        <Field label="¿Para qué estás ahorrando?">
           <Input autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         </Field>
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Monto objetivo">
+          <Field label="¿Cuánto quieres juntar?">
             <AmountInput value={form.target_amount} onChange={(target_amount) => setForm({ ...form, target_amount })} />
           </Field>
-          <Field label="Fecha objetivo (opcional)">
+          <Field label="¿Para cuándo? (opcional)">
             <Input
               type="date"
               value={form.target_date ?? ''}
@@ -92,7 +92,7 @@ export function GoalFormModal({
           <Field label="Color">
             <input
               type="color"
-              className="h-[38px] w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-900"
+              className="h-[38px] w-full cursor-pointer rounded-[14px] border-0 bg-glass p-1 shadow-[inset_0_0_0_1px_var(--cb-line-2)]"
               value={form.color ?? defaultColor}
               onChange={(e) => setForm({ ...form, color: e.target.value })}
             />
@@ -162,13 +162,13 @@ export function ContributionModal({
   }
 
   return (
-    <Modal open title={`${mode === 'add' ? 'Aportar a' : 'Retirar de'} "${goal.name}"`} onClose={onClose} width="max-w-md">
+    <Modal open title={`${mode === 'add' ? 'Guardar plata en' : 'Sacar plata de'} "${goal.name}"`} onClose={onClose} width="max-w-md">
       <form onSubmit={submit} className="space-y-4">
-        <p className="text-sm text-slate-500">
-          Ahorrado hasta hoy: <b className="tabular-nums text-slate-800 dark:text-slate-200">{formatCOP(goal.saved)}</b>
+        <p className="text-sm text-muted">
+          Llevas guardado: <b className="tabular-nums text-fg">{formatCOP(goal.saved)}</b>
         </p>
         <div className="grid grid-cols-2 gap-4">
-          <Field label={mode === 'add' ? 'Monto del aporte' : 'Monto a retirar'}>
+          <Field label={mode === 'add' ? '¿Cuánto guardas?' : '¿Cuánto sacas?'}>
             <AmountInput autoFocus value={amount} onChange={setAmount} />
           </Field>
           <Field label="Fecha">
@@ -214,13 +214,13 @@ export function HistoryModal({
   return (
     <Modal open title={`Historial de "${goal.name}"`} onClose={onClose}>
       <ErrorText>{error}</ErrorText>
-      {items && items.length === 0 && <p className="py-6 text-center text-sm text-slate-500">Esta meta aún no tiene aportes.</p>}
+      {items && items.length === 0 && <p className="py-6 text-center text-sm text-muted">Aún no has guardado plata en esta meta.</p>}
       {items && items.length > 0 && (
-        <ul className="max-h-96 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+        <ul className="max-h-96 divide-y divide-line overflow-y-auto scroll-thin">
           {items.map((c) => (
             <li key={c.id} className="flex items-center gap-3 py-2 text-sm">
-              <span className="w-24 tabular-nums text-slate-500">{formatDate(c.date)}</span>
-              <span className="flex-1 truncate text-slate-600 dark:text-slate-300">{c.note ?? (c.amount > 0 ? 'Aporte' : 'Retiro')}</span>
+              <span className="w-24 tabular-nums text-faint">{formatDate(c.date)}</span>
+              <span className="flex-1 truncate text-muted">{c.note ?? (c.amount > 0 ? 'Aporte' : 'Retiro')}</span>
               <span className={`font-medium tabular-nums ${c.amount > 0 ? 'text-income' : 'text-expense'}`}>
                 {c.amount > 0 ? '+' : '−'}
                 {formatCOP(Math.abs(c.amount))}

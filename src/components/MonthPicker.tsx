@@ -1,12 +1,12 @@
 import { formatMonth, shiftMonth } from '../lib/format'
 import { ChevronLeftIcon, ChevronRightIcon } from './Icons'
 
-// Selector de mes con flechas. Con `month = null` muestra "Todos los meses" y desactiva las flechas.
+// Selector de mes con flechas, en píldora. Con `month = null` muestra "Todos los meses" y desactiva las flechas.
 export function MonthPicker({ month, onChange }: { month: string | null; onChange: (month: string) => void }) {
   const arrow =
-    'px-2 py-2 text-slate-500 hover:text-slate-900 disabled:opacity-30 dark:hover:text-white'
+    'grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-well hover:text-fg disabled:opacity-30'
   return (
-    <div className="flex items-center rounded-lg border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900">
+    <div className="flex h-10 items-center rounded-full bg-glass px-1 shadow-[inset_0_0_0_1px_var(--cb-line-2)]">
       <button
         type="button"
         className={arrow}
@@ -16,7 +16,7 @@ export function MonthPicker({ month, onChange }: { month: string | null; onChang
       >
         <ChevronLeftIcon />
       </button>
-      <span className="min-w-40 text-center text-sm">{month ? formatMonth(month) : 'Todos los meses'}</span>
+      <span className="min-w-36 text-center text-[13.5px] font-semibold">{month ? formatMonth(month) : 'Todos los meses'}</span>
       <button
         type="button"
         className={arrow}
