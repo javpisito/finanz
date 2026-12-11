@@ -73,6 +73,8 @@ describe('cuentas', () => {
 describe('categorías', () => {
   it('filtra por tipo', async () => {
     expect(await listCategories({ kind: 'income' })).toHaveLength(4)
+    // La categoría de salario es genérica, sin nombre de empresa
+    expect((await listCategories({ kind: 'income' })).map((c) => c.name)).toContain('Salario')
     expect(await listCategories({ kind: 'expense' })).toHaveLength(11)
   })
 

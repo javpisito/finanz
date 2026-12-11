@@ -115,7 +115,7 @@ debts (                             -- migración 0002
 ### Datos iniciales (seed en la primera migración)
 
 - Cuentas: RappiPay, Bancolombia, Nequi, Efectivo (saldo inicial 0, se edita después).
-- Categorías de ingreso: Salario SC Ads, Freelance, Otros ingresos.
+- Categorías de ingreso: Salario, Freelance, Otros ingresos (la migración 0001 la creaba como "Salario SC Ads"; la 0003 la deja en "Salario").
 - Categorías de gasto: Comida, Transporte y moto, Hogar y familia, Servicios y celular, Suscripciones, Universidad, Salud, Ocio, Ropa, Otros gastos.
 - Metas: Fondo de emergencia, Meta concreta, Inversión (monto objetivo 0, se edita después).
 

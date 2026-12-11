@@ -14,6 +14,12 @@ fn migrations() -> Vec<Migration> {
     description: "deudas, pagos fijos y lo que me deben",
     sql: include_str!("../migrations/0002_debts.sql"),
     kind: MigrationKind::Up,
+  },
+  Migration {
+    version: 3,
+    description: "categoria de salario generica",
+    sql: include_str!("../migrations/0003_generic_salary.sql"),
+    kind: MigrationKind::Up,
   }]
 }
 

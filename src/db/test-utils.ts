@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite'
 import type { Db } from './client'
 
 // Todas las migraciones, en orden, igual que en src-tauri/src/lib.rs
-const MIGRATIONS = ['0001_init.sql', '0002_debts.sql'].map((f) =>
+const MIGRATIONS = ['0001_init.sql', '0002_debts.sql', '0003_generic_salary.sql'].map((f) =>
   readFileSync(new URL(`../../src-tauri/migrations/${f}`, import.meta.url), 'utf8'),
 )
 
