@@ -54,6 +54,8 @@ export interface Transaction {
   category_id: number | null
   description: string | null
   debt_id: number | null // pago o abono de una deuda
+  recurring_income_id: number | null // ingreso fijo que confirma
+  scheduled_date: string | null // fecha esperada que confirma
   created_at: string
 }
 
@@ -226,4 +228,43 @@ export interface DebtPaymentInput {
   amount: number
   account_id: number
   description: string | null
+}
+
+// --- Ingresos fijos ---
+
+export type IncomeFrequency = 'monthly' | 'biweekly'
+
+export interface RecurringIncome {
+  id: number
+  category_id: number
+  amount: number
+  account_id: number
+  frequency: IncomeFrequency
+  day1: number
+  day2: number | null
+  start_date: string
+  active: number
+  created_at: string
+}
+
+export interface RecurringIncomeInput {
+  category_id: number
+  amount: number
+  account_id: number
+  frequency: IncomeFrequency
+  day1: number
+  day2: number | null
+  start_date: string
+}
+
+// Una fecha en que se espera un ingreso fijo y todavía no se ha confirmado
+export interface PendingIncome {
+  recurring_income_id: number
+  category_id: number
+  name: string
+  icon: string | null
+  amount: number
+  account_id: number
+  scheduled_date: string
+  late: boolean // la fecha ya pasó
 }

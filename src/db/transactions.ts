@@ -82,7 +82,11 @@ export async function updateTransaction(id: number, input: TransactionInput): Pr
   await db.execute(
     `UPDATE transactions
      SET date = $1, kind = $2, amount = $3, account_id = $4, to_account_id = $5, category_id = $6, description = $7,
-         debt_id = CASE WHEN $2 = 'transfer' THEN NULL ELSE debt_id END -- un movimiento entre cuentas no paga deudas
+         -- un movimiento entre cuentas no paga deudas
+         debt_id = CASE WHEN $2 = 'transfer' THEN NULL ELSE debt_id END,
+         -- si deja de ser ingreso, ya no confirma un ingreso fijo (vuelve a quedar pendiente)
+         recurring_income_id = CASE WHEN $2 = 'income' THEN recurring_income_id END,
+         scheduled_date = CASE WHEN $2 = 'income' THEN scheduled_date END
      WHERE id = $8`,
     [t.date, t.kind, t.amount, t.account_id, t.to_account_id, t.category_id, t.description, id],
   )

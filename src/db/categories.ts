@@ -64,9 +64,16 @@ export async function deleteCategory(id: number): Promise<void> {
   const db = await getDb()
   const [{ n }] = await db.select<{ n: number }[]>(
     `SELECT (SELECT COUNT(*) FROM transactions WHERE category_id = $1)
-          + (SELECT COUNT(*) FROM budgets WHERE category_id = $1) AS n`,
+          + (SELECT COUNT(*) FROM budgets WHERE category_id = $1)
+          + (SELECT COUNT(*) FROM debts WHERE category_id = $1) AS n`,
     [id],
   )
-  if (n > 0) throw new Error('Esta categoría tiene movimientos o presupuestos: archívala en lugar de borrarla.')
+  if (n > 0) throw new Error('Esta categoría tiene movimientos, presupuestos o deudas: archívala en lugar de borrarla.')
+  // Su ingreso fijo (si lo tiene) no tiene movimientos confirmados, así que se borra con ella
+  await db.execute(
+    'DELETE FROM recurring_income_skips WHERE recurring_income_id IN (SELECT id FROM recurring_incomes WHERE category_id = $1)',
+    [id],
+  )
+  await db.execute('DELETE FROM recurring_incomes WHERE category_id = $1', [id])
   await db.execute('DELETE FROM categories WHERE id = $1', [id])
 }

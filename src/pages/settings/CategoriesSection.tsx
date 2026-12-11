@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { createCategory, deleteCategory, listCategories, setCategoryArchived, updateCategory } from '../../db/categories'
+import { listRecurringIncomes } from '../../db/incomes'
+import { describeRecurring, RecurringIncomeModal } from './RecurringIncomeModal'
 import { PlusIcon } from '../../components/Icons'
 import { Button, Card, ErrorText, Field, Input, Modal } from '../../components/ui'
 import { errorMessage } from '../../lib/errors'
@@ -17,6 +19,8 @@ export function CategoriesSection() {
     [dataVersion],
   )
   const [editing, setEditing] = useState<CategoryWithUsage | { newKind: CategoryKind } | null>(null)
+  const [scheduling, setScheduling] = useState<CategoryWithUsage | null>(null)
+  const { data: recurring } = useAsync(listRecurringIncomes, [dataVersion])
   const [actionError, setActionError] = useState<string | null>(null)
 
   async function run(action: () => Promise<void>) {
@@ -73,10 +77,23 @@ export function CategoriesSection() {
                     >
                       {c.icon ?? '•'}
                     </span>
-                    <span className="flex-1 truncate font-semibold">
-                      {c.name}
-                      {c.archived && (
-                        <span className="ml-2 rounded-full bg-well px-2 py-0.5 text-[11px] font-medium">archivada</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">
+                        {c.name}
+                        {c.archived && (
+                          <span className="ml-2 rounded-full bg-well px-2 py-0.5 text-[11px] font-medium">archivada</span>
+                        )}
+                      </span>
+                      {kind === 'income' && !c.archived && (
+                        <RecurringLink
+                          text={(() => {
+                            const r = recurring?.find((x) => x.category_id === c.id)
+                            if (!r) return 'Me llega fijo…'
+                            return r.active ? describeRecurring(r) : 'Ya no lo espero · volver a esperarlo'
+                          })()}
+                          configured={Boolean(recurring?.some((x) => x.category_id === c.id && x.active))}
+                          onClick={() => setScheduling(c)}
+                        />
                       )}
                     </span>
                     <div className="flex gap-1">
@@ -111,6 +128,18 @@ export function CategoriesSection() {
         })}
       </div>
 
+      {scheduling && (
+        <RecurringIncomeModal
+          category={scheduling}
+          current={recurring?.find((r) => r.category_id === scheduling.id) ?? null}
+          onClose={() => setScheduling(null)}
+          onSaved={() => {
+            setScheduling(null)
+            refreshData()
+          }}
+        />
+      )}
+
       {editing && (
         <CategoryForm
           category={'newKind' in editing ? null : editing}
@@ -123,6 +152,19 @@ export function CategoriesSection() {
         />
       )}
     </Card>
+  )
+}
+
+// Enlace bajo cada fuente de ingreso para configurar si llega fijo (quincenal o mensual)
+function RecurringLink({ text, configured, onClick }: { text: string; configured: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`block text-left text-xs underline-offset-[3px] hover:underline ${configured ? 'font-semibold text-income' : 'text-faint hover:text-fg'}`}
+    >
+      {text}
+    </button>
   )
 }
 

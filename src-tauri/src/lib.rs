@@ -20,6 +20,12 @@ fn migrations() -> Vec<Migration> {
     description: "categoria de salario generica",
     sql: include_str!("../migrations/0003_generic_salary.sql"),
     kind: MigrationKind::Up,
+  },
+  Migration {
+    version: 4,
+    description: "ingresos fijos (mensuales o quincenales)",
+    sql: include_str!("../migrations/0004_recurring_incomes.sql"),
+    kind: MigrationKind::Up,
   }]
 }
 
