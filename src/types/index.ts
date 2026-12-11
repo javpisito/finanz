@@ -83,6 +83,63 @@ export interface TransactionFilters {
   text?: string
 }
 
+export type BudgetLevel = 'ok' | 'warning' | 'over'
+
+// Una categoría de gasto con su tope (si tiene) y lo gastado en el mes
+export interface BudgetStatus {
+  category_id: number
+  name: string
+  color: string | null
+  icon: string | null
+  archived: boolean
+  budget_id: number | null
+  budget: number | null
+  spent: number
+}
+
+export type GoalStatus = 'active' | 'done' | 'archived'
+
+export interface Goal {
+  id: number
+  name: string
+  target_amount: number
+  target_date: string | null
+  color: string | null
+  status: GoalStatus
+  created_at: string
+}
+
+export interface GoalWithSaved extends Goal {
+  saved: number
+  contribution_count: number
+}
+
+export interface GoalInput {
+  name: string
+  target_amount: number
+  target_date: string | null
+  color: string | null
+  status: GoalStatus
+}
+
+export interface GoalContribution {
+  id: number
+  goal_id: number
+  date: string
+  amount: number // negativo = retiro
+  note: string | null
+}
+
+export interface GoalProgress {
+  saved: number
+  remaining: number
+  percent: number
+  reached: boolean
+  monthsLeft: number | null
+  perMonth: number | null
+  overdue: boolean
+}
+
 export interface DbStatus {
   accounts: number
   categories: number

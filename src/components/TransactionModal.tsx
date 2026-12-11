@@ -6,7 +6,8 @@ import { todayISO } from '../lib/format'
 import { getLastAccountId, setLastAccountId } from '../lib/prefs'
 import { useAppState } from '../state/AppState'
 import type { AccountWithBalance, CategoryWithUsage, TransactionInput, TransactionKind, TransactionRow } from '../types'
-import { AmountInput, Button, ErrorText, errorMessage, Field, Input, Modal, Select } from './ui'
+import { AmountInput, Button, ErrorText, Field, Input, Modal, Select } from './ui'
+import { errorMessage } from '../lib/errors'
 
 const KINDS: { value: TransactionKind; label: string; active: string }[] = [
   { value: 'expense', label: 'Gasto', active: 'bg-expense text-white' },

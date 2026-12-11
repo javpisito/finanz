@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { listAccounts } from '../db/accounts'
 import { listCategories } from '../db/categories'
 import { deleteTransaction, listTransactions, summarize } from '../db/transactions'
-import { ChevronLeftIcon, ChevronRightIcon, EditIcon, PlusIcon, TrashIcon } from '../components/Icons'
-import { Button, EmptyState, ErrorText, errorMessage, Input, PageHeader, Select } from '../components/ui'
+import { EditIcon, PlusIcon, TrashIcon } from '../components/Icons'
+import { MonthPicker } from '../components/MonthPicker'
+import { Button, EmptyState, ErrorText, Input, PageHeader, Select } from '../components/ui'
+import { errorMessage } from '../lib/errors'
 import { confirmAction } from '../lib/confirm'
-import { currentMonth, formatCOP, formatDate, formatMonth, shiftMonth, TRANSACTION_KIND_LABELS } from '../lib/format'
+import { currentMonth, formatCOP, formatDate, formatMonth, TRANSACTION_KIND_LABELS } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { useAppState } from '../state/AppState'
 import type { TransactionKind, TransactionRow } from '../types'
@@ -86,27 +88,7 @@ export function TransactionsPage() {
 
       {/* Filtros */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex items-center rounded-lg border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900">
-          <button
-            type="button"
-            className="px-2 py-2 text-slate-500 hover:text-slate-900 disabled:opacity-30 dark:hover:text-white"
-            aria-label="Mes anterior"
-            disabled={!month}
-            onClick={() => month && setMonth(shiftMonth(month, -1))}
-          >
-            <ChevronLeftIcon />
-          </button>
-          <span className="min-w-40 text-center text-sm">{month ? formatMonth(month) : 'Todos los meses'}</span>
-          <button
-            type="button"
-            className="px-2 py-2 text-slate-500 hover:text-slate-900 disabled:opacity-30 dark:hover:text-white"
-            aria-label="Mes siguiente"
-            disabled={!month}
-            onClick={() => month && setMonth(shiftMonth(month, 1))}
-          >
-            <ChevronRightIcon />
-          </button>
-        </div>
+        <MonthPicker month={month} onChange={setMonth} />
         <Button variant="ghost" size="sm" onClick={() => setMonth(month ? null : currentMonth())}>
           {month ? 'Ver todos los meses' : 'Ver mes actual'}
         </Button>

@@ -23,7 +23,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed ${sizing} ${buttonStyles[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 ${sizing} ${buttonStyles[variant]} ${className}`}
       {...props}
     />
   )
@@ -191,10 +191,4 @@ export function ErrorText({ children }: { children: ReactNode }) {
       {children}
     </p>
   )
-}
-
-// Texto del error para mostrar al usuario
-export function errorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message
-  return String(error)
 }

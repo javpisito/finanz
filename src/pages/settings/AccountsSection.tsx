@@ -1,18 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { createAccount, deleteAccount, listAccounts, setAccountArchived, updateAccount } from '../../db/accounts'
 import { ArchiveIcon, EditIcon, PlusIcon, RestoreIcon, TrashIcon } from '../../components/Icons'
-import {
-  AmountInput,
-  Button,
-  Card,
-  EmptyState,
-  ErrorText,
-  errorMessage,
-  Field,
-  Input,
-  Modal,
-  Select,
-} from '../../components/ui'
+import { AmountInput, Button, Card, EmptyState, ErrorText, Field, Input, Modal, Select } from '../../components/ui'
+import { errorMessage } from '../../lib/errors'
 import { confirmAction } from '../../lib/confirm'
 import { ACCOUNT_TYPE_LABELS, formatCOP } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
