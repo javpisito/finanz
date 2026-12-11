@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { currentMonth, formatCOP, formatDate, formatMonth, parseAmount, shiftMonth, todayISO } from './format'
+import {
+  currentMonth,
+  formatCompactCOP,
+  formatCOP,
+  formatDate,
+  formatMonth,
+  formatShortMonth,
+  parseAmount,
+  shiftMonth,
+  todayISO,
+} from './format'
 
 describe('format', () => {
   it('formatea pesos sin decimales', () => {
@@ -22,6 +32,15 @@ describe('format', () => {
     // 11 pm del 31 de diciembre en hora local sigue siendo 31
     expect(todayISO(new Date(2026, 11, 31, 23, 30))).toBe('2026-12-31')
     expect(currentMonth(new Date(2026, 0, 5))).toBe('2026-01')
+  })
+
+  it('abrevia pesos para ejes', () => {
+    expect(formatCompactCOP(1_500_000)).toBe('$ 1,5 M')
+    expect(formatCompactCOP(2_000_000)).toBe('$ 2 M')
+    expect(formatCompactCOP(250_000)).toBe('$ 250 mil')
+    expect(formatCompactCOP(900)).toBe('$ 900')
+    expect(formatCompactCOP(-40_000)).toBe('-$ 40 mil')
+    expect(formatShortMonth('2026-12')).toBe('dic')
   })
 
   it('muestra el mes con mayúscula inicial', () => {

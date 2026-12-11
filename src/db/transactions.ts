@@ -90,6 +90,12 @@ export async function deleteTransaction(id: number): Promise<void> {
   await db.execute('DELETE FROM transactions WHERE id = $1', [id])
 }
 
+export async function countTransactions(): Promise<number> {
+  const db = await getDb()
+  const [{ n }] = await db.select<{ n: number }[]>('SELECT COUNT(*) AS n FROM transactions')
+  return n
+}
+
 // Totales de una lista de movimientos. Las transferencias no suman como ingreso ni gasto.
 export function summarize(rows: Pick<TransactionRow, 'kind' | 'amount'>[]) {
   let income = 0

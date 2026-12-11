@@ -140,6 +140,33 @@ export interface GoalProgress {
   overdue: boolean
 }
 
+export interface PeriodTotals {
+  income: number
+  expense: number
+}
+
+export interface MonthTotals extends PeriodTotals {
+  month: string // 'YYYY-MM'
+}
+
+export interface CategoryTotal {
+  category_id: number
+  name: string
+  color: string | null
+  icon: string | null
+  amount: number
+}
+
+export interface CategoryComparison {
+  category_id: number
+  name: string
+  color: string | null
+  icon: string | null
+  a: number
+  b: number
+  diff: number // b − a
+}
+
 export interface DbStatus {
   accounts: number
   categories: number

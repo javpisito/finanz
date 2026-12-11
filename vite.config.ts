@@ -15,5 +15,7 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    // La app se carga desde el disco, no por internet: un paquete grande no afecta la velocidad
+    chunkSizeWarningLimit: 1500,
   },
 })

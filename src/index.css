@@ -19,3 +19,9 @@ body {
   @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
   font-family: 'Segoe UI', system-ui, sans-serif;
 }
+
+/* Recharts marca con un borde el área enfocada al hacer clic; el tooltip ya da el detalle */
+.recharts-wrapper *:focus,
+.recharts-surface:focus {
+  outline: none;
+}

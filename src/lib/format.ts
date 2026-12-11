@@ -12,6 +12,25 @@ export function formatCOP(amount: number): string {
   return copFormatter.format(amount)
 }
 
+const oneDecimal = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 })
+
+// Pesos abreviados para ejes de gráficas: $ 1,5 M · $ 250 mil · $ 900
+export function formatCompactCOP(amount: number): string {
+  const sign = amount < 0 ? '-' : ''
+  const abs = Math.abs(amount)
+  if (abs >= 1_000_000) return `${sign}$ ${oneDecimal.format(abs / 1_000_000)} M`
+  if (abs >= 1_000) return `${sign}$ ${Math.round(abs / 1_000)} mil`
+  return `${sign}$ ${abs}`
+}
+
+const shortMonthFormatter = new Intl.DateTimeFormat('es-CO', { month: 'short' })
+
+// 'YYYY-MM' -> 'dic' (para ejes)
+export function formatShortMonth(month: string): string {
+  const [y, m] = month.split('-').map(Number)
+  return shortMonthFormatter.format(new Date(y, m - 1, 1)).replace('.', '')
+}
+
 // Número con separador de miles, sin símbolo (para campos de entrada)
 export function formatThousands(amount: number): string {
   return thousandsFormatter.format(amount)
