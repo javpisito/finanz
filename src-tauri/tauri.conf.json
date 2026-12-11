@@ -29,7 +29,9 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": [
+      "nsis"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -39,8 +41,15 @@
     ],
     "windows": {
       "nsis": {
-        "languages": ["Spanish"]
+        "languages": [
+          "Spanish"
+        ],
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico"
       }
-    }
+    },
+    "publisher": "Jordan",
+    "shortDescription": "Mis finanzas personales, guardadas solo en este computador",
+    "copyright": "© 2026 Jordan"
   }
 }
