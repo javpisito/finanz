@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { listDebts, summarizeDebts } from '../db/debts'
+import { dueDateIn, listDebts, summarizeDebts } from '../db/debts'
 import { PlusIcon } from '../components/Icons'
 import { MonthPicker } from '../components/MonthPicker'
 import { ProgressBar } from '../components/ProgressBar'
@@ -30,10 +30,12 @@ export function DebtsPage() {
 
   const active = debts?.filter((d) => !d.archived) ?? []
   const archived = debts?.filter((d) => d.archived) ?? []
-  // Pagos del mes: lo que tiene cuota o es fijo, ordenado por fecha de pago
+  // Pagos del mes: las cuotas que tocan este mes y TODOS los pagos fijos. Un pago fijo que todavía
+  // no se cobra este mes (por ejemplo, se registró después de su día de pago) se muestra igual,
+  // con la fecha en que empieza, para que no parezca que no se guardó.
   const monthPayments = active
-    .filter((d) => d.direction === 'owe' && d.expected !== null)
-    .sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999'))
+    .filter((d) => d.direction === 'owe' && (d.expected !== null || d.kind === 'monthly'))
+    .sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999') || a.name.localeCompare(b.name))
   const owe = active.filter((d) => d.direction === 'owe' && d.kind === 'balance')
   const owed = active.filter((d) => d.direction === 'owed')
   const summary = summarizeDebts(active)
@@ -88,7 +90,7 @@ export function DebtsPage() {
           {monthPayments.length > 0 && (
             <Card i={1} className="p-0">
               <div className="px-5 pt-5">
-                <CardTitle>Pagos de {monthName}</CardTitle>
+                <CardTitle>Pagos fijos y cuotas de {monthName}</CardTitle>
               </div>
               <ul className="divide-y divide-line border-t border-line">
                 {monthPayments.map((d) => (
@@ -98,11 +100,23 @@ export function DebtsPage() {
                       <b className="block truncate font-semibold">{d.name}</b>
                       <small className="block text-xs text-faint">
                         {d.kind === 'monthly' ? 'Pago fijo' : 'Cuota'}
-                        {d.due_date ? ` · se paga el ${formatDay(d.due_date)}` : ''}
+                        {d.expected === null
+                          ? ` · el día ${d.due_day} de cada mes`
+                          : d.due_date
+                            ? ` · se paga el ${formatDay(d.due_date)}`
+                            : ''}
                       </small>
                     </span>
-                    <StatePill debt={d} />
-                    <span className="w-32 text-right font-semibold tabular-nums">{formatCOP(d.expected ?? 0)}</span>
+                    {d.expected === null ? (
+                      <span className="rounded-full bg-well px-2.5 py-1 text-xs font-semibold text-muted">
+                        Empieza el {formatDay(firstDueDate(d, month))}
+                      </span>
+                    ) : (
+                      <StatePill debt={d} />
+                    )}
+                    <span className={`w-32 text-right font-semibold tabular-nums ${d.expected === null ? 'text-faint' : ''}`}>
+                      {formatCOP(d.expected ?? d.amount)}
+                    </span>
                     <span className="flex w-44 justify-end gap-1">
                       {d.state !== 'paid' && (
                         <Button size="sm" onClick={() => setDialog({ type: 'pay', debt: d })}>
@@ -167,6 +181,22 @@ export function DebtsPage() {
       {dialog?.type === 'history' && <HistoryModal debt={dialog.debt} onClose={close} />}
     </>
   )
+}
+
+const nextMonth = (month: string) => {
+  const [y, m] = month.split('-').map(Number)
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`
+}
+
+// Primera fecha en que se cobra un pago fijo que no se cobra en `month`: el mes en que se
+// registró (o el siguiente, si ya había pasado el día de pago), y nunca antes del mes siguiente al que se ve
+function firstDueDate(d: DebtWithStatus, month: string): string {
+  const day = d.due_day ?? 1
+  const created = d.created_at.slice(0, 10)
+  let first = created.slice(0, 7)
+  if (dueDateIn(first, day) < created) first = nextMonth(first)
+  if (first <= month) first = nextMonth(month)
+  return dueDateIn(first, day)
 }
 
 function Section({ title, i, children }: { title: string; i: number; children: ReactNode }) {
