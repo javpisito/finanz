@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+/* Modo oscuro controlado por la clase `dark` en <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-income: #16a34a;
+  --color-expense: #dc2626;
+  --color-transfer: #64748b;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}

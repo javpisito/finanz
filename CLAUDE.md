@@ -1,0 +1,148 @@
+# Mis Finanzas — programa de escritorio local (Windows)
+
+Programa personal para registrar y organizar mis finanzas. Corre 100% local en mi PC: sin servidor, sin internet, sin cuentas. Se entrega como instalador `.exe` para Windows.
+
+## Stack
+
+- **Tauri 2** (empaquetado nativo, instalador NSIS)
+- **React + TypeScript + Vite** (no Next.js: Tauri necesita un frontend estático y Vite es lo más simple aquí)
+- **SQLite** con `tauri-plugin-sql` (feature `sqlite`) y `@tauri-apps/plugin-sql`
+- **Tailwind CSS** para estilos
+- **Recharts** para gráficas
+- **SheetJS (`xlsx`)** para exportar a Excel
+- `@tauri-apps/plugin-dialog` y `@tauri-apps/plugin-fs` para guardar exportaciones y respaldos
+- React Router para la navegación entre pantallas
+
+## Convenciones
+
+- Código, nombres de variables, tablas y columnas en **inglés**; comentarios en **español**.
+- Interfaz 100% en **español (Colombia)**.
+- Dinero en **pesos colombianos (COP), guardado como entero** (sin decimales, nunca `float`).
+- Formato de moneda: `new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })`.
+- Fechas guardadas como texto ISO `YYYY-MM-DD`; mostradas como `dd/mm/aaaa`.
+- Toda consulta a la base pasa por una capa `src/db/` (repositorios por entidad); los componentes no escriben SQL.
+- Tipos compartidos en `src/types/`.
+
+## Base de datos
+
+Archivo `finanzas.db` en la carpeta de datos de la app (`AppData\Roaming\<identifier>`). Las migraciones se registran en Rust con `tauri_plugin_sql::Builder::default().add_migrations("sqlite:finanzas.db", migrations)`. Habilitar los permisos `sql:default` y `sql:allow-execute` en `src-tauri/capabilities/`.
+
+### Tablas
+
+```sql
+accounts (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,              -- RappiPay, Bancolombia, Nequi, Efectivo
+  type TEXT NOT NULL,              -- 'bank' | 'wallet' | 'cash'
+  initial_balance INTEGER NOT NULL DEFAULT 0,
+  archived INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+)
+
+categories (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL,              -- 'income' | 'expense'
+  color TEXT,
+  icon TEXT,
+  archived INTEGER NOT NULL DEFAULT 0
+)
+
+transactions (
+  id INTEGER PRIMARY KEY,
+  date TEXT NOT NULL,
+  kind TEXT NOT NULL,              -- 'income' | 'expense' | 'transfer'
+  amount INTEGER NOT NULL CHECK (amount > 0),
+  account_id INTEGER NOT NULL REFERENCES accounts(id),
+  to_account_id INTEGER REFERENCES accounts(id),   -- solo para 'transfer'
+  category_id INTEGER REFERENCES categories(id),   -- null en 'transfer'
+  description TEXT,
+  created_at TEXT NOT NULL
+)
+
+budgets (
+  id INTEGER PRIMARY KEY,
+  category_id INTEGER NOT NULL REFERENCES categories(id),
+  month TEXT NOT NULL,             -- 'YYYY-MM'
+  amount INTEGER NOT NULL,
+  UNIQUE (category_id, month)
+)
+
+goals (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  target_amount INTEGER NOT NULL,
+  target_date TEXT,
+  color TEXT,
+  status TEXT NOT NULL DEFAULT 'active',  -- 'active' | 'done' | 'archived'
+  created_at TEXT NOT NULL
+)
+
+goal_contributions (
+  id INTEGER PRIMARY KEY,
+  goal_id INTEGER NOT NULL REFERENCES goals(id),
+  date TEXT NOT NULL,
+  amount INTEGER NOT NULL,          -- negativo = retiro de la meta
+  note TEXT
+)
+```
+
+Índices en `transactions(date)`, `transactions(category_id)` y `transactions(account_id)`.
+
+### Reglas de negocio
+
+- **Saldo de una cuenta** = `initial_balance` + ingresos − gastos − transferencias que salen + transferencias que entran.
+- Las **transferencias** entre cuentas (por ejemplo, Bancolombia → Nequi) **no cuentan** como ingreso ni como gasto en reportes ni presupuestos.
+- Un presupuesto se compara contra la suma de gastos de esa categoría en ese mes.
+- Las categorías y cuentas con movimientos no se borran: se **archivan**.
+
+### Datos iniciales (seed en la primera migración)
+
+- Cuentas: RappiPay, Bancolombia, Nequi, Efectivo (saldo inicial 0, se edita después).
+- Categorías de ingreso: Salario SC Ads, Freelance, Otros ingresos.
+- Categorías de gasto: Comida, Transporte y moto, Hogar y familia, Servicios y celular, Suscripciones, Universidad, Salud, Ocio, Ropa, Otros gastos.
+- Metas: Fondo de emergencia, Meta concreta, Inversión (monto objetivo 0, se edita después).
+
+## Pantallas
+
+1. **Inicio (dashboard)**: selector de mes; tarjetas con ingresos, gastos, balance del mes y saldo total; saldo por cuenta; gráfica de dona de gastos por categoría; gráfica de barras de ingresos vs gastos de los últimos 6 meses; progreso de metas; presupuestos en alerta.
+2. **Movimientos**: tabla con filtros (mes, tipo, cuenta, categoría, texto); crear, editar y eliminar; total filtrado al pie.
+3. **Registro rápido**: modal que se abre con **Ctrl+N** desde cualquier pantalla; recuerda la última cuenta usada; fecha de hoy por defecto; Enter guarda.
+4. **Presupuestos**: por mes, tope por categoría de gasto, barra de progreso (verde < 80 %, amarillo 80–100 %, rojo > 100 %); botón "Copiar presupuesto del mes anterior".
+5. **Metas de ahorro**: tarjetas con monto ahorrado / objetivo, porcentaje, fecha objetivo y cuánto falta por mes para llegar; agregar o retirar aportes.
+6. **Reportes**: resumen por mes y por año, gastos por categoría, comparación entre meses; exportar a **Excel** y **CSV**.
+7. **Configuración**: gestionar cuentas y categorías; **Crear respaldo** (copia `finanzas.db` a la ruta que yo elija); **Restaurar respaldo** (con confirmación); ruta actual de la base de datos.
+
+## Diseño
+
+- Barra lateral fija con las secciones; contenido a la derecha.
+- Modo claro y oscuro.
+- Ingresos en verde, gastos en rojo, transferencias en gris.
+- Ventana mínima 1100×700.
+- Estados vacíos con un mensaje y un botón para crear el primer registro.
+
+## Fases de construcción
+
+1. Crear el proyecto Tauri 2 + React + TS, configurar Tailwind y el plugin SQL, migraciones y seed. Verificar que `npm run tauri dev` abre la ventana y crea la base.
+2. Capa `src/db/` y tipos; CRUD de cuentas, categorías y movimientos; registro rápido con Ctrl+N.
+3. Presupuestos y metas.
+4. Dashboard y reportes con gráficas.
+5. Exportar a Excel/CSV, respaldo y restauración.
+6. Ícono de la app, nombre "Mis Finanzas", identifier `com.jordan.misfinanzas`, y compilar con `npm run tauri build`.
+
+Al terminar cada fase: probar en `npm run tauri dev` y hacer commit.
+
+## Requisitos en Windows
+
+- Node.js LTS
+- Rust (`rustup`, toolchain `stable-msvc`)
+- Microsoft C++ Build Tools (carga de trabajo "Desarrollo para el escritorio con C++")
+- WebView2 (ya viene en Windows 11)
+
+## Compilar el instalador
+
+```
+npm run tauri build
+```
+
+El instalador queda en `src-tauri/target/release/bundle/nsis/`. Como no va firmado, Windows SmartScreen mostrará un aviso la primera vez: "Más información" → "Ejecutar de todas formas".
