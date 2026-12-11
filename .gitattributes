@@ -1,0 +1,2 @@
+# Las migraciones se verifican por checksum: siempre con saltos de línea LF
+src-tauri/migrations/*.sql text eol=lf
