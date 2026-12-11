@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+import { currentMonth, formatCOP, formatDate, formatMonth, parseAmount, shiftMonth, todayISO } from './format'
+
+describe('format', () => {
+  it('formatea pesos sin decimales', () => {
+    expect(formatCOP(1250000).replace(/\s/g, ' ')).toBe('$ 1.250.000')
+    expect(formatCOP(-5000).replace(/\s/g, ' ')).toMatch(/5\.000/)
+  })
+
+  it('convierte texto a entero ignorando separadores', () => {
+    expect(parseAmount('12.500')).toBe(12500)
+    expect(parseAmount('$ 1.000.000')).toBe(1000000)
+    expect(parseAmount('')).toBe(0)
+    expect(parseAmount('abc')).toBe(0)
+  })
+
+  it('muestra fechas como dd/mm/aaaa', () => {
+    expect(formatDate('2026-12-03')).toBe('03/12/2026')
+  })
+
+  it('usa la fecha local, no UTC', () => {
+    // 11 pm del 31 de diciembre en hora local sigue siendo 31
+    expect(todayISO(new Date(2026, 11, 31, 23, 30))).toBe('2026-12-31')
+    expect(currentMonth(new Date(2026, 0, 5))).toBe('2026-01')
+  })
+
+  it('muestra el mes con mayúscula inicial', () => {
+    expect(formatMonth('2026-12')).toBe('Diciembre de 2026')
+  })
+
+  it('desplaza meses cruzando años', () => {
+    expect(shiftMonth('2026-01', -1)).toBe('2025-12')
+    expect(shiftMonth('2026-12', 1)).toBe('2027-01')
+    expect(shiftMonth('2026-06', -6)).toBe('2025-12')
+  })
+})

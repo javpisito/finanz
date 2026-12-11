@@ -1,0 +1,91 @@
+// Tipos compartidos de la app. El dinero siempre es entero en COP.
+
+export type AccountType = 'bank' | 'wallet' | 'cash'
+export type CategoryKind = 'income' | 'expense'
+export type TransactionKind = 'income' | 'expense' | 'transfer'
+
+export interface Account {
+  id: number
+  name: string
+  type: AccountType
+  initial_balance: number
+  archived: boolean
+  created_at: string
+}
+
+export interface AccountWithBalance extends Account {
+  balance: number
+  transaction_count: number
+}
+
+export interface AccountInput {
+  name: string
+  type: AccountType
+  initial_balance: number
+}
+
+export interface Category {
+  id: number
+  name: string
+  kind: CategoryKind
+  color: string | null
+  icon: string | null
+  archived: boolean
+}
+
+export interface CategoryWithUsage extends Category {
+  usage_count: number
+}
+
+export interface CategoryInput {
+  name: string
+  kind: CategoryKind
+  color: string | null
+  icon: string | null
+}
+
+export interface Transaction {
+  id: number
+  date: string
+  kind: TransactionKind
+  amount: number
+  account_id: number
+  to_account_id: number | null
+  category_id: number | null
+  description: string | null
+  created_at: string
+}
+
+// Movimiento con los nombres ya resueltos, para mostrar en tablas
+export interface TransactionRow extends Transaction {
+  account_name: string
+  to_account_name: string | null
+  category_name: string | null
+  category_color: string | null
+  category_icon: string | null
+}
+
+export interface TransactionInput {
+  date: string
+  kind: TransactionKind
+  amount: number
+  account_id: number
+  to_account_id: number | null
+  category_id: number | null
+  description: string | null
+}
+
+export interface TransactionFilters {
+  month?: string // 'YYYY-MM'
+  kind?: TransactionKind
+  accountId?: number
+  categoryId?: number
+  text?: string
+}
+
+export interface DbStatus {
+  accounts: number
+  categories: number
+  goals: number
+  path: string
+}
