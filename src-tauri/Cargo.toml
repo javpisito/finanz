@@ -1,6 +1,6 @@
 [package]
 name = "mis-finanzas"
-version = "0.1.0"
+version = "0.2.0"
 description = "Mis Finanzas: programa local para registrar y organizar finanzas personales"
 authors = ["Jordan"]
 license = ""

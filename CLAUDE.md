@@ -85,6 +85,21 @@ goal_contributions (
   amount INTEGER NOT NULL,          -- negativo = retiro de la meta
   note TEXT
 )
+
+debts (                             -- migración 0002
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  direction TEXT NOT NULL,          -- 'owe' (debo) | 'owed' (me deben)
+  kind TEXT NOT NULL,               -- 'balance' (con saldo) | 'monthly' (pago fijo, solo 'owe')
+  amount INTEGER NOT NULL,          -- saldo al registrarla, o valor de cada mes
+  installment INTEGER,              -- cuota mensual (solo 'balance')
+  due_day INTEGER,                  -- día del mes de pago (obligatorio en 'monthly')
+  category_id INTEGER NOT NULL REFERENCES categories(id),
+  note TEXT,
+  archived INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+)
+-- transactions.debt_id INTEGER REFERENCES debts(id): pago o abono de una deuda
 ```
 
 Índices en `transactions(date)`, `transactions(category_id)` y `transactions(account_id)`.
@@ -95,6 +110,7 @@ goal_contributions (
 - Las **transferencias** entre cuentas (por ejemplo, Bancolombia → Nequi) **no cuentan** como ingreso ni como gasto en reportes ni presupuestos.
 - Un presupuesto se compara contra la suma de gastos de esa categoría en ese mes.
 - Las categorías y cuentas con movimientos no se borran: se **archivan**.
+- Un **pago de deuda** es un movimiento normal ligado a la deuda (`debt_id`): gasto si la debo, ingreso si me la deben. Saldo pendiente = `amount` − pagos. Una cuota o pago fijo del mes está "pagado" si lo pagado en el mes alcanza lo esperado; no se cobra el mes en que se registró la deuda si ya había pasado el día de pago.
 
 ### Datos iniciales (seed en la primera migración)
 
@@ -110,8 +126,9 @@ goal_contributions (
 3. **Registro rápido**: modal que se abre con **Ctrl+N** desde cualquier pantalla; recuerda la última cuenta usada; fecha de hoy por defecto; Enter guarda.
 4. **Presupuestos**: por mes, tope por categoría de gasto, barra de progreso (verde < 80 %, amarillo 80–100 %, rojo > 100 %); botón "Copiar presupuesto del mes anterior".
 5. **Metas de ahorro**: tarjetas con monto ahorrado / objetivo, porcentaje, fecha objetivo y cuánto falta por mes para llegar; agregar o retirar aportes.
-6. **Reportes**: resumen por mes y por año, gastos por categoría, comparación entre meses; exportar a **Excel** y **CSV**.
-7. **Configuración**: gestionar cuentas y categorías; **Crear respaldo** (copia `finanzas.db` a la ruta que yo elija); **Restaurar respaldo** (con confirmación); ruta actual de la base de datos.
+6. **Deudas**: lo que debo (con saldo y cuota), pagos fijos del mes (arriendo, servicios) y lo que me deben; estado del mes (pagado, pendiente, atrasado) y botón para pagar desde una cuenta. Inicio muestra lo que falta pagar en el mes y cuánto queda después de pagarlo.
+7. **Reportes**: resumen por mes y por año, gastos por categoría, comparación entre meses; exportar a **Excel** y **CSV**.
+8. **Configuración**: gestionar cuentas y categorías; **Crear respaldo** (copia `finanzas.db` a la ruta que yo elija); **Restaurar respaldo** (con confirmación); ruta actual de la base de datos.
 
 ## Diseño
 

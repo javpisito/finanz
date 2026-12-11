@@ -53,6 +53,7 @@ export interface Transaction {
   to_account_id: number | null
   category_id: number | null
   description: string | null
+  debt_id: number | null // pago o abono de una deuda
   created_at: string
 }
 
@@ -63,6 +64,7 @@ export interface TransactionRow extends Transaction {
   category_name: string | null
   category_color: string | null
   category_icon: string | null
+  debt_name: string | null
 }
 
 export interface TransactionInput {
@@ -172,4 +174,56 @@ export interface DbStatus {
   categories: number
   goals: number
   path: string
+}
+
+// --- Deudas ---
+
+export type DebtDirection = 'owe' | 'owed' // la debo yo | me la deben
+export type DebtKind = 'balance' | 'monthly' // con saldo | pago fijo de cada mes
+
+export interface Debt {
+  id: number
+  name: string
+  direction: DebtDirection
+  kind: DebtKind
+  amount: number // saldo al registrarla, o valor de cada mes
+  installment: number | null // cuota mensual de una deuda con saldo
+  due_day: number | null // día del mes en que se paga
+  category_id: number
+  note: string | null
+  archived: number
+  created_at: string
+}
+
+export interface DebtInput {
+  name: string
+  direction: DebtDirection
+  kind: DebtKind
+  amount: number
+  installment: number | null
+  due_day: number | null
+  category_id: number
+  note: string | null
+}
+
+// Estado de una deuda en un mes
+export type DebtMonthState = 'paid' | 'pending' | 'late' | 'none'
+
+export interface DebtWithStatus extends Debt {
+  category_name: string
+  category_icon: string | null
+  paid_total: number // todo lo pagado o abonado
+  paid_month: number // lo pagado en el mes consultado
+  payment_count: number
+  remaining: number | null // lo que falta (solo deudas con saldo)
+  expected: number | null // lo que toca pagar en el mes (null = sin cuota)
+  due_date: string | null // fecha de pago en el mes
+  state: DebtMonthState
+}
+
+export interface DebtPaymentInput {
+  date: string
+  amount: number
+  account_id: number
+  description: string | null
 }

@@ -383,3 +383,42 @@ export function Tile({
     </motion.article>
   )
 }
+
+// Botón de opción (categoría o cuenta): se elige con un clic, sin abrir listas
+export function Chip({
+  selected,
+  onClick,
+  children,
+  disabled,
+}: {
+  selected: boolean
+  onClick: () => void
+  children: ReactNode
+  disabled?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      disabled={disabled}
+      onClick={onClick}
+      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors disabled:opacity-30 ${
+        selected ? 'bg-ink text-on-ink' : 'bg-glass text-fg shadow-[inset_0_0_0_1px_var(--cb-line-2)] hover:bg-glass-strong'
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function ChipGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <p className="mb-1.5 text-[12.5px] font-semibold text-muted">{label}</p>
+      <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
+        {children}
+      </div>
+    </div>
+  )
+}

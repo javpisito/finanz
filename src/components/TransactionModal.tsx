@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { listAccounts } from '../db/accounts'
 import { listCategories } from '../db/categories'
 import { createTransaction, updateTransaction } from '../db/transactions'
@@ -6,7 +6,7 @@ import { todayISO } from '../lib/format'
 import { getLastAccountId, setLastAccountId } from '../lib/prefs'
 import { useAppState } from '../state/AppState'
 import type { AccountWithBalance, CategoryWithUsage, TransactionInput, TransactionKind, TransactionRow } from '../types'
-import { AmountInput, Button, ErrorText, Field, Input, Modal, Segmented } from './ui'
+import { AmountInput, Button, Chip, ChipGroup, ErrorText, Field, Input, Modal, Segmented } from './ui'
 import { errorMessage } from '../lib/errors'
 
 const KINDS: { id: TransactionKind; label: string }[] = [
@@ -43,45 +43,6 @@ function initialForm(editing: TransactionRow | null): TransactionInput {
     category_id: null,
     description: '',
   }
-}
-
-// Botón de opción (categoría o cuenta): se elige con un clic, sin abrir listas
-function Chip({
-  selected,
-  onClick,
-  children,
-  disabled,
-}: {
-  selected: boolean
-  onClick: () => void
-  children: ReactNode
-  disabled?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      disabled={disabled}
-      onClick={onClick}
-      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors disabled:opacity-30 ${
-        selected ? 'bg-ink text-on-ink' : 'bg-glass text-fg shadow-[inset_0_0_0_1px_var(--cb-line-2)] hover:bg-glass-strong'
-      }`}
-    >
-      {children}
-    </button>
-  )
-}
-
-function ChipGroup({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <p className="mb-1.5 text-[12.5px] font-semibold text-muted">{label}</p>
-      <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
-        {children}
-      </div>
-    </div>
-  )
 }
 
 function TransactionForm({ editing, onClose }: { editing: TransactionRow | null; onClose: () => void }) {

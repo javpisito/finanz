@@ -8,6 +8,12 @@ fn migrations() -> Vec<Migration> {
     description: "esquema inicial y datos de arranque",
     sql: include_str!("../migrations/0001_init.sql"),
     kind: MigrationKind::Up,
+  },
+  Migration {
+    version: 2,
+    description: "deudas, pagos fijos y lo que me deben",
+    sql: include_str!("../migrations/0002_debts.sql"),
+    kind: MigrationKind::Up,
   }]
 }
 

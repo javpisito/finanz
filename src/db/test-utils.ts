@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import type { Db } from './client'
 
-const MIGRATION = readFileSync(new URL('../../src-tauri/migrations/0001_init.sql', import.meta.url), 'utf8')
+// Todas las migraciones, en orden, igual que en src-tauri/src/lib.rs
+const MIGRATIONS = ['0001_init.sql', '0002_debts.sql'].map((f) =>
+  readFileSync(new URL(`../../src-tauri/migrations/${f}`, import.meta.url), 'utf8'),
+)
 
 // tauri-plugin-sql usa parámetros $1, $2…; en SQLite el equivalente posicional es ?1, ?2…
 const toNumbered = (sql: string) => sql.replace(/\$(\d+)/g, '?$1')
@@ -11,7 +14,7 @@ const toNumbered = (sql: string) => sql.replace(/\$(\d+)/g, '?$1')
 export function createTestDb(): Db {
   const sqlite = new DatabaseSync(':memory:')
   sqlite.exec('PRAGMA foreign_keys = ON')
-  sqlite.exec(MIGRATION)
+  for (const m of MIGRATIONS) sqlite.exec(m)
   return {
     async select<T>(query: string, params: unknown[] = []) {
       return sqlite.prepare(toNumbered(query)).all(...(params as never[])).map((r) => ({ ...r })) as T

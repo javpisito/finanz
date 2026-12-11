@@ -13,6 +13,7 @@ const TABS = [
   { to: '/movimientos', label: 'Movimientos' },
   { to: '/presupuestos', label: 'Presupuestos' },
   { to: '/metas', label: 'Metas' },
+  { to: '/deudas', label: 'Deudas' },
   { to: '/reportes', label: 'Reportes' },
 ]
 

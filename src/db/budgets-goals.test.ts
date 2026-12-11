@@ -36,7 +36,7 @@ describe('presupuestos', () => {
     await createTransaction({ ...base, date: '2026-12-05', kind: 'transfer', amount: 70_000, account_id: RAPPI, to_account_id: NEQUI })
 
     const rows = await listBudgetStatus('2026-12')
-    expect(rows).toHaveLength(10) // solo categorías de gasto
+    expect(rows).toHaveLength(11) // solo categorías de gasto (incluye "Pago de deudas")
     const comida = rows.find((r) => r.category_id === COMIDA)!
     expect(comida.budget).toBe(600_000)
     expect(comida.spent).toBe(150_000)

@@ -235,6 +235,7 @@ export function TransactionsPage() {
                         </b>
                         <small className="block truncate text-xs text-faint">
                           {t.kind === 'transfer' ? 'Movimiento entre tus cuentas' : t.account_name}
+                          {t.debt_name ? ` · ${t.kind === 'income' ? 'abono de' : 'pago de'} ${t.debt_name}` : ''}
                           {t.description ? ` · ${t.description}` : ''}
                         </small>
                       </span>

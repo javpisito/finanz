@@ -72,8 +72,8 @@ describe('cuentas', () => {
 
 describe('categorías', () => {
   it('filtra por tipo', async () => {
-    expect(await listCategories({ kind: 'income' })).toHaveLength(3)
-    expect(await listCategories({ kind: 'expense' })).toHaveLength(10)
+    expect(await listCategories({ kind: 'income' })).toHaveLength(4)
+    expect(await listCategories({ kind: 'expense' })).toHaveLength(11)
   })
 
   it('no borra categorías en uso', async () => {

@@ -5,6 +5,7 @@ import { budgetLevel, listBudgetStatus } from '../db/budgets'
 import { goalProgress, listGoals } from '../db/goals'
 import { getPeriodTotals, getTotalsByCategory, groupSmallest } from '../db/reports'
 import { countTransactions } from '../db/transactions'
+import { listDebts, summarizeDebts } from '../db/debts'
 import { CategoryBars } from '../components/charts/CategoryBars'
 import { MonthPicker } from '../components/MonthPicker'
 import { ProgressBar } from '../components/ProgressBar'
@@ -15,13 +16,14 @@ import { useAsync } from '../lib/useAsync'
 import { useAppState } from '../state/AppState'
 
 async function loadDashboard(month: string) {
-  const [accounts, totals, categories, goals, budgets, count] = await Promise.all([
+  const [accounts, totals, categories, goals, budgets, count, debts] = await Promise.all([
     listAccounts(),
     getPeriodTotals(month),
     getTotalsByCategory(month),
     listGoals(),
     listBudgetStatus(month),
     countTransactions(),
+    listDebts(month, todayISO()),
   ])
   return {
     accounts,
@@ -35,6 +37,11 @@ async function loadDashboard(month: string) {
       .filter((b) => b.level !== 'ok')
       .sort((x, y) => y.spent / y.budget - x.spent / x.budget),
     isEmpty: count === 0,
+    // Pagos del mes que aún faltan, por fecha
+    duePayments: debts
+      .filter((d) => d.direction === 'owe' && d.expected !== null && d.state !== 'paid')
+      .sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999')),
+    debtSummary: summarizeDebts(debts),
   }
 }
 
@@ -80,6 +87,38 @@ export function DashboardPage() {
               note={left < 0 ? 'Gastaste más de lo que te entró' : 'Lo que te entró menos lo que gastaste'}
             />
           </section>
+
+          {data.duePayments.length > 0 && (
+            <Card i={1}>
+              <CardTitle action={<SmallLink to="/deudas">Ver deudas</SmallLink>}>Te falta pagar en {monthName}</CardTitle>
+              <div className="grid grid-cols-[1fr_17rem] gap-8">
+                <ul className="divide-y divide-line">
+                  {data.duePayments.map((d) => (
+                    <li key={d.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                      <span className="min-w-0">
+                        <b className="font-semibold">{d.name}</b>
+                        {d.due_date && (
+                          <span className={`ml-2 text-xs ${d.state === 'late' ? 'font-semibold text-expense' : 'text-faint'}`}>
+                            {d.state === 'late' ? 'atrasado, ' : ''}día {Number(d.due_date.slice(8))}
+                          </span>
+                        )}
+                      </span>
+                      <span className="font-semibold tabular-nums">{formatCOP((d.expected ?? 0) - d.paid_month)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="rounded-[18px] bg-well p-4 text-sm">
+                  <p className="text-muted">Tienes {formatCOP(totalBalance)}.</p>
+                  <p className="text-muted">
+                    Si pagas todo esto ({formatCOP(data.debtSummary.toPayMonth)}), te quedan:
+                  </p>
+                  <p className={`mt-1 text-[24px] font-semibold tracking-[-0.02em] ${totalBalance - data.debtSummary.toPayMonth < 0 ? 'text-expense' : ''}`}>
+                    {formatCOP(totalBalance - data.debtSummary.toPayMonth)}
+                  </p>
+                </div>
+              </div>
+            </Card>
+          )}
 
           <div className="grid grid-cols-12 gap-4">
             <Card i={1} className="col-span-7">

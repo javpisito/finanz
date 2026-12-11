@@ -32,11 +32,13 @@ export async function listTransactions(filters: TransactionFilters = {}): Promis
             ta.name AS to_account_name,
             c.name  AS category_name,
             c.color AS category_color,
-            c.icon  AS category_icon
+            c.icon  AS category_icon,
+            d.name  AS debt_name
      FROM transactions t
      JOIN accounts a       ON a.id = t.account_id
      LEFT JOIN accounts ta ON ta.id = t.to_account_id
      LEFT JOIN categories c ON c.id = t.category_id
+     LEFT JOIN debts d      ON d.id = t.debt_id
      ${where}
      ORDER BY t.date DESC, t.id DESC`,
     params,
@@ -79,7 +81,8 @@ export async function updateTransaction(id: number, input: TransactionInput): Pr
   const db = await getDb()
   await db.execute(
     `UPDATE transactions
-     SET date = $1, kind = $2, amount = $3, account_id = $4, to_account_id = $5, category_id = $6, description = $7
+     SET date = $1, kind = $2, amount = $3, account_id = $4, to_account_id = $5, category_id = $6, description = $7,
+         debt_id = CASE WHEN $2 = 'transfer' THEN NULL ELSE debt_id END -- un movimiento entre cuentas no paga deudas
      WHERE id = $8`,
     [t.date, t.kind, t.amount, t.account_id, t.to_account_id, t.category_id, t.description, id],
   )
