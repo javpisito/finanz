@@ -130,7 +130,7 @@ export function DebtFormModal({
           />
         </Field>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 items-end gap-4">
           <Field label={amountLabel}>
             <AmountInput value={form.amount} onChange={(amount) => set({ amount })} />
           </Field>
@@ -146,7 +146,7 @@ export function DebtFormModal({
         </div>
 
         {kind === 'balance' && (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 items-end gap-4">
             <Field label="Día de pago (opcional)">
               <Input type="number" min={1} max={31} placeholder="Ej: 5" value={form.due_day} onChange={(e) => set({ due_day: e.target.value })} />
             </Field>
@@ -263,7 +263,7 @@ export function PayModal({ debt, onClose, onSaved }: { debt: DebtWithStatus; onC
             </Chip>
           ))}
         </ChipGroup>
-        <div className="grid grid-cols-[11rem_1fr] gap-4">
+        <div className="grid grid-cols-[11rem_1fr] gap-4 max-lg:grid-cols-[10rem_1fr] max-lg:gap-3">
           <Field label="Fecha">
             <Input type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>

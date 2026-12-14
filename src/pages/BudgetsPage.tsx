@@ -168,7 +168,7 @@ function BudgetRow({ row, onSave }: { row: BudgetStatus; onSave: (amount: number
   const level = hasBudget ? budgetLevel(row.spent, budget) : 'ok'
 
   return (
-    <li className="grid grid-cols-[minmax(0,14rem)_1fr_10rem] items-center gap-6 px-5 py-3">
+    <li className="grid grid-cols-[minmax(0,14rem)_1fr_10rem] items-center gap-6 px-5 py-3 max-lg:grid-cols-[minmax(0,1fr)_9rem] max-lg:gap-x-3 max-lg:gap-y-2 max-lg:px-4">
       <div className="flex min-w-0 items-center gap-3">
         <span
           className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm"
@@ -183,7 +183,8 @@ function BudgetRow({ row, onSave }: { row: BudgetStatus; onSave: (amount: number
         </span>
       </div>
 
-      <div className="min-w-0">
+      {/* En el celular la barra va abajo, a todo el ancho */}
+      <div className="min-w-0 max-lg:order-last max-lg:col-span-2">
         {hasBudget ? (
           <>
             <ProgressBar percent={percent} className={LEVEL_BAR[level]} label={`Presupuesto de ${row.name}`} />

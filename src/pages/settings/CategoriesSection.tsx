@@ -47,7 +47,7 @@ export function CategoriesSection() {
       </div>
       <ErrorText>{loadError ?? actionError}</ErrorText>
 
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
         {(['income', 'expense'] as const).map((kind) => {
           const items = categories?.filter((c) => c.kind === kind) ?? []
           return (
@@ -70,7 +70,7 @@ export function CategoriesSection() {
               )}
               <ul className="divide-y divide-line">
                 {items.map((c) => (
-                  <li key={c.id} className={`flex items-center gap-3 py-1.5 text-sm ${c.archived ? 'text-faint' : ''}`}>
+                  <li key={c.id} className={`flex items-center gap-3 py-1.5 text-sm max-lg:flex-wrap max-lg:gap-y-0.5 max-lg:py-2 ${c.archived ? 'text-faint' : ''}`}>
                     <span
                       className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm"
                       style={{ backgroundColor: `${c.color ?? '#94a3b8'}22` }}
@@ -96,7 +96,7 @@ export function CategoriesSection() {
                         />
                       )}
                     </span>
-                    <div className="flex gap-1">
+                    <div className="flex gap-1 max-lg:basis-full max-lg:justify-end">
                       <Button variant="ghost" size="sm" onClick={() => setEditing(c)}>
                         Editar
                       </Button>
@@ -209,7 +209,7 @@ function CategoryForm({
         <Field label="Nombre">
           <Input autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         </Field>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 items-end gap-4">
           <Field label="Ícono (emoji)">
             <Input
               maxLength={4}

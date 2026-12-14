@@ -73,7 +73,7 @@ export function ConfirmIncomeModal({ income, onClose, onSaved }: { income: Pendi
             </Chip>
           ))}
         </ChipGroup>
-        <div className="grid grid-cols-[11rem_1fr] gap-4">
+        <div className="grid grid-cols-[11rem_1fr] gap-4 max-lg:grid-cols-[10rem_1fr] max-lg:gap-3">
           <Field label="¿Cuándo llegó?">
             <Input type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>

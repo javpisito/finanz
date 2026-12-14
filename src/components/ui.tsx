@@ -30,7 +30,7 @@ export function Button({
   className = '',
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: 'sm' | 'md' }) {
-  const sizing = size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-[13.5px]'
+  const sizing = size === 'sm' ? 'h-8 px-3 text-xs max-lg:h-9' : 'h-10 px-4 text-[13.5px] max-lg:h-11'
   return (
     <button
       type="button"
@@ -44,7 +44,7 @@ export function Button({
 const withWidth = (className: string) => (/(^|\s)w-/.test(className) ? className : `w-full ${className}`)
 
 const fieldBase =
-  'h-10 rounded-[14px] border-0 bg-glass px-3.5 text-sm text-fg shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none transition-shadow placeholder:text-faint focus:shadow-[inset_0_0_0_1.5px_var(--cb-text)]'
+  'h-10 rounded-[14px] border-0 bg-glass px-3.5 text-sm text-fg max-lg:h-11 max-lg:text-base shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none transition-shadow placeholder:text-faint focus:shadow-[inset_0_0_0_1.5px_var(--cb-text)]'
 
 export function Input({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={`${fieldBase} ${withWidth(className)}`} {...props} />
@@ -126,7 +126,7 @@ export function Modal({
   if (!open) return null
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/25 p-4 pt-[8vh] backdrop-blur-[6px] dark:bg-black/60"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/25 p-4 pt-[8vh] backdrop-blur-[6px] dark:bg-black/60 max-lg:items-end max-lg:p-0 max-lg:pt-0"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -136,12 +136,12 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full ${width} rounded-[28px] bg-float shadow-pop`}
+        className={`w-full ${width} rounded-[28px] bg-float shadow-pop max-lg:flex max-lg:max-h-[92dvh] max-lg:max-w-none max-lg:flex-col max-lg:rounded-b-none`}
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.4, ease: EXPO }}
       >
-        <div className="flex items-center justify-between px-6 pb-1 pt-5">
+        <div className="flex items-center justify-between px-6 pb-1 pt-5 max-lg:px-5">
           <h2 className="text-xl font-bold tracking-[-0.02em]">{title}</h2>
           <button
             type="button"
@@ -152,7 +152,7 @@ export function Modal({
             ✕
           </button>
         </div>
-        <div className="px-6 pb-6 pt-3">{children}</div>
+        <div className="px-6 pb-6 pt-3 max-lg:overflow-y-auto max-lg:px-5 max-lg:pb-[calc(env(safe-area-inset-bottom)+20px)]">{children}</div>
       </motion.div>
     </div>
   )
@@ -180,7 +180,7 @@ export function EmptyState({
 export function Card({ children, className = '', i = 0 }: { children: ReactNode; className?: string; i?: number }) {
   return (
     <motion.section
-      className={`pane p-5 ${className}`}
+      className={`pane ${/(^|\s)p-0(\s|$)/.test(className) ? '' : 'p-5 max-lg:p-4'} ${className}`}
       initial={{ opacity: 0, y: 18, scale: 0.99 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.7, ease: EXPO, delay: 0.04 + i * 0.06 }}
@@ -204,7 +204,7 @@ function RiseTitle({ text }: { text: string }) {
   const words = text.split(' ')
   let n = 0
   return (
-    <h1 aria-label={text} className="text-[34px] font-semibold leading-[1.05] tracking-[-0.025em]">
+    <h1 aria-label={text} className="text-[34px] font-semibold leading-[1.05] tracking-[-0.025em] max-lg:text-[28px]">
       {words.map((w, wi) => (
         <span key={`${text}-${wi}`} aria-hidden="true">
           <span className="-mb-[.08em] inline-block overflow-hidden pb-[.08em] align-top">
@@ -232,12 +232,12 @@ function RiseTitle({ text }: { text: string }) {
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-4 max-lg:mb-4 max-lg:gap-3">
       <div>
         <RiseTitle text={title} />
         {subtitle && <p className="mt-2 text-sm text-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   )
 }
@@ -280,7 +280,7 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKey}
-      className="relative inline-grid auto-cols-fr grid-flow-col rounded-full bg-well p-[3px]"
+      className="relative inline-grid auto-cols-fr grid-flow-col rounded-full bg-well p-[3px] max-lg:grid max-lg:w-full"
     >
       <span
         className="pointer-events-none absolute inset-y-[3px] left-[3px]"
@@ -305,7 +305,7 @@ export function Segmented<T extends string>({
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(it.id)}
             className={`relative z-[1] whitespace-nowrap rounded-full font-semibold transition-colors ${
-              small ? 'h-7 px-3 text-xs' : 'h-8 px-4 text-[13px]'
+              small ? 'h-7 px-3 text-xs max-lg:px-2' : 'h-8 px-4 text-[13px] max-lg:h-9 max-lg:px-2'
             } ${on ? 'text-fg' : 'text-muted hover:text-fg'}`}
           >
             {it.label}
@@ -369,14 +369,14 @@ export function Tile({
   const ink = tone === 'ink'
   return (
     <motion.article
-      className={`grid min-w-0 content-start gap-2 rounded-[22px] px-5 pb-4 pt-[18px] ${ink ? 'bg-ink text-on-ink' : 'pane'}`}
+      className={`grid min-w-0 content-start gap-2 rounded-[22px] px-5 pb-4 pt-[18px] max-lg:gap-1 max-lg:px-4 max-lg:pb-3 max-lg:pt-3.5 ${ink ? 'bg-ink text-on-ink' : 'pane'}`}
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.1 + i * 0.07 }}
       whileHover={{ y: -3, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
     >
       <h2 className={`text-[12.5px] font-semibold ${ink ? 'opacity-75' : 'text-muted'}`}>{label}</h2>
-      <p className={`whitespace-nowrap text-[26px] font-semibold leading-[1.1] tracking-[-0.025em] ${valueClassName}`}>
+      <p className={`whitespace-nowrap text-[26px] font-semibold leading-[1.1] tracking-[-0.025em] max-lg:text-[21px] ${valueClassName}`}>
         <Count value={value} format={format} delay={0.25} />
       </p>
       {note && <p className={`text-[12.5px] ${ink ? 'opacity-70' : 'text-faint'}`}>{note}</p>}

@@ -70,7 +70,7 @@ export function DashboardPage() {
       {data && (
         <div className="space-y-4">
           {data.isEmpty && (
-            <Card className="flex items-center justify-between gap-6">
+            <Card className="flex items-center justify-between gap-6 max-lg:flex-col max-lg:items-start max-lg:gap-4">
               <div>
                 <p className="text-lg font-semibold">Empieza registrando lo que gastas y lo que te entra</p>
                 <p className="mt-1 text-sm text-muted">
@@ -82,7 +82,7 @@ export function DashboardPage() {
             </Card>
           )}
 
-          <section aria-label="Resumen" className="grid grid-cols-4 gap-4">
+          <section aria-label="Resumen" className="grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-lg:gap-3">
             <Tile i={0} tone="ink" label="Tienes en total" value={totalBalance} format={formatCOP} note={`Sumando tus ${data.accounts.length} cuentas`} />
             <Tile i={1} label={`Te entró en ${monthName}`} value={data.totals.income} format={formatCOP} valueClassName="text-income" />
             <Tile i={2} label={`Gastaste en ${monthName}`} value={data.totals.expense} format={formatCOP} valueClassName="text-expense" />
@@ -99,7 +99,7 @@ export function DashboardPage() {
           {(data.duePayments.length > 0 || data.pendingIncomes.length > 0) && (
             <Card i={1}>
               <CardTitle action={<SmallLink to="/deudas">Ver deudas</SmallLink>}>Para repartir en {monthName}</CardTitle>
-              <div className="grid grid-cols-[1fr_1fr_16rem] gap-8">
+              <div className="grid grid-cols-[1fr_1fr_16rem] gap-8 max-lg:grid-cols-1 max-lg:gap-5">
                 <div>
                   <h3 className="mb-1 text-[12.5px] font-semibold text-muted">Te falta recibir</h3>
                   {data.pendingIncomes.length === 0 ? (
@@ -173,8 +173,8 @@ export function DashboardPage() {
             </Card>
           )}
 
-          <div className="grid grid-cols-12 gap-4">
-            <Card i={1} className="col-span-7">
+          <div className="grid grid-cols-12 gap-4 max-lg:grid-cols-1">
+            <Card i={1} className="col-span-7 max-lg:col-span-1">
               <CardTitle action={<SmallLink to="/movimientos">Ver movimientos</SmallLink>}>¿En qué se te fue la plata?</CardTitle>
               {data.categories.length > 0 ? (
                 <CategoryBars rows={data.categories} compact />
@@ -183,7 +183,7 @@ export function DashboardPage() {
               )}
             </Card>
 
-            <Card i={2} className="col-span-5">
+            <Card i={2} className="col-span-5 max-lg:col-span-1">
               <CardTitle action={<SmallLink to="/configuracion">Editar</SmallLink>}>Tus cuentas</CardTitle>
               <ul className="divide-y divide-line">
                 {data.accounts.map((a) => (
@@ -200,7 +200,7 @@ export function DashboardPage() {
           </div>
 
           {(data.budgetAlerts.length > 0 || data.goals.length > 0) && (
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 max-lg:grid-cols-1">
               {data.budgetAlerts.length > 0 && (
                 <Card i={3}>
                   <CardTitle action={<SmallLink to="/presupuestos">Ver presupuestos</SmallLink>}>Ojo con estos gastos</CardTitle>

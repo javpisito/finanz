@@ -1,3 +1,4 @@
+import { PHONE } from '../lib/device'
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import { listAccounts } from '../db/accounts'
@@ -95,7 +96,7 @@ export function TransactionsPage() {
     <>
       <PageHeader
         title="Movimientos"
-        subtitle="Haz clic en un movimiento para corregirlo."
+        subtitle={PHONE ? "Toca un movimiento para corregirlo o eliminarlo." : "Haz clic en un movimiento para corregirlo."}
         actions={
           <>
             <Button variant="ghost" size="sm" onClick={() => setMonth(month ? null : currentMonth())}>
@@ -139,8 +140,8 @@ export function TransactionsPage() {
           )}
         </div>
         {moreFilters && (
-          <div className="flex flex-wrap gap-2.5">
-            <Select aria-label="Cuenta" className="w-52" value={accountId} onChange={(e) => setAccountId(Number(e.target.value))}>
+          <div className="flex flex-wrap gap-2.5 max-lg:grid">
+            <Select aria-label="Cuenta" className="w-52 max-lg:w-full" value={accountId} onChange={(e) => setAccountId(Number(e.target.value))}>
               <option value={0}>Todas las cuentas</option>
               {options?.accounts.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -150,7 +151,7 @@ export function TransactionsPage() {
             </Select>
             <Select
               aria-label="Categoría"
-              className="w-56"
+              className="w-56 max-lg:w-full"
               value={categoryId}
               disabled={kind === 'transfer'}
               onChange={(e) => setCategoryId(Number(e.target.value))}
@@ -210,12 +211,12 @@ export function TransactionsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: Math.min(gi, 8) * 0.04 }}
               >
-                <h2 className="border-b border-line px-5 py-2.5 text-[12.5px] font-semibold text-muted">
+                <h2 className="border-b border-line px-5 py-2.5 text-[12.5px] font-semibold text-muted max-lg:px-4">
                   {formatDayHeading(g.date)}
                 </h2>
                 <ul className="divide-y divide-line">
                   {g.rows.map((t) => (
-                    <li key={t.id} className="group relative flex items-center gap-3 px-5 py-3 transition-colors hover:bg-glass">
+                    <li key={t.id} className="group relative flex items-center gap-3 px-5 py-3 transition-colors hover:bg-glass max-lg:px-4 max-lg:active:bg-glass">
                       <button
                         type="button"
                         className="absolute inset-0"
@@ -243,7 +244,7 @@ export function TransactionsPage() {
                         {t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : ''}
                         {formatCOP(t.amount)}
                       </span>
-                      <span className="relative flex gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                      <span className="relative flex gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 max-lg:hidden">
                         <Button variant="ghost" size="sm" className="w-8 px-0" title="Editar" aria-label="Editar movimiento" onClick={() => openEditTransaction(t)}>
                           <EditIcon size={16} />
                         </Button>

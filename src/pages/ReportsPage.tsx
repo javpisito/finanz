@@ -78,7 +78,7 @@ export function ReportsPage() {
             <Card i={1}>
               <CardTitle>Mes a mes en {year}</CardTitle>
               <IncomeExpenseChart months={data.months} height={220} />
-              <table className="mt-5 w-full text-sm">
+              <table className="mt-5 w-full text-sm max-lg:text-xs">
                 <thead className="text-left text-xs text-muted">
                   <tr className="border-b border-line">
                     <th className="py-2 font-semibold">Mes</th>
@@ -116,8 +116,8 @@ export function ReportsPage() {
             </Card>
           )}
 
-          <div className="grid grid-cols-3 gap-4">
-            <Card i={2} className="col-span-2">
+          <div className="grid grid-cols-3 gap-4 max-lg:grid-cols-1">
+            <Card i={2} className="col-span-2 max-lg:col-span-1">
               <CardTitle>¿En qué gastaste en {periodName}?</CardTitle>
               {data.expenses.length > 0 ? (
                 <CategoryBars rows={data.expenses} />
@@ -147,20 +147,20 @@ export function ReportsPage() {
       <Card i={4} className="mt-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-[15px] font-semibold">Comparar dos meses</h2>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 max-lg:w-full max-lg:flex-col max-lg:items-stretch">
             <MonthPicker month={monthA} onChange={setMonthA} />
-            <span className="text-sm text-muted">contra</span>
+            <span className="text-sm text-muted max-lg:text-center">contra</span>
             <MonthPicker month={monthB} onChange={setMonthB} />
           </div>
         </div>
         {comparison && (
-          <table className="w-full text-sm">
+          <table className="w-full text-sm max-lg:text-xs max-lg:[&_td+td]:pl-2 max-lg:[&_th+th]:pl-2">
             <thead className="text-left text-xs text-muted">
               <tr className="border-b border-line">
                 <th className="py-2 font-semibold" />
                 <th className="py-2 text-right font-semibold">{shortMonth(monthA)}</th>
                 <th className="py-2 text-right font-semibold">{shortMonth(monthB)}</th>
-                <th className="w-52 py-2 text-right font-semibold">¿Qué cambió?</th>
+                <th className="w-52 py-2 text-right font-semibold max-lg:w-auto">¿Qué cambió?</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line tabular-nums">
@@ -195,7 +195,7 @@ function Totals({ totals, periodName }: { totals: PeriodTotals; periodName: stri
   const left = totals.income - totals.expense
   const savingsRate = totals.income > 0 ? left / totals.income : null
   return (
-    <section aria-label="Resumen" className="grid grid-cols-4 gap-4">
+    <section aria-label="Resumen" className="grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-lg:gap-3">
       <Tile i={0} label={`Te entró en ${periodName}`} value={totals.income} format={formatCOP} valueClassName="text-income" />
       <Tile i={1} label={`Gastaste en ${periodName}`} value={totals.expense} format={formatCOP} valueClassName="text-expense" />
       <Tile

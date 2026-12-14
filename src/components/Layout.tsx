@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { applyTheme, getTheme, type Theme } from '../lib/prefs'
 import { useAppState } from '../state/AppState'
-import { MoonIcon, PlusIcon, SettingsIcon, SunIcon } from './Icons'
+import { BudgetIcon, DebtIcon, GoalIcon, HomeIcon, ListIcon, MoonIcon, MoreIcon, PlusIcon, ReportIcon, SettingsIcon, SunIcon } from './Icons'
 import { TransactionModal } from './TransactionModal'
-import { EXPO } from './ui'
+import { EXPO, Modal } from './ui'
 
 // Las cinco secciones del día a día van arriba; Configuración y el tema, en el dock de la izquierda
 const TABS = [
@@ -15,6 +15,19 @@ const TABS = [
   { to: '/metas', label: 'Metas' },
   { to: '/deudas', label: 'Deudas' },
   { to: '/reportes', label: 'Reportes' },
+]
+
+// En el celular: barra de abajo con lo del día a día; el resto va en "Más"
+const PHONE_TABS = [
+  { to: '/', label: 'Inicio', end: true, Icon: HomeIcon },
+  { to: '/movimientos', label: 'Movimientos', Icon: ListIcon },
+  { to: '/deudas', label: 'Deudas', Icon: DebtIcon },
+]
+const MORE_LINKS = [
+  { to: '/presupuestos', label: 'Presupuestos', Icon: BudgetIcon },
+  { to: '/metas', label: 'Metas de ahorro', Icon: GoalIcon },
+  { to: '/reportes', label: 'Reportes', Icon: ReportIcon },
+  { to: '/configuracion', label: 'Configuración', Icon: SettingsIcon },
 ]
 
 function Logo() {
@@ -29,6 +42,9 @@ export function Layout() {
   const { openNewTransaction } = useAppState()
   const [theme, setTheme] = useState<Theme>(getTheme)
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [moreOpen, setMoreOpen] = useState(false)
+  const inMore = MORE_LINKS.some((l) => pathname.startsWith(l.to))
 
   useEffect(() => applyTheme(theme), [theme])
 
@@ -58,7 +74,7 @@ export function Layout() {
       </div>
 
       {/* Dock: una píldora oscura en el borde izquierdo */}
-      <div className="absolute bottom-0 left-5 top-0 z-40 flex items-center">
+      <div className="absolute bottom-0 left-5 top-0 z-40 flex items-center max-lg:hidden">
         <motion.nav
           aria-label="Herramientas"
           className="flex flex-col gap-1 rounded-full bg-ink p-2 text-on-ink shadow-[0_20px_40px_-18px_rgba(10,10,10,.5)]"
@@ -85,7 +101,7 @@ export function Layout() {
 
       {/* Barra superior: nombre, secciones y el botón para registrar */}
       <motion.header
-        className="grid grid-cols-[auto_1fr_auto] items-center gap-5 pb-4 pl-[104px] pr-7 pt-5"
+        className="grid grid-cols-[auto_1fr_auto] items-center gap-5 pb-4 pl-[104px] pr-7 pt-5 max-lg:hidden"
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: EXPO }}
@@ -137,13 +153,105 @@ export function Layout() {
         </button>
       </motion.header>
 
-      <main className="scroll-thin min-w-0 flex-1 overflow-y-auto pb-10 pl-[104px] pr-7">
+      {/* Celular: barra superior corta (nombre y tema) */}
+      <header className="flex items-center justify-between px-5 pb-2 pt-[calc(env(safe-area-inset-top)+10px)] lg:hidden">
+        <NavLink to="/" className="inline-flex items-center gap-2" aria-label="Mis Finanzas: inicio">
+          <span className="grid h-8 w-8 place-items-center rounded-[11px] bg-ink text-on-ink">
+            <Logo />
+          </span>
+          <b className="text-[16px] font-bold tracking-[-0.02em]">Mis Finanzas</b>
+        </NavLink>
+        <button
+          type="button"
+          className="grid h-10 w-10 place-items-center rounded-full text-muted active:bg-well"
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+        >
+          {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+        </button>
+      </header>
+
+      <main className="scroll-thin min-w-0 flex-1 overflow-y-auto pb-10 pl-[104px] pr-7 max-lg:px-4 max-lg:pb-[calc(env(safe-area-inset-bottom)+96px)]">
         <div className="mx-auto max-w-6xl pt-3">
           <Outlet />
         </div>
       </main>
 
+      {/* Celular: barra de pestañas abajo, con el botón de registrar en el centro */}
+      <nav
+        aria-label="Secciones"
+        className="absolute inset-x-0 bottom-0 z-40 border-t border-line bg-float/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      >
+        <ul className="grid grid-cols-5 items-end px-2 pt-1.5">
+          {PHONE_TABS.slice(0, 2).map((t) => (
+            <PhoneTab key={t.to} {...t} />
+          ))}
+          <li className="grid place-items-center pb-1">
+            <button
+              type="button"
+              onClick={openNewTransaction}
+              className="grid h-12 w-12 place-items-center rounded-full bg-ink text-on-ink shadow-[0_10px_24px_-10px_rgba(10,10,10,.6)] active:scale-95"
+              aria-label="Registrar un gasto, ingreso o movimiento entre cuentas"
+            >
+              <PlusIcon size={22} />
+            </button>
+          </li>
+          {PHONE_TABS.slice(2).map((t) => (
+            <PhoneTab key={t.to} {...t} />
+          ))}
+          <li>
+            <button
+              type="button"
+              onClick={() => setMoreOpen(true)}
+              className={`flex w-full flex-col items-center gap-0.5 py-1.5 text-[11px] font-semibold ${inMore ? 'text-fg' : 'text-faint'}`}
+            >
+              <MoreIcon size={22} />
+              Más
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <Modal title="Más" open={moreOpen} onClose={() => setMoreOpen(false)}>
+        <ul className="-mx-2">
+          {MORE_LINKS.map(({ to, label, Icon }) => (
+            <li key={to}>
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreOpen(false)
+                  navigate(to)
+                }}
+                className={`flex w-full items-center gap-3 rounded-[16px] px-3 py-3.5 text-left text-[15px] font-semibold active:bg-well ${
+                  pathname.startsWith(to) ? 'bg-well' : ''
+                }`}
+              >
+                <Icon size={20} className="text-muted" />
+                {label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Modal>
+
       <TransactionModal />
     </div>
+  )
+}
+
+function PhoneTab({ to, label, end, Icon }: { to: string; label: string; end?: boolean; Icon: typeof HomeIcon }) {
+  return (
+    <li>
+      <NavLink
+        to={to}
+        end={end}
+        className={({ isActive }) =>
+          `flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-semibold ${isActive ? 'text-fg' : 'text-faint'}`
+        }
+      >
+        <Icon size={22} />
+        {label}
+      </NavLink>
+    </li>
   )
 }

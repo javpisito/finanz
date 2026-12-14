@@ -5,6 +5,8 @@ import {
   ChartColumn,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
+  Ellipsis,
   FileChartColumn,
   House,
   ListOrdered,
@@ -37,3 +39,5 @@ export const RestoreIcon = sized(ArchiveRestore)
 export const ChevronLeftIcon = sized(ChevronLeft)
 export const ChevronRightIcon = sized(ChevronRight)
 export const SearchIcon = sized(Search)
+export const DebtIcon = sized(CreditCard)
+export const MoreIcon = sized(Ellipsis)

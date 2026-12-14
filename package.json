@@ -9,7 +9,10 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "tauri": "tauri",
-    "test": "vitest run"
+    "test": "vitest run",
+    "ios:init": "tauri ios init",
+    "ios:open": "tauri ios build --open",
+    "ios:build": "tauri ios build --export-method debugging"
   },
   "dependencies": {
     "@fontsource-variable/urbanist": "^5.3.1",

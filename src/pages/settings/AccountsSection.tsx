@@ -35,7 +35,7 @@ export function AccountsSection() {
 
   return (
     <Card>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex items-center justify-between gap-3 max-lg:flex-col max-lg:items-start">
         <div>
           <h2 className="text-[17px] font-semibold">Tus cuentas</h2>
           <p className="text-xs text-muted">Si una cuenta ya tenía plata antes de usar la app, ponla en “Saldo inicial”.</p>
@@ -56,8 +56,8 @@ export function AccountsSection() {
       )}
 
       {accounts && accounts.length > 0 && (
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted">
+        <table className="w-full text-sm max-lg:block">
+          <thead className="text-left text-xs text-muted max-lg:hidden">
             <tr>
               <th className="py-2 font-medium">Nombre</th>
               <th className="py-2 font-medium">Tipo</th>
@@ -66,21 +66,21 @@ export function AccountsSection() {
               <th className="w-56" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody className="divide-y divide-line max-lg:block">
             {accounts.map((a) => (
-              <tr key={a.id} className={a.archived ? 'text-faint' : ''}>
-                <td className="py-2.5 font-semibold">
+              <tr key={a.id} className={`max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:gap-x-3 max-lg:py-2 ${a.archived ? 'text-faint' : ''}`}>
+                <td className="py-2.5 font-semibold max-lg:col-start-1 max-lg:row-start-1 max-lg:py-0">
                   {a.name}
                   {a.archived && (
                     <span className="ml-2 rounded-full bg-well px-2 py-0.5 text-[11px] font-medium">archivada</span>
                   )}
                 </td>
-                <td className="py-2">{ACCOUNT_TYPE_LABELS[a.type]}</td>
-                <td className="py-2 text-right tabular-nums">{formatCOP(a.initial_balance)}</td>
-                <td className={`py-2 text-right font-medium tabular-nums ${a.balance < 0 ? 'text-expense' : ''}`}>
+                <td className="py-2 max-lg:col-start-1 max-lg:row-start-2 max-lg:py-0 max-lg:text-xs max-lg:text-faint">{ACCOUNT_TYPE_LABELS[a.type]}</td>
+                <td className="py-2 text-right tabular-nums max-lg:hidden">{formatCOP(a.initial_balance)}</td>
+                <td className={`py-2 text-right font-medium tabular-nums max-lg:col-start-2 max-lg:row-span-2 max-lg:row-start-1 max-lg:self-center max-lg:py-0 ${a.balance < 0 ? 'text-expense' : ''}`}>
                   {formatCOP(a.balance)}
                 </td>
-                <td className="py-1 text-right">
+                <td className="py-1 text-right max-lg:col-span-2 max-lg:pt-1.5">
                   <div className="flex justify-end gap-1">
                     <Button variant="ghost" size="sm" onClick={() => setEditing(a)}>
                       Editar

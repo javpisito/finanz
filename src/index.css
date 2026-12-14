@@ -109,6 +109,10 @@ body,
 }
 
 body {
+  /* En el iPhone: sin destello gris al tocar, sin rebote que muestre el fondo y sin agrandar textos */
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
   background: var(--cb-bg);
   color: var(--cb-text);
   font-family: var(--font-sans);

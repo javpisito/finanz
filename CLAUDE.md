@@ -153,6 +153,7 @@ recurring_income_skips (recurring_income_id, scheduled_date)  -- fechas marcadas
 - Modo claro y oscuro.
 - Ingresos en verde, gastos en rojo, transferencias en gris.
 - Ventana mínima 1100×700.
+- **iPhone** (Tauri iOS, guía en `docs/IPHONE.md`): bajo 1024 px de ancho (variante `max-lg:` de Tailwind) la app usa el diseño de celular: barra de pestañas abajo (Inicio, Movimientos, botón +, Deudas, Más), ventanas como hojas que suben desde abajo, campos de 16 px para que iOS no haga zoom y márgenes de `env(safe-area-inset-*)`. En el PC nunca se ve porque la ventana mide al menos 1100 px. Íconos de iOS en `src-tauri/icons/ios/` (generados desde `assets/app-icon-ios.svg`, sin transparencia).
 - Estados vacíos con un mensaje y un botón para crear el primer registro.
 
 ## Fases de construcción

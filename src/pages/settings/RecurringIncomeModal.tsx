@@ -93,7 +93,7 @@ export function RecurringIncomeModal({
 
         <Segmented label="Cada cuánto te llega" items={FREQUENCIES} value={frequency} onChange={setFrequency} />
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 items-end gap-4">
           <Field label={frequency === 'biweekly' ? 'Primer día' : 'Día del mes'}>
             <Input type="number" min={1} max={31} value={day1} onChange={(e) => setDay1(e.target.value)} />
           </Field>

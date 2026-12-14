@@ -80,12 +80,12 @@ export function GoalsPage() {
           />
         )}
 
-        {active.length > 0 && <div className="grid grid-cols-2 gap-4">{active.map(card)}</div>}
+        {active.length > 0 && <div className="grid grid-cols-2 gap-4 max-lg:grid-cols-1">{active.map(card)}</div>}
 
         {done.length > 0 && (
           <section>
             <h2 className="mb-3 text-sm font-semibold text-muted">Cumplidas</h2>
-            <div className="grid grid-cols-2 gap-4">{done.map(card)}</div>
+            <div className="grid grid-cols-2 gap-4 max-lg:grid-cols-1">{done.map(card)}</div>
           </section>
         )}
 
@@ -98,7 +98,7 @@ export function GoalsPage() {
             >
               {showArchived ? '▾' : '▸'} Archivadas ({archived.length})
             </button>
-            {showArchived && <div className="grid grid-cols-2 gap-4 opacity-75">{archived.map(card)}</div>}
+            {showArchived && <div className="grid grid-cols-2 gap-4 opacity-75 max-lg:grid-cols-1">{archived.map(card)}</div>}
           </section>
         )}
       </div>

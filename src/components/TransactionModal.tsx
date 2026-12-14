@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { listAccounts } from '../db/accounts'
 import { listCategories } from '../db/categories'
-import { createTransaction, updateTransaction } from '../db/transactions'
-import { todayISO } from '../lib/format'
+import { createTransaction, deleteTransaction, updateTransaction } from '../db/transactions'
+import { confirmAction } from '../lib/confirm'
+import { formatCOP, formatDate, todayISO } from '../lib/format'
 import { getLastAccountId, setLastAccountId } from '../lib/prefs'
 import { useAppState } from '../state/AppState'
 import type { AccountWithBalance, CategoryWithUsage, TransactionInput, TransactionKind, TransactionRow } from '../types'
@@ -79,6 +80,23 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
       category_id: kind !== 'transfer' && category?.kind === kind ? form.category_id : null,
       to_account_id: kind === 'transfer' ? form.to_account_id : null,
     })
+  }
+
+  // Al editar se puede eliminar desde aquí (en el celular no hay botones al pasar el mouse)
+  async function remove() {
+    if (!editing) return
+    const ok = await confirmAction(
+      `¿Eliminar este movimiento de ${formatCOP(editing.amount)} del ${formatDate(editing.date)}? No se puede deshacer.`,
+      'Eliminar movimiento',
+    )
+    if (!ok) return
+    try {
+      await deleteTransaction(editing.id)
+      refreshData()
+      onClose()
+    } catch (err) {
+      setError(errorMessage(err))
+    }
   }
 
   async function submit(e: FormEvent) {
@@ -164,7 +182,7 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
           </ChipGroup>
         )}
 
-        <div className="grid grid-cols-[11rem_1fr] gap-4">
+        <div className="grid grid-cols-[11rem_1fr] gap-4 max-lg:grid-cols-[10rem_1fr] max-lg:gap-3">
           <Field label="Fecha">
             <Input type="date" required value={form.date} onChange={(e) => set({ date: e.target.value })} />
           </Field>
@@ -180,12 +198,18 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
         <ErrorText>{error}</ErrorText>
 
         <div className="flex items-center justify-between pt-1">
-          <p className="text-xs text-faint">Enter guarda · Esc cierra</p>
-          <div className="flex gap-2">
+          {editing ? (
+            <Button variant="danger" size="sm" onClick={remove}>
+              Eliminar
+            </Button>
+          ) : (
+            <p className="text-xs text-faint max-lg:hidden">Enter guarda · Esc cierra</p>
+          )}
+          <div className="flex gap-2 max-lg:flex-1 max-lg:justify-end">
             <Button variant="ghost" onClick={onClose}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" disabled={saving} className="max-lg:flex-1">
               Guardar
             </Button>
           </div>

@@ -74,7 +74,7 @@ export function DebtsPage() {
 
       {active.length > 0 && (
         <div className="space-y-4">
-          <section aria-label="Resumen" className="grid grid-cols-3 gap-4">
+          <section aria-label="Resumen" className="grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-lg:gap-3 max-lg:[&>*:first-child]:col-span-2">
             <Tile
               i={0}
               tone="ink"
@@ -94,7 +94,7 @@ export function DebtsPage() {
               </div>
               <ul className="divide-y divide-line border-t border-line">
                 {monthPayments.map((d) => (
-                  <li key={d.id} className="flex items-center gap-3 px-5 py-3">
+                  <li key={d.id} className="flex items-center gap-3 px-5 py-3 max-lg:flex-wrap max-lg:gap-y-2 max-lg:px-4">
                     <DebtIcon debt={d} />
                     <span className="min-w-0 flex-1">
                       <b className="block truncate font-semibold">{d.name}</b>
@@ -107,17 +107,21 @@ export function DebtsPage() {
                             : ''}
                       </small>
                     </span>
-                    {d.expected === null ? (
-                      <span className="rounded-full bg-well px-2.5 py-1 text-xs font-semibold text-muted">
-                        Empieza el {formatDay(firstDueDate(d, month))}
-                      </span>
-                    ) : (
-                      <StatePill debt={d} />
-                    )}
-                    <span className={`w-32 text-right font-semibold tabular-nums ${d.expected === null ? 'text-faint' : ''}`}>
+                    {/* En el celular: nombre y monto arriba; estado y botones en una segunda fila */}
+                    <span className="max-lg:order-2 max-lg:ml-[52px]">
+                      {d.expected === null ? (
+                        <span className="rounded-full bg-well px-2.5 py-1 text-xs font-semibold text-muted">
+                          Empieza el {formatDay(firstDueDate(d, month))}
+                        </span>
+                      ) : (
+                        <StatePill debt={d} />
+                      )}
+                    </span>
+                    <span className={`w-32 text-right font-semibold tabular-nums max-lg:order-1 max-lg:w-auto ${d.expected === null ? 'text-faint' : ''}`}>
                       {formatCOP(d.expected ?? d.amount)}
                     </span>
-                    <span className="flex w-44 justify-end gap-1">
+                    <span className="hidden max-lg:order-1 max-lg:block max-lg:basis-full" aria-hidden="true" />
+                    <span className="flex w-44 justify-end gap-1 max-lg:order-3 max-lg:ml-auto max-lg:w-auto">
                       {d.state !== 'paid' && (
                         <Button size="sm" onClick={() => setDialog({ type: 'pay', debt: d })}>
                           Pagar
@@ -247,10 +251,10 @@ function BalanceRow({
   const done = remaining === 0
   const percent = (debt.paid_total / debt.amount) * 100
   return (
-    <li className="flex items-center gap-4 px-5 py-3.5">
+    <li className="flex items-center gap-4 px-5 py-3.5 max-lg:flex-wrap max-lg:gap-3 max-lg:px-4">
       <DebtIcon debt={debt} />
       <div className="min-w-0 flex-1">
-        <div className="mb-1.5 flex items-baseline justify-between gap-3">
+        <div className="mb-1.5 flex items-baseline justify-between gap-3 max-lg:flex-col max-lg:gap-0.5">
           <b className="truncate font-semibold">{debt.name}</b>
           <span className="text-sm tabular-nums text-muted">
             {done ? (
@@ -269,7 +273,7 @@ function BalanceRow({
           {debt.note ? ` · ${debt.note}` : ''}
         </p>
       </div>
-      <span className="flex shrink-0 gap-1">
+      <span className="flex shrink-0 gap-1 max-lg:basis-full max-lg:justify-end">
         {!done && (
           <Button size="sm" onClick={onPay}>
             {incoming ? 'Me pagó' : 'Abonar'}

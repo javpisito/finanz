@@ -1,3 +1,4 @@
+import { PHONE } from '../lib/device'
 import { Card, PageHeader } from '../components/ui'
 import { getDbPath } from '../db/status'
 import { useAsync } from '../lib/useAsync'
@@ -15,7 +16,7 @@ export function SettingsPage() {
         <CategoriesSection />
         <Card>
           <h2 className="text-[17px] font-semibold">Tus datos</h2>
-          <p className="mt-1 text-xs text-muted">Todo se guarda solo en este computador, en este archivo:</p>
+          <p className="mt-1 text-xs text-muted">{PHONE ? 'Todo se guarda solo en este celular, en este archivo:' : 'Todo se guarda solo en este computador, en este archivo:'}</p>
           <p className="mt-3 break-all rounded-[14px] bg-well px-3 py-2 font-mono text-xs">
             {dbPath ?? '…'}
           </p>

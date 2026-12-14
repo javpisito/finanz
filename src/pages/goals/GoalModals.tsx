@@ -76,7 +76,7 @@ export function GoalFormModal({
         <Field label="¿Para qué estás ahorrando?">
           <Input autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         </Field>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 items-end gap-4">
           <Field label="¿Cuánto quieres juntar?">
             <AmountInput value={form.target_amount} onChange={(target_amount) => setForm({ ...form, target_amount })} />
           </Field>
@@ -88,7 +88,7 @@ export function GoalFormModal({
             />
           </Field>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 items-end gap-4">
           <Field label="Color">
             <input
               type="color"
@@ -167,7 +167,7 @@ export function ContributionModal({
         <p className="text-sm text-muted">
           Llevas guardado: <b className="tabular-nums text-fg">{formatCOP(goal.saved)}</b>
         </p>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 items-end gap-4">
           <Field label={mode === 'add' ? '¿Cuánto guardas?' : '¿Cuánto sacas?'}>
             <AmountInput autoFocus value={amount} onChange={setAmount} />
           </Field>

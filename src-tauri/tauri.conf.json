@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Mis Finanzas",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "identifier": "com.jordan.misfinanzas",
   "build": {
     "frontendDist": "../dist",
@@ -50,6 +50,9 @@
     },
     "publisher": "Jordan",
     "shortDescription": "Mis finanzas personales, guardadas solo en este computador",
-    "copyright": "© 2026 Jordan"
+    "copyright": "© 2026 Jordan",
+    "iOS": {
+      "minimumSystemVersion": "15.0"
+    }
   }
 }

@@ -15,7 +15,7 @@ export function CategoryBars({ rows, compact = false }: { rows: CategoryTotal[];
       {rows.map((r, i) => (
         <li
           key={r.category_id}
-          className={`grid items-center gap-4 text-sm ${compact ? 'grid-cols-[11rem_1fr_6.5rem]' : 'grid-cols-[13rem_1fr_8rem]'}`}
+          className={`grid items-center gap-4 text-sm max-lg:grid-cols-[1fr_auto] max-lg:gap-x-3 max-lg:gap-y-1.5 ${compact ? 'grid-cols-[11rem_1fr_6.5rem]' : 'grid-cols-[13rem_1fr_8rem]'}`}
           title={`${r.name}: ${formatCOP(r.amount)} (${percentFormatter.format(r.amount / total)} del total)`}
         >
           <span className="flex min-w-0 items-center gap-2">
@@ -25,7 +25,7 @@ export function CategoryBars({ rows, compact = false }: { rows: CategoryTotal[];
             <span className="truncate font-semibold">{r.name}</span>
             <span className="text-xs tabular-nums text-faint">{percentFormatter.format(r.amount / total)}</span>
           </span>
-          <span className="h-2.5 overflow-hidden rounded-full bg-well">
+          <span className="h-2.5 overflow-hidden rounded-full bg-well max-lg:order-last max-lg:col-span-2">
             <motion.span
               className="block h-full rounded-full"
               style={{ backgroundColor: r.color ?? '#8e8e89' }}
