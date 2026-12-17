@@ -67,7 +67,7 @@ export function Layout() {
 
   return (
     <div className="relative isolate flex h-full flex-col overflow-hidden">
-      <div className="mesh pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+      <div className="glow pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
         <i />
         <i />
         <i />

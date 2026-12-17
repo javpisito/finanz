@@ -1,24 +1,23 @@
 import { useSyncExternalStore } from 'react'
 
-// Colores de las gráficas. Ingresos/gastos conservan verde y rojo, pero separados en luminosidad
-// para que también se distingan con daltonismo (validado con el script de la guía de dataviz:
-// ΔE CVD ≥ 10 en ambos modos). Cada modo tiene sus propios tonos, no una inversión automática.
+// Colores de las gráficas, uno por modo (no una inversión automática). Ingresos en verde y
+// gastos en naranja, como en el diseño de Finanz.
 const LIGHT = {
-  income: '#15803d',
-  expense: '#fb7185',
-  grid: '#e2e8f0',
-  axis: '#64748b',
-  surface: '#ffffff',
-  track: '#f1f5f9',
+  income: '#12a150',
+  expense: '#c2410c',
+  grid: 'rgba(20,40,90,0.08)',
+  axis: 'rgba(30,40,70,0.65)',
+  surface: '#f6f8fc',
+  track: 'rgba(20,40,90,0.10)',
 }
 
 const DARK = {
-  income: '#16a34a',
-  expense: '#be123c',
-  grid: '#1e293b',
-  axis: '#94a3b8',
-  surface: '#0f172a',
-  track: '#1e293b',
+  income: '#4ade80',
+  expense: '#ffa05c',
+  grid: 'rgba(255,255,255,0.08)',
+  axis: 'rgba(235,235,245,0.6)',
+  surface: '#07080b',
+  track: 'rgba(255,255,255,0.10)',
 }
 
 export type ChartColors = typeof LIGHT
@@ -31,7 +30,12 @@ function subscribe(onChange: () => void) {
 
 const isDark = () => document.documentElement.classList.contains('dark')
 
+// ¿Está activo el modo oscuro? Se actualiza solo cuando cambia el tema
+export function useIsDark(): boolean {
+  return useSyncExternalStore(subscribe, isDark)
+}
+
 // Las gráficas SVG no leen las clases de Tailwind: se les pasan los colores según el modo activo
 export function useChartColors(): ChartColors {
-  return useSyncExternalStore(subscribe, isDark) ? DARK : LIGHT
+  return useIsDark() ? DARK : LIGHT
 }

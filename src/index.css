@@ -4,66 +4,90 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  Estilo "Corbel" (paleta mono): fondo con manchas suaves, paneles de vidrio y píldoras negras.
+  Estilo "Finanz" (Liquid Glass): fondo con resplandores de color, tarjetas de vidrio y fuente Inter.
   Los tokens cambian solos entre modo claro y oscuro; los componentes usan las utilidades
-  semánticas (bg-pane, bg-ink, text-muted, border-line…) en lugar de colores fijos.
+  semánticas (bg-pane, text-fg, text-muted, text-link…) en lugar de colores fijos.
 */
 :root {
-  --cb-bg: #efefed;
-  --cb-mesh-a: #e1e1de;
-  --cb-mesh-b: #f9f9f7;
-  --cb-mesh-c: #e6e6e3;
-  --cb-glass: rgba(255, 255, 255, 0.64);
-  --cb-glass-2: rgba(255, 255, 255, 0.78);
-  --cb-glass-3: rgba(255, 255, 255, 0.94);
-  --cb-rim: rgba(255, 255, 255, 0.92);
-  --cb-float: #fcfcfb;
-  --cb-well: rgba(17, 17, 17, 0.06);
-  --cb-line: rgba(17, 17, 17, 0.09);
-  --cb-line-2: rgba(17, 17, 17, 0.17);
-  --cb-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 22px 44px -30px rgba(0, 0, 0, 0.22);
-  --cb-shadow-pop: 0 24px 60px -18px rgba(20, 20, 20, 0.3), 0 2px 6px rgba(20, 20, 20, 0.08);
-  --cb-text: #121212;
-  --cb-muted: #4f4f4c;
-  --cb-faint: #636360;
-  --cb-ink: #121212;
-  --cb-on-ink: #f6f6f4;
-  --cb-income: #15803d;
-  --cb-expense: #c2261d;
-  --cb-income-soft: #d9efe0;
-  --cb-expense-soft: #f8e1da;
+  --cb-bg: #eef3fb;
+  --cb-bg-image: linear-gradient(180deg, #e3eefc 0%, #eef3fb 50%, #f6f8fc 100%);
+  --cb-glow-a: rgba(74, 222, 128, 0.09);
+  --cb-glow-b: rgba(94, 155, 255, 0.12);
+  --cb-glow-c: rgba(167, 139, 250, 0.08);
+  --cb-pane-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.26) 72%);
+  --cb-glass: rgba(255, 255, 255, 0.5);
+  --cb-glass-2: rgba(255, 255, 255, 0.62);
+  --cb-glass-3: rgba(255, 255, 255, 0.92);
+  --cb-rim: rgba(255, 255, 255, 0.75);
+  --cb-float: #f8faff;
+  --cb-well: rgba(20, 40, 90, 0.06);
+  --cb-line: rgba(20, 40, 90, 0.08);
+  --cb-line-2: rgba(20, 40, 90, 0.14);
+  --cb-shadow: inset 0 1.5px 1px #fff, inset 0 0 22px rgba(255, 255, 255, 0.28), 0 12px 32px rgba(46, 89, 178, 0.14);
+  --cb-shadow-pop: 0 24px 60px -18px rgba(46, 89, 178, 0.35), 0 2px 6px rgba(20, 40, 90, 0.08);
+  --cb-text: #0b1530;
+  --cb-muted: rgba(30, 40, 70, 0.65);
+  --cb-faint: rgba(30, 40, 70, 0.55);
+  --cb-body: rgba(30, 40, 70, 0.88);
+  --cb-ink: #0b1530;
+  --cb-on-ink: #ffffff;
+  --cb-link: #2f6bff;
+  --cb-income: #12a150;
+  --cb-expense: #c2410c;
+  --cb-income-soft: rgba(18, 161, 80, 0.16);
+  --cb-expense-soft: rgba(194, 65, 12, 0.16);
+  --cb-danger: #dc2626;
+  --cb-danger-soft: rgba(220, 38, 38, 0.12);
+  --cb-track: rgba(20, 40, 90, 0.1);
+  --cb-accent: linear-gradient(180deg, #5e9bff 0%, #2f6bff 45%, #1d4ed8 100%);
+  --cb-accent-solid: #2f6bff;
+  --cb-on-accent: #ffffff;
+  --cb-accent-shadow: 0 12px 26px rgba(38, 99, 235, 0.38), inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
+  --cb-account-card: linear-gradient(145deg, #0a7f97 0%, #2563eb 41%, #4f46e5 72%);
   color-scheme: light;
 }
 
 .dark {
-  --cb-bg: #0b0b0b;
-  --cb-mesh-a: rgba(255, 255, 255, 0.05);
-  --cb-mesh-b: rgba(255, 255, 255, 0.025);
-  --cb-mesh-c: rgba(255, 255, 255, 0.035);
-  --cb-glass: rgba(255, 255, 255, 0.045);
-  --cb-glass-2: rgba(255, 255, 255, 0.08);
-  --cb-glass-3: #202020;
-  --cb-rim: rgba(255, 255, 255, 0.075);
-  --cb-float: #1a1a1a;
-  --cb-well: rgba(255, 255, 255, 0.065);
-  --cb-line: rgba(255, 255, 255, 0.085);
+  --cb-bg: #07080b;
+  --cb-bg-image: none;
+  --cb-glow-a: rgba(74, 222, 128, 0.18);
+  --cb-glow-b: rgba(94, 155, 255, 0.18);
+  --cb-glow-c: rgba(167, 139, 250, 0.16);
+  --cb-pane-bg: rgba(255, 255, 255, 0.07);
+  --cb-glass: rgba(255, 255, 255, 0.07);
+  --cb-glass-2: rgba(255, 255, 255, 0.09);
+  --cb-glass-3: #1b1c21;
+  --cb-rim: rgba(255, 255, 255, 0.13);
+  --cb-float: #16171c;
+  --cb-well: rgba(255, 255, 255, 0.07);
+  --cb-line: rgba(255, 255, 255, 0.09);
   --cb-line-2: rgba(255, 255, 255, 0.16);
-  --cb-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 48px -30px rgba(0, 0, 0, 0.8);
-  --cb-shadow-pop: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --cb-text: #ededeb;
-  --cb-muted: #a9a9a5;
-  --cb-faint: #8e8e8a;
-  --cb-ink: #ededeb;
-  --cb-on-ink: #111111;
-  --cb-income: #5fd08f;
-  --cb-expense: #f2937c;
-  --cb-income-soft: rgba(95, 208, 143, 0.13);
-  --cb-expense-soft: rgba(242, 147, 124, 0.13);
+  --cb-shadow: 0 24px 48px -30px rgba(0, 0, 0, 0.8);
+  --cb-shadow-pop: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --cb-text: #f4f5f7;
+  --cb-muted: rgba(235, 235, 245, 0.65);
+  --cb-faint: rgba(235, 235, 245, 0.6);
+  --cb-body: rgba(235, 235, 245, 0.88);
+  --cb-ink: #f4f5f7;
+  --cb-on-ink: #07080b;
+  --cb-link: #8ec5ff;
+  --cb-income: #4ade80;
+  --cb-expense: #ffa05c;
+  --cb-income-soft: rgba(74, 222, 128, 0.16);
+  --cb-expense-soft: rgba(255, 160, 92, 0.16);
+  --cb-danger: #f87171;
+  --cb-danger-soft: rgba(248, 113, 113, 0.14);
+  --cb-track: rgba(255, 255, 255, 0.1);
+  --cb-accent: #f4f5f7;
+  --cb-accent-solid: #f4f5f7;
+  --cb-on-accent: #07080b;
+  --cb-accent-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  --cb-account-card: rgba(255, 255, 255, 0.07);
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: 'Urbanist Variable', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
 
   --color-page: var(--cb-bg);
   --color-pane: var(--cb-glass);
@@ -76,30 +100,38 @@
   --color-fg: var(--cb-text);
   --color-muted: var(--cb-muted);
   --color-faint: var(--cb-faint);
+  --color-body: var(--cb-body);
   --color-ink: var(--cb-ink);
   --color-on-ink: var(--cb-on-ink);
+  --color-link: var(--cb-link);
+  --color-accent: var(--cb-accent-solid);
+  --color-on-accent: var(--cb-on-accent);
+  --color-track: var(--cb-track);
+  --color-danger: var(--cb-danger);
+  --color-danger-soft: var(--cb-danger-soft);
 
   --color-income: var(--cb-income);
   --color-expense: var(--cb-expense);
   --color-income-soft: var(--cb-income-soft);
   --color-expense-soft: var(--cb-expense-soft);
-  --color-transfer: #77776f;
+  --color-transfer: #8e8e93;
 
-  /* Grises neutros: los "slate" de Tailwind son azulados y Corbel usa grises cálidos */
-  --color-slate-50: #f6f6f4;
-  --color-slate-100: #ececea;
-  --color-slate-200: #e0e0dd;
-  --color-slate-300: #cfcfca;
-  --color-slate-400: #7a7a75;
-  --color-slate-500: #636360;
-  --color-slate-600: #4f4f4c;
-  --color-slate-700: #3a3a38;
-  --color-slate-800: #262625;
-  --color-slate-900: #1a1a1a;
-  --color-slate-950: #0b0b0b;
+  /* Grises neutros con un toque azul, como los de iOS */
+  --color-slate-50: #f6f8fc;
+  --color-slate-100: #eef1f7;
+  --color-slate-200: #e0e5ef;
+  --color-slate-300: #c9d0dc;
+  --color-slate-400: #8a93a6;
+  --color-slate-500: #6b7385;
+  --color-slate-600: #4d5466;
+  --color-slate-700: #363b48;
+  --color-slate-800: #22252d;
+  --color-slate-900: #16171c;
+  --color-slate-950: #07080b;
 
   --shadow-pane: var(--cb-shadow);
   --shadow-pop: var(--cb-shadow-pop);
+  --shadow-accent: var(--cb-accent-shadow);
 }
 
 html,
@@ -114,9 +146,11 @@ body {
   overscroll-behavior: none;
   -webkit-text-size-adjust: 100%;
   background: var(--cb-bg);
+  background-image: var(--cb-bg-image);
+  background-attachment: fixed;
   color: var(--cb-text);
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -131,56 +165,80 @@ td {
 }
 
 @layer components {
-  /* Panel de vidrio: el contenedor de todas las tarjetas */
+  /* Tarjeta de vidrio: el contenedor de todas las tarjetas */
   .pane {
     position: relative;
     min-width: 0;
-    border-radius: 22px;
-    background: var(--cb-glass);
+    border-radius: 24px;
+    background: var(--cb-pane-bg);
     box-shadow:
       inset 0 0 0 1px var(--cb-rim),
       var(--cb-shadow);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.4);
   }
 
-  /* Fondo con tres manchas que se mueven muy despacio */
-  .mesh i {
+  /* Fondo: resplandores de color borrosos detrás del contenido */
+  .glow i {
     position: absolute;
     border-radius: 50%;
-    filter: blur(60px);
-    opacity: 0.95;
+    filter: blur(70px);
   }
-  .mesh i:nth-child(1) {
-    width: 62vmax;
-    height: 62vmax;
-    left: -18vmax;
-    top: -24vmax;
-    background: radial-gradient(closest-side, var(--cb-mesh-a), transparent);
+  .glow i:nth-child(1) {
+    width: 420px;
+    height: 340px;
+    left: -120px;
+    top: -40px;
+    background: radial-gradient(closest-side, var(--cb-glow-a), transparent);
     animation: drift-a 26s ease-in-out infinite alternate;
   }
-  .mesh i:nth-child(2) {
-    width: 70vmax;
-    height: 70vmax;
-    right: -24vmax;
-    bottom: -30vmax;
-    background: radial-gradient(closest-side, var(--cb-mesh-b), transparent);
+  .glow i:nth-child(2) {
+    width: 420px;
+    height: 360px;
+    right: -120px;
+    top: 120px;
+    background: radial-gradient(closest-side, var(--cb-glow-b), transparent);
     animation: drift-b 32s ease-in-out infinite alternate;
   }
-  .mesh i:nth-child(3) {
-    width: 46vmax;
-    height: 46vmax;
-    right: 8vmax;
-    top: -16vmax;
-    background: radial-gradient(closest-side, var(--cb-mesh-c), transparent);
+  .glow i:nth-child(3) {
+    width: 460px;
+    height: 380px;
+    left: 30%;
+    bottom: -160px;
+    background: radial-gradient(closest-side, var(--cb-glow-c), transparent);
     animation: drift-c 22s ease-in-out infinite alternate;
+  }
+
+  /* Orbes decorativos del modo claro (esferas con brillo). En oscuro no se ven. */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 6%, rgba(255, 255, 255, 0) 22%),
+      radial-gradient(circle at 40% 35%, #b9d6ff 0%, #5e9bff 45%, #1d4ed8 100%);
+    box-shadow: 0 30px 60px rgba(46, 89, 178, 0.25);
+    opacity: 0.9;
+  }
+  .orb.green {
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 6%, rgba(255, 255, 255, 0) 22%),
+      radial-gradient(circle at 40% 35%, #bbf7d0 0%, #34d399 45%, #047857 100%);
+    box-shadow: 0 30px 60px rgba(4, 120, 87, 0.22);
+  }
+  .dark .orb {
+    display: none;
   }
 
   .scroll-thin {
     scrollbar-width: thin;
     scrollbar-color: var(--cb-line-2) transparent;
   }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
 
   @media (prefers-reduced-motion: reduce) {
-    .mesh i {
+    .glow i {
       animation: none;
     }
   }
@@ -188,17 +246,17 @@ td {
 
 @keyframes drift-a {
   to {
-    transform: translate3d(8vmax, 6vmax, 0) scale(1.08);
+    transform: translate3d(60px, 40px, 0) scale(1.08);
   }
 }
 @keyframes drift-b {
   to {
-    transform: translate3d(-7vmax, -5vmax, 0) scale(1.1);
+    transform: translate3d(-50px, -30px, 0) scale(1.1);
   }
 }
 @keyframes drift-c {
   to {
-    transform: translate3d(-6vmax, 7vmax, 0) scale(0.92);
+    transform: translate3d(-40px, 50px, 0) scale(0.92);
   }
 }
 
