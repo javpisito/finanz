@@ -20,6 +20,11 @@ export function createTestDb(): Db {
       return sqlite.prepare(toNumbered(query)).all(...(params as never[])).map((r) => ({ ...r })) as T
     },
     async execute(query: string, params: unknown[] = []) {
+      // Varias órdenes en un solo texto (como el restaurar respaldo): el plugin las corre todas
+      if (params.length === 0 && /;\s*\S/.test(query)) {
+        sqlite.exec(query)
+        return { rowsAffected: 0 }
+      }
       const r = sqlite.prepare(toNumbered(query)).run(...(params as never[]))
       return { rowsAffected: Number(r.changes), lastInsertId: Number(r.lastInsertRowid) }
     },

@@ -79,6 +79,14 @@ La primera vez Xcode también muestra "Copying OS library symbols" y luego "Extr
 
 La primera vez el iPhone dirá que el desarrollador no es de confianza. Ve a **Configuración → General → VPN y gestión de dispositivos**, toca tu Apple ID y luego **Confiar**. Abre la app.
 
+## Pasar tus datos del PC al iPhone
+
+1. En el PC: **Configuración → Tus datos → Crear respaldo** y guarda el archivo `mis-finanzas-respaldo-….json`.
+2. Mándate ese archivo al iPhone (WhatsApp, correo o iCloud Drive) y guárdalo en la app **Archivos** ("Guardar en Archivos").
+3. En el iPhone: **Más → Configuración → Tus datos → Elegir archivo…**, elige el respaldo y confirma.
+
+Lo que había en el iPhone se reemplaza por lo del respaldo. Es una copia, no una sincronización: después cada equipo sigue por su lado. Para pasar del iPhone al PC es al revés: **Crear respaldo** en el iPhone abre "Compartir".
+
 ## 6. Cada 7 días (renovar)
 
 Conecta el iPhone a la Mac, abre el proyecto en Xcode (o corre `npm run ios:open`) y toca **▶ (Run)**. La app se reinstala encima, con tus datos intactos.

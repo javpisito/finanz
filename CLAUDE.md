@@ -144,7 +144,7 @@ recurring_income_skips (recurring_income_id, scheduled_date)  -- fechas marcadas
 5. **Metas de ahorro**: tarjetas con monto ahorrado / objetivo, porcentaje, fecha objetivo y cuánto falta por mes para llegar; agregar o retirar aportes.
 6. **Deudas**: lo que debo (con saldo y cuota), pagos fijos del mes (arriendo, servicios) y lo que me deben; estado del mes (pagado, pendiente, atrasado) y botón para pagar desde una cuenta. Inicio muestra "Para repartir": lo que falta recibir (con "Ya me llegó"), lo que falta pagar y lo que queda libre.
 7. **Reportes**: resumen por mes y por año, gastos por categoría, comparación entre meses; exportar a **Excel** y **CSV**.
-8. **Configuración**: gestionar cuentas y categorías (cada fuente de ingreso puede tener un ingreso fijo); **Crear respaldo** (copia `finanzas.db` a la ruta que yo elija); **Restaurar respaldo** (con confirmación); ruta actual de la base de datos.
+8. **Configuración**: gestionar cuentas y categorías (cada fuente de ingreso puede tener un ingreso fijo); **Crear respaldo** (archivo JSON con todas las tablas; en el PC con "Guardar como", en el iPhone con "Compartir"); **Restaurar respaldo** (elige el archivo, muestra un resumen y pide confirmación; reemplaza todo en una sola orden SQL con BEGIN/COMMIT). Sirve para pasar los datos del PC al iPhone y al revés; es una copia, no una sincronización. Lógica en `src/db/backup.ts` (`SCHEMA_VERSION` se sube con cada migración); ruta actual de la base de datos.
 
 ## Diseño
 
