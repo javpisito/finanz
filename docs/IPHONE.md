@@ -1,4 +1,4 @@
-# Instalar Mis Finanzas en el iPhone (desde una Mac, gratis)
+# Instalar Finanz en el iPhone (desde una Mac, gratis)
 
 La misma app se instala en el iPhone como una app normal. Funciona sin internet, y los datos quedan **solo en el iPhone**: no se sincronizan con el PC.
 
@@ -39,7 +39,7 @@ La misma app se instala en el iPhone como una app normal. Funciona sin internet,
 
 ## 2. Pasar el proyecto a la Mac
 
-Copia el archivo **`Mis Finanzas - proyecto.zip`** del Escritorio del PC a la Mac (por correo a ti mismo, iCloud Drive desde icloud.com, Google Drive o una memoria USB; AirDrop no funciona desde Windows) y descomprímelo, por ejemplo en `Documentos/MisFinanzas`.
+Copia el archivo **`Finanz - proyecto.zip`** del Escritorio del PC a la Mac (por correo a ti mismo, iCloud Drive desde icloud.com, Google Drive o una memoria USB; AirDrop no funciona desde Windows) y descomprímelo, por ejemplo en `Documentos/MisFinanzas`.
 
 En Terminal, entra a esa carpeta e instala lo necesario:
 
@@ -94,6 +94,17 @@ Conecta el iPhone a la Mac, abre el proyecto en Xcode (o corre `npm run ios:open
 ## 7. Cuando haya una versión nueva
 
 Copia el proyecto nuevo a la Mac (reemplaza la carpeta, pero **conserva** `src-tauri/gen/apple`, o vuelve a correr `npm run ios:init`), corre `npm install` y repite el paso 5. Tus datos en el iPhone se conservan.
+
+## 8. Actualizar a Finanz (la app cambió de nombre)
+
+La versión 0.6.0 se llama **Finanz** y tiene el diseño nuevo. **Tus datos se conservan**, porque el identificador de la app (`com.jordan.misfinanzas`) no cambió.
+
+1. Copia `Finanz - proyecto.zip` a la Mac y descomprímelo encima de la carpeta anterior (conserva `src-tauri/gen/apple`).
+2. Corre `npm install`.
+3. Para que debajo del ícono diga **Finanz**, haz una de estas dos:
+   - vuelve a correr `npm run ios:init` y elige tu Team otra vez, o
+   - en Xcode, abre el proyecto (`npm run ios:open`), toca el target de la app › **General** y en **Display Name** escribe `Finanz`.
+4. Repite el paso 5. La app se instala encima de la anterior, con tus datos.
 
 ---
 

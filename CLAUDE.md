@@ -1,4 +1,4 @@
-# Mis Finanzas — programa de escritorio local (Windows)
+# Finanz — programa de escritorio local (Windows)
 
 Programa personal para registrar y organizar mis finanzas. Corre 100% local en mi PC: sin servidor, sin internet, sin cuentas. Se entrega como instalador `.exe` para Windows.
 
@@ -137,23 +137,30 @@ recurring_income_skips (recurring_income_id, scheduled_date)  -- fechas marcadas
 
 ## Pantallas
 
-1. **Inicio (dashboard)**: selector de mes; tarjetas con ingresos, gastos, balance del mes y saldo total; saldo por cuenta; gráfica de dona de gastos por categoría; gráfica de barras de ingresos vs gastos de los últimos 6 meses; progreso de metas; presupuestos en alerta.
-2. **Movimientos**: tabla con filtros (mes, tipo, cuenta, categoría, texto); crear, editar y eliminar; total filtrado al pie.
-3. **Registro rápido**: modal que se abre con **Ctrl+N** desde cualquier pantalla; recuerda la última cuenta usada; fecha de hoy por defecto; Enter guarda.
-4. **Presupuestos**: por mes, tope por categoría de gasto, barra de progreso (verde < 80 %, amarillo 80–100 %, rojo > 100 %); botón "Copiar presupuesto del mes anterior".
-5. **Metas de ahorro**: tarjetas con monto ahorrado / objetivo, porcentaje, fecha objetivo y cuánto falta por mes para llegar; agregar o retirar aportes.
-6. **Deudas**: lo que debo (con saldo y cuota), pagos fijos del mes (arriendo, servicios) y lo que me deben; estado del mes (pagado, pendiente, atrasado) y botón para pagar desde una cuenta. Inicio muestra "Para repartir": lo que falta recibir (con "Ya me llegó"), lo que falta pagar y lo que queda libre.
-7. **Reportes**: resumen por mes y por año, gastos por categoría, comparación entre meses; exportar a **Excel** y **CSV**.
-8. **Configuración**: gestionar cuentas y categorías (cada fuente de ingreso puede tener un ingreso fijo); **Crear respaldo** (archivo JSON con todas las tablas; en el PC con "Guardar como", en el iPhone con "Compartir"); **Restaurar respaldo** (elige el archivo, muestra un resumen y pide confirmación; reemplaza todo en una sola orden SQL con BEGIN/COMMIT). Sirve para pasar los datos del PC al iPhone y al revés; es una copia, no una sincronización. Lógica en `src/db/backup.ts` (`SCHEMA_VERSION` se sube con cada migración); ruta actual de la base de datos.
+Cuatro secciones (pestañas en píldora arriba en el PC; barra de pestañas abajo en el iPhone) y el botón **Registrar** siempre visible.
+
+1. **Inicio**: selector de mes; "Tienes en total"; tarjeta del mes con "Te entró" / "Gastaste", barra y frase ("Has gastado el X % de lo que te entró"); **Para repartir** (lo que falta recibir con "Ya me llegó", lo que falta pagar y lo que queda libre); "Tus cuentas"; "¿En qué se te fue?" (las 5 categorías con más gasto); presupuestos en alerta y progreso de metas.
+2. **Movimientos**: buscador, chips de tipo (Todos, Gastos, Ingresos, Entre cuentas), "Más filtros" (mes, cuenta, categoría); lista agrupada por día ("HOY · JUE 17") con el neto del día; tocar un movimiento lo edita o elimina; total filtrado al pie.
+3. **Registrar**: ventana "Nuevo movimiento" que se abre con **Ctrl+N** o el botón +; Gasto / Ingreso / Entre cuentas; monto grande; categorías en cuadrícula de íconos (7 + "Más"); cuenta en chips (recuerda la última usada); Hoy / Ayer / Otra fecha; nota; Enter guarda.
+4. **Plan** (con selector de mes), en tres partes:
+   - **Presupuesto**: "Te queda para gastar en {mes}" (o "Te pasaste $X"), cuánto puedes gastar por día hasta fin de mes, límite por categoría con barra (verde < 80 %, amarillo 80–100 %, rojo > 100 %) y aviso "vas rápido"; "Copiar límites del mes anterior".
+   - **Metas**: tarjetas con lo guardado / objetivo, porcentaje, fecha límite y cuánto guardar al mes; Guardar plata, Sacar e Historial.
+   - **Deudas**: lo que falta pagar este mes, pagos fijos y cuotas del mes (pagado, pendiente, atrasado) con botón Pagar desde una cuenta, lo que debo y lo que me deben.
+5. **Cuentas**: total y lista de cuentas con su saldo (tocar una la edita, archiva o elimina); **Ajustes**:
+   - **Categorías** (cada fuente de ingreso puede tener un ingreso fijo).
+   - **Apariencia** (claro / oscuro).
+   - **Reportes**: resumen por mes y por año, gastos por categoría, de dónde entró la plata y comparación entre dos meses.
+   - **Respaldo**: **Crear respaldo** (archivo JSON con todas las tablas; en el PC con "Guardar como", en el iPhone con "Compartir") y **Restaurar respaldo** (elige el archivo, muestra un resumen y pide confirmación; reemplaza todo en una sola orden SQL con BEGIN/COMMIT). Sirve para pasar los datos del PC al iPhone y al revés; es una copia, no una sincronización. Lógica en `src/db/backup.ts` (`SCHEMA_VERSION` se sube con cada migración); ruta actual de la base de datos.
 
 ## Diseño
 
-- Estilo "Corbel" (monocromo, paneles de vidrio, fuente Urbanist, animaciones con `motion`): pestañas en píldora arriba, botón "Registrar" siempre visible y un dock a la izquierda con Configuración y el cambio de tema.
+- Estilo **"Finanz"** según el Figma "Mis finanzas": fondo con resplandores de color, tarjetas de vidrio, fuente **Inter**, acento azul y animaciones con `motion`. Tokens en `src/index.css`.
+- Cada categoría tiene un ícono de lucide y un color (`src/lib/categoryVisual.ts`); si la persona eligió un color, se usa ese. Las cuentas usan `accountVisual`.
 - Textos en palabras sencillas ("Te entró", "Gastaste", "Te sobró", "límite").
 - Modo claro y oscuro.
-- Ingresos en verde, gastos en rojo, transferencias en gris.
+- Ingresos en verde, gastos en rojo/naranja, transferencias en gris.
 - Ventana mínima 1100×700.
-- **iPhone** (Tauri iOS, guía en `docs/IPHONE.md`): bajo 1024 px de ancho (variante `max-lg:` de Tailwind) la app usa el diseño de celular: barra de pestañas abajo (Inicio, Movimientos, botón +, Deudas, Más), ventanas como hojas que suben desde abajo, campos de 16 px para que iOS no haga zoom y márgenes de `env(safe-area-inset-*)`. En el PC nunca se ve porque la ventana mide al menos 1100 px. Íconos de iOS en `src-tauri/icons/ios/` (generados desde `assets/app-icon-ios.svg`, sin transparencia).
+- **iPhone** (Tauri iOS, guía en `docs/IPHONE.md`): bajo 1024 px de ancho (variante `max-lg:` de Tailwind) la app usa el diseño de celular: barra de pestañas abajo (Inicio, Movimientos, Plan, Cuentas) con el botón + aparte, ventanas como hojas que suben desde abajo, campos de 16 px para que iOS no haga zoom y márgenes de `env(safe-area-inset-*)`. En el PC nunca se ve porque la ventana mide al menos 1100 px. Íconos de iOS en `src-tauri/icons/ios/` (generados desde `assets/app-icon-ios.svg`, sin transparencia).
 - Estados vacíos con un mensaje y un botón para crear el primer registro.
 
 ## Fases de construcción
@@ -163,7 +170,7 @@ recurring_income_skips (recurring_income_id, scheduled_date)  -- fechas marcadas
 3. Presupuestos y metas.
 4. Dashboard y reportes con gráficas.
 5. Exportar a Excel/CSV, respaldo y restauración.
-6. Ícono de la app, nombre "Mis Finanzas", identifier `com.jordan.misfinanzas`, y compilar con `npm run tauri build`.
+6. Ícono de la app, nombre "Finanz" (antes "Mis Finanzas"), identifier `com.jordan.misfinanzas`, y compilar con `npm run tauri build`.
 
 Al terminar cada fase: probar en `npm run tauri dev` y hacer commit.
 
