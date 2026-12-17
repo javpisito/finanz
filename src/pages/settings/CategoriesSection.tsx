@@ -2,8 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { createCategory, deleteCategory, listCategories, setCategoryArchived, updateCategory } from '../../db/categories'
 import { listRecurringIncomes } from '../../db/incomes'
 import { describeRecurring, RecurringIncomeModal } from './RecurringIncomeModal'
-import { PlusIcon } from '../../components/Icons'
-import { Button, Card, ErrorText, Field, Input, Modal } from '../../components/ui'
+import { IconTile } from '../../components/IconTile'
+import { Button, ErrorText, Field, Input, LinkButton, Modal, SectionLabel } from '../../components/ui'
+import { categoryVisual } from '../../lib/categoryVisual'
+import { useIsDark } from '../../lib/chartTheme'
 import { errorMessage } from '../../lib/errors'
 import { confirmAction } from '../../lib/confirm'
 import { useAsync } from '../../lib/useAsync'
@@ -14,6 +16,7 @@ const KIND_TITLES: Record<CategoryKind, string> = { income: 'De dónde te entra 
 
 export function CategoriesSection() {
   const { dataVersion, refreshData } = useAppState()
+  const dark = useIsDark()
   const { data: categories, error: loadError } = useAsync(
     () => listCategories({ includeArchived: true }),
     [dataVersion],
@@ -40,45 +43,35 @@ export function CategoriesSection() {
   }
 
   return (
-    <Card>
-      <div className="mb-4">
-        <h2 className="text-[17px] font-semibold">Categorías</h2>
-        <p className="text-xs text-muted">Son las opciones que ves al registrar un movimiento.</p>
-      </div>
+    <div>
+      <p className="mb-5 text-[14px] text-muted">Son las opciones que ves al registrar un movimiento.</p>
       <ErrorText>{loadError ?? actionError}</ErrorText>
 
-      <div className="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      <div className="grid grid-cols-2 items-start gap-6 max-lg:grid-cols-1">
         {(['income', 'expense'] as const).map((kind) => {
           const items = categories?.filter((c) => c.kind === kind) ?? []
           return (
             <div key={kind}>
-              <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-muted">
-                  {KIND_TITLES[kind]}
-                </h3>
-                <Button variant="ghost" size="sm" onClick={() => setEditing({ newKind: kind })}>
-                  <PlusIcon /> Agregar
-                </Button>
-              </div>
+              <SectionLabel action={<LinkButton onClick={() => setEditing({ newKind: kind })}>+ Agregar</LinkButton>}>
+                {KIND_TITLES[kind]}
+              </SectionLabel>
               {categories && items.length === 0 && (
                 <p className="rounded-[14px] border border-dashed border-line-strong p-4 text-center text-sm text-muted">
                   No hay categorías.{' '}
-                  <button type="button" className="font-semibold text-fg underline underline-offset-[3px]" onClick={() => setEditing({ newKind: kind })}>
+                  <button type="button" className="font-semibold text-link" onClick={() => setEditing({ newKind: kind })}>
                     Crear la primera
                   </button>
                 </p>
               )}
-              <ul className="divide-y divide-line">
-                {items.map((c) => (
-                  <li key={c.id} className={`flex items-center gap-3 py-1.5 text-sm max-lg:flex-wrap max-lg:gap-y-0.5 max-lg:py-2 ${c.archived ? 'text-faint' : ''}`}>
-                    <span
-                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm"
-                      style={{ backgroundColor: `${c.color ?? '#94a3b8'}22` }}
-                    >
-                      {c.icon ?? '•'}
-                    </span>
+              {items.length > 0 && (
+              <ul className="pane divide-y divide-line overflow-hidden">
+                {items.map((c) => {
+                  const v = categoryVisual(c, dark)
+                  return (
+                  <li key={c.id} className={`flex items-center gap-3 px-4 py-2.5 text-sm max-lg:flex-wrap max-lg:gap-y-0.5 ${c.archived ? 'opacity-50' : ''}`}>
+                    <IconTile Icon={v.Icon} emoji={v.emoji} color={v.color} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">
+                      <span className="block truncate text-[15px] font-semibold">
                         {c.name}
                         {c.archived && (
                           <span className="ml-2 rounded-full bg-well px-2 py-0.5 text-[11px] font-medium">archivada</span>
@@ -121,8 +114,10 @@ export function CategoriesSection() {
                       )}
                     </div>
                   </li>
-                ))}
+                  )
+                })}
               </ul>
+              )}
             </div>
           )
         })}
@@ -151,7 +146,7 @@ export function CategoriesSection() {
           }}
         />
       )}
-    </Card>
+    </div>
   )
 }
 
@@ -161,7 +156,7 @@ function RecurringLink({ text, configured, onClick }: { text: string; configured
     <button
       type="button"
       onClick={onClick}
-      className={`block text-left text-xs underline-offset-[3px] hover:underline ${configured ? 'font-semibold text-income' : 'text-faint hover:text-fg'}`}
+      className={`block text-left text-[13px] underline-offset-[3px] hover:underline ${configured ? 'font-semibold text-income' : 'text-link'}`}
     >
       {text}
     </button>

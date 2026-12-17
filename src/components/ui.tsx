@@ -372,14 +372,14 @@ export function Tile({
   const ink = tone === 'ink'
   return (
     <motion.article
-      className={`grid min-w-0 content-start gap-2 rounded-[22px] px-5 pb-4 pt-[18px] max-lg:gap-1 max-lg:px-4 max-lg:pb-3 max-lg:pt-3.5 ${ink ? 'bg-ink text-on-ink' : 'pane'}`}
+      className={`grid min-w-0 content-start gap-2 rounded-[24px] px-5 pb-4 pt-[18px] max-lg:gap-1 max-lg:px-4 max-lg:pb-3 max-lg:pt-3.5 ${ink ? 'text-on-accent shadow-accent [background:var(--cb-accent)]' : 'pane'}`}
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.1 + i * 0.07 }}
       whileHover={{ y: -3, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
     >
       <h2 className={`text-[12.5px] font-semibold ${ink ? 'opacity-75' : 'text-muted'}`}>{label}</h2>
-      <p className={`whitespace-nowrap text-[26px] font-semibold leading-[1.1] tracking-[-0.025em] max-lg:text-[21px] ${valueClassName}`}>
+      <p className={`truncate text-[26px] font-bold leading-[1.1] tracking-[-0.025em] max-lg:text-[21px] ${valueClassName}`}>
         <Count value={value} format={format} delay={0.25} />
       </p>
       {note && <p className={`text-[12.5px] ${ink ? 'opacity-70' : 'text-faint'}`}>{note}</p>}

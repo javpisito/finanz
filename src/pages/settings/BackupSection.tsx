@@ -82,22 +82,22 @@ export function BackupSection() {
   return (
     <Card>
       <h2 className="text-[17px] font-semibold">Tus datos</h2>
-      <p className="mt-1 text-xs text-muted">
+      <p className="mt-1 text-[13px] text-muted">
         Todo se guarda solo en {PHONE ? 'este celular' : 'este computador'}. Con un respaldo guardas una copia o pasas tus
         datos a otro equipo (por ejemplo, del computador al iPhone).
       </p>
 
       <div className="mt-4 grid grid-cols-2 gap-3 max-lg:grid-cols-1">
         <div className="rounded-[18px] bg-well p-4">
-          <h3 className="text-sm font-semibold">Crear respaldo</h3>
-          <p className="mt-1 text-xs text-muted">Guarda un archivo con todas tus cuentas, movimientos, deudas, metas y presupuestos.</p>
-          <Button className="mt-3" variant="secondary" disabled={busy} onClick={exportBackup}>
+          <h3 className="text-[15px] font-semibold">Crear respaldo</h3>
+          <p className="mt-1 text-[13px] text-muted">Guarda un archivo con todas tus cuentas, movimientos, deudas, metas y presupuestos.</p>
+          <Button className="mt-3" disabled={busy} onClick={exportBackup}>
             Crear respaldo
           </Button>
         </div>
         <div className="rounded-[18px] bg-well p-4">
-          <h3 className="text-sm font-semibold">Restaurar respaldo</h3>
-          <p className="mt-1 text-xs text-muted">Elige un archivo de respaldo. Lo que hay ahora aquí se reemplaza por lo del archivo.</p>
+          <h3 className="text-[15px] font-semibold">Restaurar respaldo</h3>
+          <p className="mt-1 text-[13px] text-muted">Elige un archivo de respaldo. Lo que hay ahora aquí se reemplaza por lo del archivo.</p>
           <Button className="mt-3" variant="secondary" disabled={busy} onClick={() => fileInput.current?.click()}>
             Elegir archivo…
           </Button>

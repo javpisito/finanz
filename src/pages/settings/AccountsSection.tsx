@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from 'react'
+import { ChevronRight, Plus } from 'lucide-react'
 import { createAccount, deleteAccount, listAccounts, setAccountArchived, updateAccount } from '../../db/accounts'
-import { PlusIcon } from '../../components/Icons'
-import { AmountInput, Button, Card, EmptyState, ErrorText, Field, Input, Modal, Select } from '../../components/ui'
+import { IconTile } from '../../components/IconTile'
+import { AmountInput, Button, Card, Count, EmptyState, ErrorText, Field, Input, Modal, Select } from '../../components/ui'
+import { accountVisual } from '../../lib/categoryVisual'
+import { useIsDark } from '../../lib/chartTheme'
 import { errorMessage } from '../../lib/errors'
 import { confirmAction } from '../../lib/confirm'
 import { ACCOUNT_TYPE_LABELS, formatCOP } from '../../lib/format'
@@ -13,39 +16,30 @@ const EMPTY: AccountInput = { name: '', type: 'bank', initial_balance: 0 }
 
 export function AccountsSection() {
   const { dataVersion, refreshData } = useAppState()
-  const { data: accounts, error: loadError } = useAsync(() => listAccounts({ includeArchived: true }), [dataVersion])
+  const { data: accounts, error } = useAsync(() => listAccounts({ includeArchived: true }), [dataVersion])
   const [editing, setEditing] = useState<AccountWithBalance | 'new' | null>(null)
-  const [actionError, setActionError] = useState<string | null>(null)
+  const dark = useIsDark()
 
-  async function run(action: () => Promise<void>) {
-    setActionError(null)
-    try {
-      await action()
-      refreshData()
-    } catch (e) {
-      setActionError(errorMessage(e))
-    }
-  }
-
-  async function remove(a: AccountWithBalance) {
-    if (await confirmAction(`¿Eliminar la cuenta "${a.name}"? Esta acción no se puede deshacer.`, 'Eliminar cuenta')) {
-      await run(() => deleteAccount(a.id))
-    }
-  }
+  const active = accounts?.filter((a) => !a.archived) ?? []
+  // Las archivadas van al final
+  const ordered = [...active, ...(accounts?.filter((a) => a.archived) ?? [])]
+  const total = active.reduce((s, a) => s + a.balance, 0)
 
   return (
-    <Card>
-      <div className="mb-4 flex items-center justify-between gap-3 max-lg:flex-col max-lg:items-start">
-        <div>
-          <h2 className="text-[17px] font-semibold">Tus cuentas</h2>
-          <p className="text-xs text-muted">Si una cuenta ya tenía plata antes de usar la app, ponla en “Saldo inicial”.</p>
-        </div>
-        <Button variant="secondary" onClick={() => setEditing('new')}>
-          <PlusIcon /> Agregar cuenta
-        </Button>
-      </div>
+    <div className="space-y-4">
+      <ErrorText>{error}</ErrorText>
 
-      <ErrorText>{loadError ?? actionError}</ErrorText>
+      {accounts && (
+        <Card>
+          <p className="text-[13px] text-muted">Total en tus cuentas</p>
+          <p className={`truncate text-[36px] font-bold tabular-nums tracking-[-0.03em] max-lg:text-[32px] ${total < 0 ? 'text-danger' : ''}`}>
+            <Count value={total} format={formatCOP} />
+          </p>
+          <p className="text-[13px] text-muted">
+            {active.length} {active.length === 1 ? 'cuenta' : 'cuentas'}
+          </p>
+        </Card>
+      )}
 
       {accounts && accounts.length === 0 && (
         <EmptyState
@@ -56,60 +50,43 @@ export function AccountsSection() {
       )}
 
       {accounts && accounts.length > 0 && (
-        <table className="w-full text-sm max-lg:block">
-          <thead className="text-left text-xs text-muted max-lg:hidden">
-            <tr>
-              <th className="py-2 font-medium">Nombre</th>
-              <th className="py-2 font-medium">Tipo</th>
-              <th className="py-2 text-right font-medium">Saldo inicial</th>
-              <th className="py-2 text-right font-medium">Tienes hoy</th>
-              <th className="w-56" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line max-lg:block">
-            {accounts.map((a) => (
-              <tr key={a.id} className={`max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:gap-x-3 max-lg:py-2 ${a.archived ? 'text-faint' : ''}`}>
-                <td className="py-2.5 font-semibold max-lg:col-start-1 max-lg:row-start-1 max-lg:py-0">
-                  {a.name}
-                  {a.archived && (
-                    <span className="ml-2 rounded-full bg-well px-2 py-0.5 text-[11px] font-medium">archivada</span>
-                  )}
-                </td>
-                <td className="py-2 max-lg:col-start-1 max-lg:row-start-2 max-lg:py-0 max-lg:text-xs max-lg:text-faint">{ACCOUNT_TYPE_LABELS[a.type]}</td>
-                <td className="py-2 text-right tabular-nums max-lg:hidden">{formatCOP(a.initial_balance)}</td>
-                <td className={`py-2 text-right font-medium tabular-nums max-lg:col-start-2 max-lg:row-span-2 max-lg:row-start-1 max-lg:self-center max-lg:py-0 ${a.balance < 0 ? 'text-expense' : ''}`}>
-                  {formatCOP(a.balance)}
-                </td>
-                <td className="py-1 text-right max-lg:col-span-2 max-lg:pt-1.5">
-                  <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="sm" onClick={() => setEditing(a)}>
-                      Editar
-                    </Button>
-                    {a.archived ? (
-                      <Button variant="ghost" size="sm" onClick={() => run(() => setAccountArchived(a.id, false))}>
-                        Volver a usar
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        title="La cuenta se oculta del registro, pero sus movimientos se conservan"
-                        onClick={() => run(() => setAccountArchived(a.id, true))}
-                      >
-                        Archivar
-                      </Button>
-                    )}
-                    {a.transaction_count === 0 && (
-                      <Button variant="danger" size="sm" onClick={() => remove(a)}>
-                        Eliminar
-                      </Button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="pane divide-y divide-line overflow-hidden">
+          {ordered.map((a) => {
+            const v = accountVisual(a.type, dark)
+            return (
+              <li key={a.id} className={a.archived ? 'opacity-50' : ''}>
+                <button
+                  type="button"
+                  onClick={() => setEditing(a)}
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-glass"
+                  aria-label={`Editar ${a.name}`}
+                >
+                  <IconTile Icon={v.Icon} color={v.color} size={40} />
+                  <span className="min-w-0 flex-1">
+                    <b className="block truncate text-[15px] font-semibold">
+                      {a.name}
+                      {a.archived && <span className="ml-2 rounded-full bg-well px-2 py-0.5 text-[11px] font-medium text-muted">Archivada</span>}
+                    </b>
+                    <small className="block text-[13px] text-muted">{ACCOUNT_TYPE_LABELS[a.type]}</small>
+                  </span>
+                  <span className={`whitespace-nowrap text-[15px] font-semibold tabular-nums ${a.balance < 0 ? 'text-danger' : ''}`}>
+                    {formatCOP(a.balance)}
+                  </span>
+                  <ChevronRight size={18} className="shrink-0 text-faint" aria-hidden="true" />
+                </button>
+              </li>
+            )
+          })}
+          <li>
+            <button
+              type="button"
+              onClick={() => setEditing('new')}
+              className="flex w-full items-center gap-2 px-4 py-3.5 text-left text-[15px] font-semibold text-link transition-colors hover:bg-glass"
+            >
+              <Plus size={18} aria-hidden="true" /> Agregar cuenta
+            </button>
+          </li>
+        </ul>
       )}
 
       {editing && (
@@ -122,7 +99,7 @@ export function AccountsSection() {
           }}
         />
       )}
-    </Card>
+    </div>
   )
 }
 
@@ -140,6 +117,24 @@ function AccountForm({
   )
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+
+  // Archivar, volver a usar o eliminar: desde la misma ventana de la cuenta
+  async function act(action: () => Promise<void>) {
+    setError(null)
+    try {
+      await action()
+      onSaved()
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+
+  async function remove() {
+    if (!account) return
+    if (await confirmAction(`¿Eliminar la cuenta "${account.name}"? Esta acción no se puede deshacer.`, 'Eliminar cuenta')) {
+      await act(() => deleteAccount(account.id))
+    }
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -170,7 +165,7 @@ function AccountForm({
             ))}
           </Select>
         </Field>
-        <Field label="Saldo inicial">
+        <Field label="Saldo inicial (lo que tenía antes de usar la app)">
           <AmountInput
             allowNegative
             value={form.initial_balance}
@@ -178,8 +173,36 @@ function AccountForm({
           />
         </Field>
         <ErrorText>{error}</ErrorText>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="secondary" onClick={onClose}>
+        {account && (
+          <p className="text-[13px] text-muted">
+            Saldo de hoy: <b className="tabular-nums text-fg">{formatCOP(account.balance)}</b>
+          </p>
+        )}
+        <div className="flex items-center gap-2 pt-2">
+          {account && (
+            <>
+              {account.archived ? (
+                <Button variant="ghost" size="sm" onClick={() => act(() => setAccountArchived(account.id, false))}>
+                  Volver a usar
+                </Button>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  title="La cuenta se oculta del registro, pero sus movimientos se conservan"
+                  onClick={() => act(() => setAccountArchived(account.id, true))}
+                >
+                  Archivar
+                </Button>
+              )}
+              {account.transaction_count === 0 && (
+                <Button variant="danger" size="sm" onClick={remove}>
+                  Eliminar
+                </Button>
+              )}
+            </>
+          )}
+          <Button variant="secondary" className="ml-auto" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" disabled={saving}>
