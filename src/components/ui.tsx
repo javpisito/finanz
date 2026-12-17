@@ -8,20 +8,21 @@ import {
   type SelectHTMLAttributes,
 } from 'react'
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
+import { Link } from 'react-router-dom'
 import { formatThousands, parseAmount } from '../lib/format'
 
-// Componentes básicos de la interfaz, con el estilo Corbel (píldoras, vidrio, movimiento suave)
+// Componentes básicos de la interfaz, con el estilo Finanz (vidrio, píldoras, movimiento suave)
 
-// Curva de Corbel: llega rápido y se asienta despacio
+// Curva de movimiento: llega rápido y se asienta despacio
 export const EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1]
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-ink text-on-ink hover:opacity-90',
-  secondary: 'bg-glass text-fg shadow-[inset_0_0_0_1px_var(--cb-line-2)] hover:bg-glass-strong',
+  primary: '[background:var(--cb-accent)] text-on-accent shadow-accent hover:brightness-105',
+  secondary: 'bg-glass text-fg shadow-[inset_0_0_0_1px_var(--cb-rim)] hover:bg-glass-strong',
   ghost: 'text-muted hover:bg-well hover:text-fg',
-  danger: 'text-expense hover:bg-expense-soft',
+  danger: 'text-danger hover:bg-danger-soft',
 }
 
 export function Button({
@@ -44,7 +45,7 @@ export function Button({
 const withWidth = (className: string) => (/(^|\s)w-/.test(className) ? className : `w-full ${className}`)
 
 const fieldBase =
-  'h-10 rounded-[14px] border-0 bg-glass px-3.5 text-sm text-fg max-lg:h-11 max-lg:text-base shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none transition-shadow placeholder:text-faint focus:shadow-[inset_0_0_0_1.5px_var(--cb-text)]'
+  'h-10 rounded-[14px] border-0 bg-glass px-3.5 text-sm text-fg max-lg:h-11 max-lg:text-base shadow-[inset_0_0_0_1px_var(--cb-rim)] outline-none transition-shadow placeholder:text-faint focus:shadow-[inset_0_0_0_1.5px_var(--cb-link)]'
 
 export function Input({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={`${fieldBase} ${withWidth(className)}`} {...props} />
@@ -136,13 +137,15 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full ${width} rounded-[28px] bg-float shadow-pop max-lg:flex max-lg:max-h-[92dvh] max-lg:max-w-none max-lg:flex-col max-lg:rounded-b-none`}
+        className={`w-full ${width} rounded-[28px] bg-float shadow-pop ring-1 ring-line max-lg:flex max-lg:max-h-[92dvh] max-lg:max-w-none max-lg:flex-col max-lg:rounded-b-none`}
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.4, ease: EXPO }}
       >
-        <div className="flex items-center justify-between px-6 pb-1 pt-5 max-lg:px-5">
-          <h2 className="text-xl font-bold tracking-[-0.02em]">{title}</h2>
+        {/* En el celular la ventana es una hoja que sube: se marca con la rayita de arriba */}
+        <span className="mx-auto mt-2 block h-[5px] w-9 rounded-full bg-line-strong lg:hidden" aria-hidden="true" />
+        <div className="flex items-center justify-between px-6 pb-1 pt-5 max-lg:px-5 max-lg:pt-2">
+          <h2 className="text-xl font-bold tracking-[-0.02em] max-lg:text-[17px] max-lg:font-semibold">{title}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -193,7 +196,7 @@ export function Card({ children, className = '', i = 0 }: { children: ReactNode;
 export function CardTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <header className="mb-4 flex min-h-8 items-center justify-between gap-3">
-      <h2 className="text-[15px] font-semibold">{children}</h2>
+      <h2 className="text-[15px] font-semibold tracking-[-0.01em]">{children}</h2>
       {action}
     </header>
   )
@@ -245,7 +248,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 export function ErrorText({ children }: { children: ReactNode }) {
   if (!children) return null
   return (
-    <p role="alert" className="rounded-[14px] bg-expense-soft px-3.5 py-2.5 text-sm font-semibold text-expense">
+    <p role="alert" className="rounded-[14px] bg-danger-soft px-3.5 py-2.5 text-sm font-semibold text-danger">
       {children}
     </p>
   )
@@ -280,7 +283,7 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKey}
-      className="relative inline-grid auto-cols-fr grid-flow-col rounded-full bg-well p-[3px] max-lg:grid max-lg:w-full"
+      className="relative inline-grid auto-cols-fr grid-flow-col rounded-full bg-glass p-[3px] shadow-[inset_0_0_0_1px_var(--cb-rim)] max-lg:grid max-lg:w-full"
     >
       <span
         className="pointer-events-none absolute inset-y-[3px] left-[3px]"
@@ -288,7 +291,7 @@ export function Segmented<T extends string>({
         aria-hidden="true"
       >
         <motion.span
-          className="block h-full rounded-full bg-glass-strong shadow-[0_2px_8px_rgba(20,20,20,.1)] dark:bg-white/15"
+          className="block h-full rounded-full bg-white shadow-[0_4px_12px_rgba(46,89,178,.16)] dark:bg-white/15 dark:shadow-none"
           initial={false}
           animate={{ x: `${i * 100}%` }}
           transition={{ duration: 0.5, ease: EXPO }}
@@ -404,7 +407,9 @@ export function Chip({
       disabled={disabled}
       onClick={onClick}
       className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors disabled:opacity-30 ${
-        selected ? 'bg-ink text-on-ink' : 'bg-glass text-fg shadow-[inset_0_0_0_1px_var(--cb-line-2)] hover:bg-glass-strong'
+        selected
+          ? '[background:var(--cb-accent)] text-on-accent shadow-accent'
+          : 'bg-glass text-fg shadow-[inset_0_0_0_1px_var(--cb-rim)] hover:bg-glass-strong'
       }`}
     >
       {children}
@@ -415,10 +420,37 @@ export function Chip({
 export function ChipGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <p className="mb-1.5 text-[12.5px] font-semibold text-muted">{label}</p>
+      <p className="mb-2 text-[13px] font-semibold uppercase text-muted">{label}</p>
       <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
         {children}
       </div>
     </div>
+  )
+}
+
+// Encabezado de sección en mayúsculas ("TUS CUENTAS"), con un enlace opcional a la derecha
+export function SectionLabel({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <header className="flex min-h-8 items-center justify-between gap-3 pb-2">
+      <h2 className="text-[13px] font-semibold uppercase text-muted">{children}</h2>
+      {action}
+    </header>
+  )
+}
+
+// Enlace de texto azul ("Ver todas", "Detalle"): lleva a otra pantalla o ejecuta una acción
+export function LinkButton({ to, onClick, children }: { to?: string; onClick?: () => void; children: ReactNode }) {
+  const cls = 'whitespace-nowrap text-[13px] font-semibold text-link transition-opacity hover:opacity-75'
+  if (to) {
+    return (
+      <Link to={to} className={cls}>
+        {children}
+      </Link>
+    )
+  }
+  return (
+    <button type="button" onClick={onClick} className={cls}>
+      {children}
+    </button>
   )
 }
