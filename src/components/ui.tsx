@@ -127,7 +127,7 @@ export function Modal({
   if (!open) return null
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/25 p-4 pt-[8vh] backdrop-blur-[6px] dark:bg-black/60 max-lg:items-end max-lg:p-0 max-lg:pt-0"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/25 p-4 pt-[6vh] backdrop-blur-[6px] dark:bg-black/60 max-lg:items-end max-lg:p-0 max-lg:pt-0"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -137,7 +137,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full ${width} rounded-[28px] bg-float shadow-pop ring-1 ring-line max-lg:flex max-lg:max-h-[92dvh] max-lg:max-w-none max-lg:flex-col max-lg:rounded-b-none`}
+        className={`w-full ${width} rounded-[28px] bg-float shadow-pop ring-1 ring-line flex max-h-[calc(94dvh-16px)] flex-col max-lg:max-h-[92dvh] max-lg:max-w-none max-lg:rounded-b-none`}
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.4, ease: EXPO }}
@@ -155,7 +155,7 @@ export function Modal({
             ✕
           </button>
         </div>
-        <div className="px-6 pb-6 pt-3 max-lg:overflow-y-auto max-lg:px-5 max-lg:pb-[calc(env(safe-area-inset-bottom)+20px)]">{children}</div>
+        <div className="scroll-thin overflow-y-auto px-6 pb-6 pt-3 max-lg:px-5 max-lg:pb-[calc(env(safe-area-inset-bottom)+20px)]">{children}</div>
       </motion.div>
     </div>
   )

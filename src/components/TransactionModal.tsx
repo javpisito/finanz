@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Ellipsis } from 'lucide-react'
 import { listAccounts } from '../db/accounts'
 import { listCategories } from '../db/categories'
 import { createTransaction, deleteTransaction, updateTransaction } from '../db/transactions'
@@ -7,13 +8,17 @@ import { formatCOP, formatDate, todayISO } from '../lib/format'
 import { getLastAccountId, setLastAccountId } from '../lib/prefs'
 import { useAppState } from '../state/AppState'
 import type { AccountWithBalance, CategoryWithUsage, TransactionInput, TransactionKind, TransactionRow } from '../types'
-import { AmountInput, Button, Chip, ChipGroup, ErrorText, Field, Input, Modal, Segmented } from './ui'
+import { AmountInput, Button, Chip, ChipGroup, ErrorText, Input, Modal, Segmented } from './ui'
+import { IconTile } from './IconTile'
+import { categoryVisual } from '../lib/categoryVisual'
+import { useIsDark } from '../lib/chartTheme'
+import { dateChoice, saveLabel, visibleCategoryTiles, yesterdayISO } from '../lib/registerHelpers'
 import { errorMessage } from '../lib/errors'
 
 const KINDS: { id: TransactionKind; label: string }[] = [
   { id: 'expense', label: 'Gasto' },
   { id: 'income', label: 'Ingreso' },
-  { id: 'transfer', label: 'Entre mis cuentas' },
+  { id: 'transfer', label: 'Entre cuentas' },
 ]
 
 // Modal de movimiento: registro rápido (Ctrl+N) o edición desde la tabla
@@ -53,6 +58,10 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
   const [categories, setCategories] = useState<CategoryWithUsage[]>([])
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [moreCategories, setMoreCategories] = useState(false)
+  const today = todayISO()
+  const [pickDate, setPickDate] = useState(() => dateChoice(form.date, today) === 'other')
+  const dark = useIsDark()
 
   useEffect(() => {
     // Se incluyen archivadas para poder editar movimientos viejos, pero solo se ofrecen las activas
@@ -120,10 +129,12 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
 
   const kindCategories = categories.filter((c) => c.kind === form.kind)
   const isTransfer = form.kind === 'transfer'
-  const fromLabel = isTransfer ? 'Sale de' : form.kind === 'income' ? '¿A qué cuenta entró?' : '¿De qué cuenta salió?'
+  const fromLabel = isTransfer ? '¿De dónde sale?' : form.kind === 'income' ? '¿A qué cuenta entró?' : '¿De qué cuenta salió?'
+  const { tiles, showMore } = visibleCategoryTiles(kindCategories, form.category_id, moreCategories)
+  const chosenDate = pickDate ? 'other' : dateChoice(form.date, today)
 
   return (
-    <Modal open title={editing ? 'Editar movimiento' : 'Registrar'} onClose={onClose} width="max-w-xl">
+    <Modal open title={editing ? 'Editar movimiento' : 'Nuevo movimiento'} onClose={onClose} width="max-w-xl">
       <form
         onSubmit={submit}
         className="space-y-5"
@@ -138,19 +149,50 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
       >
         <Segmented label="Tipo de movimiento" items={KINDS} value={form.kind} onChange={changeKind} />
 
-        <Field label="¿Cuánto?">
-          <AmountInput autoFocus value={form.amount} onChange={(amount) => set({ amount })} className="h-14 text-2xl font-semibold" />
-        </Field>
+        <label className="block">
+          <span className="mb-1.5 block text-[13px] font-semibold uppercase text-muted">¿Cuánto?</span>
+          <AmountInput
+            autoFocus
+            value={form.amount}
+            onChange={(amount) => set({ amount })}
+            className="h-16 text-[36px] font-bold tracking-[-0.02em] max-lg:text-[34px]"
+          />
+        </label>
 
         {!isTransfer && (
-          <ChipGroup label={form.kind === 'expense' ? '¿En qué?' : '¿De dónde vino?'}>
-            {kindCategories.map((c) => (
-              <Chip key={c.id} selected={form.category_id === c.id} onClick={() => set({ category_id: c.id })}>
-                <span aria-hidden="true">{c.icon}</span>
-                {c.name}
-              </Chip>
-            ))}
-          </ChipGroup>
+          <div>
+            <p className="mb-2 text-[13px] font-semibold uppercase text-muted">{form.kind === 'expense' ? '¿En qué?' : '¿De dónde vino?'}</p>
+            <div role="radiogroup" aria-label={form.kind === 'expense' ? '¿En qué?' : '¿De dónde vino?'} className="grid grid-cols-4 gap-2">
+              {tiles.map((c) => {
+                const v = categoryVisual(c, dark)
+                const on = form.category_id === c.id
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => set({ category_id: c.id })}
+                    className="flex min-w-0 flex-col items-center gap-1.5 rounded-[18px] px-1 py-2.5 transition-colors hover:bg-well"
+                    style={on ? { boxShadow: `inset 0 0 0 1.5px ${v.color}`, backgroundColor: `${v.color}14` } : undefined}
+                  >
+                    <IconTile Icon={v.Icon} emoji={v.emoji} color={v.color} size={44} />
+                    <span className="w-full truncate text-center text-[11px] font-semibold">{c.name}</span>
+                  </button>
+                )
+              })}
+              {showMore && (
+                <button
+                  type="button"
+                  onClick={() => setMoreCategories(true)}
+                  className="flex min-w-0 flex-col items-center gap-1.5 rounded-[18px] px-1 py-2.5 text-muted transition-colors hover:bg-well"
+                >
+                  <IconTile Icon={Ellipsis} color="#8e8e93" size={44} />
+                  <span className="text-[11px] font-semibold">Más</span>
+                </button>
+              )}
+            </div>
+          </div>
         )}
 
         <ChipGroup label={fromLabel}>
@@ -168,7 +210,7 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
         </ChipGroup>
 
         {isTransfer && (
-          <ChipGroup label="Entra a">
+          <ChipGroup label="¿A dónde va?">
             {accounts.map((a) => (
               <Chip
                 key={a.id}
@@ -182,38 +224,63 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
           </ChipGroup>
         )}
 
-        <div className="grid grid-cols-[11rem_1fr] gap-4 max-lg:grid-cols-[10rem_1fr] max-lg:gap-3">
-          <Field label="Fecha">
-            <Input type="date" required value={form.date} onChange={(e) => set({ date: e.target.value })} />
-          </Field>
-          <Field label="Nota (opcional)">
-            <Input
-              value={form.description ?? ''}
-              placeholder={isTransfer ? 'Ej: plata para la semana' : 'Ej: almuerzo con el equipo'}
-              onChange={(e) => set({ description: e.target.value })}
-            />
-          </Field>
-        </div>
+        <ChipGroup label="Fecha">
+          <Chip
+            selected={chosenDate === 'today'}
+            onClick={() => {
+              setPickDate(false)
+              set({ date: today })
+            }}
+          >
+            Hoy
+          </Chip>
+          <Chip
+            selected={chosenDate === 'yesterday'}
+            onClick={() => {
+              setPickDate(false)
+              set({ date: yesterdayISO(today) })
+            }}
+          >
+            Ayer
+          </Chip>
+          <Chip selected={chosenDate === 'other'} onClick={() => setPickDate(true)}>
+            {chosenDate === 'other' && !pickDate ? formatDate(form.date) : 'Otra fecha'}
+          </Chip>
+        </ChipGroup>
+        {pickDate && (
+          <Input
+            type="date"
+            required
+            aria-label="Fecha del movimiento"
+            value={form.date}
+            onChange={(e) => set({ date: e.target.value })}
+            className="w-44"
+          />
+        )}
+
+        <Input
+          aria-label="Nota (opcional)"
+          value={form.description ?? ''}
+          placeholder={isTransfer ? 'Nota (opcional): plata para la semana' : 'Nota (opcional): almuerzo con el equipo'}
+          onChange={(e) => set({ description: e.target.value })}
+        />
 
         <ErrorText>{error}</ErrorText>
 
-        <div className="flex items-center justify-between pt-1">
-          {editing ? (
+        <div className="flex items-center gap-2 pt-1">
+          {editing && (
             <Button variant="danger" size="sm" onClick={remove}>
               Eliminar
             </Button>
-          ) : (
-            <p className="text-xs text-faint max-lg:hidden">Enter guarda · Esc cierra</p>
           )}
-          <div className="flex gap-2 max-lg:flex-1 max-lg:justify-end">
-            <Button variant="ghost" onClick={onClose}>
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={saving} className="max-lg:flex-1">
-              Guardar
-            </Button>
-          </div>
+          <Button variant="ghost" onClick={onClose} className="max-lg:hidden">
+            Cancelar
+          </Button>
+          <Button type="submit" disabled={saving} className="ml-auto min-w-0 flex-1 lg:max-w-sm lg:h-12">
+            <span className="truncate">{saveLabel(form.kind, form.amount)}</span>
+          </Button>
         </div>
+        {!editing && <p className="-mt-2 text-center text-xs text-faint max-lg:hidden">Enter guarda · Esc cierra</p>}
       </form>
     </Modal>
   )
