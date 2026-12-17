@@ -36,10 +36,11 @@ describe('format', () => {
   })
 
   it('nombra los días de la lista de movimientos', () => {
-    expect(formatDayHeading('2026-12-11', '2026-12-11')).toBe('Hoy')
-    expect(formatDayHeading('2026-12-10', '2026-12-11')).toBe('Ayer')
-    expect(formatDayHeading('2026-11-30', '2026-12-01')).toBe('Ayer')
-    expect(formatDayHeading('2026-12-07', '2026-12-11')).toBe('Lunes 7 de diciembre')
+    expect(formatDayHeading('2026-12-11', '2026-12-11')).toBe('HOY · VIE 11')
+    expect(formatDayHeading('2026-12-10', '2026-12-11')).toBe('AYER · JUE 10')
+    expect(formatDayHeading('2026-11-30', '2026-12-01')).toBe('AYER · LUN 30')
+    expect(formatDayHeading('2026-12-07', '2026-12-11')).toBe('LUN 7 DIC')
+    expect(formatDayHeading('2026-12-16', '2026-12-18')).toBe('MIÉ 16 DIC')
   })
 
   it('abrevia pesos para ejes', () => {

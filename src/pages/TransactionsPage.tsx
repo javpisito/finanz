@@ -1,4 +1,3 @@
-import { PHONE } from '../lib/device'
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import { listAccounts } from '../db/accounts'
@@ -6,7 +5,11 @@ import { listCategories } from '../db/categories'
 import { deleteTransaction, listTransactions, summarize } from '../db/transactions'
 import { EditIcon, SearchIcon, TrashIcon } from '../components/Icons'
 import { MonthPicker } from '../components/MonthPicker'
-import { Button, EmptyState, ErrorText, PageHeader, Segmented, Select } from '../components/ui'
+import { IconTile } from '../components/IconTile'
+import { Button, Chip, EmptyState, ErrorText, PageHeader, Select } from '../components/ui'
+import { categoryVisual, transferVisual } from '../lib/categoryVisual'
+import { useIsDark } from '../lib/chartTheme'
+import { groupByDay } from '../lib/groupByDay'
 import { errorMessage } from '../lib/errors'
 import { confirmAction } from '../lib/confirm'
 import { currentMonth, formatCOP, formatDate, formatDayHeading, formatMonth } from '../lib/format'
@@ -29,17 +32,6 @@ const AMOUNT_COLORS: Record<TransactionKind, string> = {
   transfer: 'text-transfer',
 }
 
-// Agrupa los movimientos (ya ordenados por fecha descendente) por día
-function groupByDay(rows: TransactionRow[]): { date: string; rows: TransactionRow[] }[] {
-  const groups: { date: string; rows: TransactionRow[] }[] = []
-  for (const r of rows) {
-    const last = groups[groups.length - 1]
-    if (last && last.date === r.date) last.rows.push(r)
-    else groups.push({ date: r.date, rows: [r] })
-  }
-  return groups
-}
-
 export function TransactionsPage() {
   const { dataVersion, refreshData, openNewTransaction, openEditTransaction } = useAppState()
   const [month, setMonth] = useState<string | null>(currentMonth())
@@ -49,6 +41,7 @@ export function TransactionsPage() {
   const [text, setText] = useState('')
   const [moreFilters, setMoreFilters] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const dark = useIsDark()
 
   const filters = {
     month: month ?? undefined,
@@ -96,7 +89,6 @@ export function TransactionsPage() {
     <>
       <PageHeader
         title="Movimientos"
-        subtitle={PHONE ? "Toca un movimiento para corregirlo o eliminarlo." : "Haz clic en un movimiento para corregirlo."}
         actions={
           <>
             <Button variant="ghost" size="sm" onClick={() => setMonth(month ? null : currentMonth())}>
@@ -107,37 +99,42 @@ export function TransactionsPage() {
         }
       />
 
-      {/* Filtros: lo más usado a la vista; cuenta y categoría, en "Más filtros" */}
-      <div className="mb-4 grid gap-3">
+      {/* Filtros: buscador y tipo a la vista; cuenta y categoría, en "Más filtros" */}
+      <div className="mb-5 grid gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <Segmented
-            label="Tipo de movimiento"
-            items={KIND_FILTERS}
-            value={kind}
-            onChange={(k) => {
-              setKind(k)
-              setCategoryId(0)
-            }}
-          />
-          <label className="relative min-w-0 flex-[1_1_220px]">
+          <label className="relative min-w-0 flex-[1_1_260px]">
             <span className="sr-only">Buscar</span>
             <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" size={16} />
             <input
               type="search"
               placeholder="Buscar por nota o categoría"
-              className="h-10 w-full rounded-full border-0 bg-glass pl-10 pr-4 text-sm text-fg shadow-[inset_0_0_0_1px_var(--cb-line-2)] outline-none placeholder:text-faint focus:shadow-[inset_0_0_0_1.5px_var(--cb-text)]"
+              className="h-10 w-full rounded-[14px] border-0 bg-glass pl-10 pr-4 text-sm text-fg shadow-[inset_0_0_0_1px_var(--cb-rim)] outline-none placeholder:text-faint focus:shadow-[inset_0_0_0_1.5px_var(--cb-link)] max-lg:h-11 max-lg:text-base"
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
           </label>
-          <Button variant={moreFilters ? 'primary' : 'secondary'} size="sm" onClick={() => setMoreFilters(!moreFilters)}>
-            Más filtros{accountId || categoryId ? ' (activos)' : ''}
-          </Button>
-          {hasFilters && (
-            <Button variant="ghost" size="sm" onClick={clearFilters}>
-              Quitar filtros
+          <div role="radiogroup" aria-label="Tipo de movimiento" className="no-scrollbar flex gap-1.5 max-lg:-mx-5 max-lg:w-[calc(100%+40px)] max-lg:overflow-x-auto max-lg:px-5">
+            {KIND_FILTERS.map((f) => (
+              <Chip
+                key={f.id}
+                selected={kind === f.id}
+                onClick={() => {
+                  setKind(f.id)
+                  setCategoryId(0)
+                }}
+              >
+                <span className="whitespace-nowrap">{f.label}</span>
+              </Chip>
+            ))}
+            <Button variant="ghost" size="sm" className="shrink-0" onClick={() => setMoreFilters(!moreFilters)} aria-expanded={moreFilters}>
+              Más filtros{accountId || categoryId ? ' (activos)' : ''}
             </Button>
-          )}
+            {hasFilters && (
+              <Button variant="ghost" size="sm" className="shrink-0 text-link" onClick={clearFilters}>
+                Quitar filtros
+              </Button>
+            )}
+          </div>
         </div>
         {moreFilters && (
           <div className="flex flex-wrap gap-2.5 max-lg:grid">
@@ -190,74 +187,86 @@ export function TransactionsPage() {
 
       {rows && rows.length > 0 && (
         <>
-          <p className="mb-3 flex flex-wrap gap-x-5 gap-y-1 px-1 text-sm text-muted">
-            <span>
-              {rows.length} {rows.length === 1 ? 'movimiento' : 'movimientos'}
-            </span>
-            <span>
-              Entró <b className="tabular-nums text-income">{formatCOP(totals.income)}</b>
-            </span>
-            <span>
-              Gastaste <b className="tabular-nums text-expense">{formatCOP(totals.expense)}</b>
-            </span>
-          </p>
-
-          <div className="space-y-4">
+          <div className="space-y-5">
             {groupByDay(rows).map((g, gi) => (
               <motion.section
                 key={g.date}
-                className="pane overflow-hidden"
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: Math.min(gi, 8) * 0.04 }}
               >
-                <h2 className="border-b border-line px-5 py-2.5 text-[12.5px] font-semibold text-muted max-lg:px-4">
-                  {formatDayHeading(g.date)}
+                <h2 className="mb-2 flex items-center justify-between px-1 text-[13px] font-semibold text-muted">
+                  <span>{formatDayHeading(g.date)}</span>
+                  {g.net !== 0 && (
+                    <span className={`tabular-nums ${g.net < 0 ? 'text-expense' : 'text-income'}`}>
+                      {g.net < 0 ? '− ' : '+ '}
+                      {formatCOP(Math.abs(g.net))}
+                    </span>
+                  )}
                 </h2>
-                <ul className="divide-y divide-line">
-                  {g.rows.map((t) => (
-                    <li key={t.id} className="group relative flex items-center gap-3 px-5 py-3 transition-colors hover:bg-glass max-lg:px-4 max-lg:active:bg-glass">
-                      <button
-                        type="button"
-                        className="absolute inset-0"
-                        aria-label={`Editar ${t.category_name ?? 'movimiento entre cuentas'} de ${formatCOP(t.amount)}`}
-                        onClick={() => openEditTransaction(t)}
-                      />
-                      <span
-                        className="pointer-events-none grid h-10 w-10 shrink-0 place-items-center rounded-full text-base"
-                        style={{ backgroundColor: t.category_color ? `${t.category_color}22` : 'var(--cb-well)' }}
-                        aria-hidden="true"
-                      >
-                        {t.kind === 'transfer' ? '⇄' : (t.category_icon ?? '•')}
-                      </span>
-                      <span className="pointer-events-none min-w-0 flex-1">
-                        <b className="block truncate font-semibold">
-                          {t.kind === 'transfer' ? `${t.account_name} → ${t.to_account_name}` : t.category_name}
-                        </b>
-                        <small className="block truncate text-xs text-faint">
-                          {t.kind === 'transfer' ? 'Movimiento entre tus cuentas' : t.account_name}
-                          {t.debt_name ? ` · ${t.kind === 'income' ? 'abono de' : 'pago de'} ${t.debt_name}` : ''}
-                          {t.description ? ` · ${t.description}` : ''}
-                        </small>
-                      </span>
-                      <span className={`pointer-events-none whitespace-nowrap text-[15px] font-semibold tabular-nums ${AMOUNT_COLORS[t.kind]}`}>
-                        {t.kind === 'income' ? '+' : t.kind === 'expense' ? '−' : ''}
-                        {formatCOP(t.amount)}
-                      </span>
-                      <span className="relative flex gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 max-lg:hidden">
-                        <Button variant="ghost" size="sm" className="w-8 px-0" title="Editar" aria-label="Editar movimiento" onClick={() => openEditTransaction(t)}>
-                          <EditIcon size={16} />
-                        </Button>
-                        <Button variant="danger" size="sm" className="w-8 px-0" title="Eliminar" aria-label="Eliminar movimiento" onClick={() => remove(t)}>
-                          <TrashIcon size={16} />
-                        </Button>
-                      </span>
-                    </li>
-                  ))}
+                <ul className="pane divide-y divide-line overflow-hidden">
+                  {g.items.map((t) => {
+                    const v =
+                      t.kind === 'transfer'
+                        ? transferVisual()
+                        : categoryVisual({ icon: t.category_icon, color: t.category_color, kind: t.kind }, dark)
+                    const title =
+                      t.kind === 'transfer' ? `${t.account_name} → ${t.to_account_name}` : t.description || t.category_name || 'Sin categoría'
+                    const subtitle =
+                      t.kind === 'transfer'
+                        ? `Entre cuentas · no es gasto${t.description ? ` · ${t.description}` : ''}`
+                        : `${t.description ? `${t.category_name} · ` : ''}${t.account_name}${
+                            t.debt_name ? ` · ${t.kind === 'income' ? 'abono de' : 'pago de'} ${t.debt_name}` : ''
+                          }`
+                    return (
+                      <li key={t.id} className="group relative flex items-center gap-3 px-4 py-3 transition-colors hover:bg-glass max-lg:active:bg-glass">
+                        <button
+                          type="button"
+                          className="absolute inset-0"
+                          aria-label={`Editar ${title} de ${formatCOP(t.amount)}`}
+                          onClick={() => openEditTransaction(t)}
+                        />
+                        <span className="pointer-events-none">
+                          <IconTile Icon={v.Icon} emoji={v.emoji} color={v.color} size={40} />
+                        </span>
+                        <span className="pointer-events-none min-w-0 flex-1">
+                          <b className="block truncate text-[15px] font-semibold">{title}</b>
+                          <small className="block truncate text-[13px] text-muted">{subtitle}</small>
+                        </span>
+                        <span className={`pointer-events-none whitespace-nowrap text-[15px] font-semibold tabular-nums ${AMOUNT_COLORS[t.kind]}`}>
+                          {t.kind === 'income' ? '+ ' : t.kind === 'expense' ? '− ' : ''}
+                          {formatCOP(t.amount)}
+                        </span>
+                        <span className="relative flex gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 max-lg:hidden">
+                          <Button variant="ghost" size="sm" className="w-8 px-0" title="Editar" aria-label="Editar movimiento" onClick={() => openEditTransaction(t)}>
+                            <EditIcon size={16} />
+                          </Button>
+                          <Button variant="danger" size="sm" className="w-8 px-0" title="Eliminar" aria-label="Eliminar movimiento" onClick={() => remove(t)}>
+                            <TrashIcon size={16} />
+                          </Button>
+                        </span>
+                      </li>
+                    )
+                  })}
                 </ul>
               </motion.section>
             ))}
           </div>
+
+          {/* Total de lo que se ve con los filtros */}
+          <p className="mt-5 flex flex-wrap justify-between gap-x-5 gap-y-1 rounded-[18px] bg-well px-4 py-3 text-sm text-muted">
+            <span>
+              {rows.length} {rows.length === 1 ? 'movimiento' : 'movimientos'}
+            </span>
+            <span className="flex gap-5">
+              <span>
+                Entró <b className="tabular-nums text-income">{formatCOP(totals.income)}</b>
+              </span>
+              <span>
+                Gastaste <b className="tabular-nums text-expense">{formatCOP(totals.expense)}</b>
+              </span>
+            </span>
+          </p>
         </>
       )}
     </>

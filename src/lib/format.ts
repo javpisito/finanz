@@ -89,16 +89,19 @@ export const TRANSACTION_KIND_LABELS: Record<string, string> = {
   transfer: 'Entre mis cuentas',
 }
 
-const dayFormatter = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })
+const weekdayFormatter = new Intl.DateTimeFormat('es-CO', { weekday: 'short' })
+const monthShortFormatter = new Intl.DateTimeFormat('es-CO', { month: 'short' })
+const short = (f: Intl.DateTimeFormat, d: Date) => f.format(d).replace('.', '').toUpperCase()
 
-// Encabezado de un día en la lista de movimientos: "Hoy", "Ayer" o "Lunes 7 de diciembre"
+// Encabezado de un día en la lista de movimientos: "HOY · JUE 17", "AYER · MIÉ 16" o "LUN 14 DIC"
 export function formatDayHeading(iso: string, today: string = todayISO()): string {
-  if (iso === today) return 'Hoy'
+  const [iy, im, id] = iso.split('-').map(Number)
+  const date = new Date(iy, im - 1, id)
+  const weekday = short(weekdayFormatter, date)
+  if (iso === today) return `HOY · ${weekday} ${id}`
   const [y, m, d] = today.split('-').map(Number)
   const yesterday = new Date(y, m - 1, d - 1)
   const yIso = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`
-  if (iso === yIso) return 'Ayer'
-  const [iy, im, id] = iso.split('-').map(Number)
-  const text = dayFormatter.format(new Date(iy, im - 1, id)).replace(',', '')
-  return text.charAt(0).toUpperCase() + text.slice(1)
+  if (iso === yIso) return `AYER · ${weekday} ${id}`
+  return `${weekday} ${id} ${short(monthShortFormatter, date)}`
 }
