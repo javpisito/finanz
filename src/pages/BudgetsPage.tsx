@@ -97,14 +97,14 @@ export function BudgetsPage() {
 
         {rows && budgeted.length > 0 && (
           <Card>
-            <p className="text-[13px] text-muted">{overview.left < 0 ? `Presupuesto de ${monthName}` : `Te queda para gastar en ${monthName}`}</p>
+            <p className="text-[13px] text-muted">{overview.left < 0 ? `Te pasaste del límite de ${monthName} por` : `Te queda para gastar en ${monthName}`}</p>
             <p
               className={`mt-0.5 truncate text-[36px] font-bold tabular-nums tracking-[-0.03em] max-lg:text-[32px] ${
                 overview.left < 0 ? 'text-danger' : ''
               }`}
             >
               {overview.left < 0 ? (
-                <>Te pasaste {formatCOP(-overview.left)}</>
+                formatCOP(-overview.left)
               ) : (
                 <Count value={overview.left} format={formatCOP} />
               )}

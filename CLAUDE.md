@@ -143,7 +143,7 @@ Cuatro secciones (pestañas en píldora arriba en el PC; barra de pestañas abaj
 2. **Movimientos**: buscador, chips de tipo (Todos, Gastos, Ingresos, Entre cuentas), "Más filtros" (mes, cuenta, categoría); lista agrupada por día ("HOY · JUE 17") con el neto del día; tocar un movimiento lo edita o elimina; total filtrado al pie.
 3. **Registrar**: ventana "Nuevo movimiento" que se abre con **Ctrl+N** o el botón +; Gasto / Ingreso / Entre cuentas; monto grande; categorías en cuadrícula de íconos (7 + "Más"); cuenta en chips (recuerda la última usada); Hoy / Ayer / Otra fecha; nota; Enter guarda.
 4. **Plan** (con selector de mes), en tres partes:
-   - **Presupuesto**: "Te queda para gastar en {mes}" (o "Te pasaste $X"), cuánto puedes gastar por día hasta fin de mes, límite por categoría con barra (verde < 80 %, amarillo 80–100 %, rojo > 100 %) y aviso "vas rápido"; "Copiar límites del mes anterior".
+   - **Presupuesto**: "Te queda para gastar en {mes}" (o "Te pasaste $X"), cuánto puedes gastar por día hasta fin de mes, límite por categoría con barra del color de la categoría (roja si se pasó) y aviso "vas rápido" si va más rápido que el mes; en Inicio, "Ojo con estos gastos" muestra las categorías que van en 80 % o más; "Copiar límites del mes anterior".
    - **Metas**: tarjetas con lo guardado / objetivo, porcentaje, fecha límite y cuánto guardar al mes; Guardar plata, Sacar e Historial.
    - **Deudas**: lo que falta pagar este mes, pagos fijos y cuotas del mes (pagado, pendiente, atrasado) con botón Pagar desde una cuenta, lo que debo y lo que me deben.
 5. **Cuentas**: total y lista de cuentas con su saldo (tocar una la edita, archiva o elimina); **Ajustes**:

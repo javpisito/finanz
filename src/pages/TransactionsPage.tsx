@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { transactionSubtitle } from '../lib/transactionSubtitle'
 import { motion } from 'motion/react'
 import { listAccounts } from '../db/accounts'
 import { listCategories } from '../db/categories'
@@ -212,12 +213,7 @@ export function TransactionsPage() {
                         : categoryVisual({ icon: t.category_icon, color: t.category_color, kind: t.kind }, dark)
                     const title =
                       t.kind === 'transfer' ? `${t.account_name} → ${t.to_account_name}` : t.description || t.category_name || 'Sin categoría'
-                    const subtitle =
-                      t.kind === 'transfer'
-                        ? `Entre cuentas · no es gasto${t.description ? ` · ${t.description}` : ''}`
-                        : `${t.description ? `${t.category_name} · ` : ''}${t.account_name}${
-                            t.debt_name ? ` · ${t.kind === 'income' ? 'abono de' : 'pago de'} ${t.debt_name}` : ''
-                          }`
+                    const subtitle = transactionSubtitle(t)
                     return (
                       <li key={t.id} className="group relative flex items-center gap-3 px-4 py-3 transition-colors hover:bg-glass max-lg:active:bg-glass">
                         <button
