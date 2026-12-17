@@ -31,9 +31,15 @@ La misma app se instala en el iPhone como una app normal. Funciona sin internet,
 
 4. En Xcode ve a **Xcode → Settings → Accounts**, toca **+** y entra con tu **Apple ID**. Aparecerá un equipo llamado "(Personal Team)".
 
+5. Para que Xcode encuentre Node y Rust al compilar (si no, falla con `npm: command not found`), crea estos accesos directos. Pide la contraseña de la Mac:
+
+   ```sh
+   sudo mkdir -p /usr/local/bin && sudo ln -sf /opt/homebrew/bin/node /opt/homebrew/bin/npm ~/.cargo/bin/cargo ~/.cargo/bin/rustc ~/.cargo/bin/rustup /usr/local/bin/
+   ```
+
 ## 2. Pasar el proyecto a la Mac
 
-Copia el archivo **`Mis Finanzas - proyecto.zip`** del Escritorio del PC a la Mac (por AirDrop, una memoria USB, iCloud Drive o Google Drive) y descomprímelo, por ejemplo en `Documentos/MisFinanzas`.
+Copia el archivo **`Mis Finanzas - proyecto.zip`** del Escritorio del PC a la Mac (por correo a ti mismo, iCloud Drive desde icloud.com, Google Drive o una memoria USB; AirDrop no funciona desde Windows) y descomprímelo, por ejemplo en `Documentos/MisFinanzas`.
 
 En Terminal, entra a esa carpeta e instala lo necesario:
 
@@ -69,6 +75,8 @@ Esto compila la app y abre Xcode. En Xcode:
 3. Ve a **Product → Scheme → Edit Scheme… → Run** y en **Build Configuration** elige **Release**. Así la app queda completa en el teléfono y no depende de la Mac para abrir.
 4. Toca **▶ (Run)**.
 
+La primera vez Xcode también muestra "Copying OS library symbols" y luego "Extracting…": copia archivos del iPhone y tarda varios minutos. Deja el iPhone conectado y desbloqueado.
+
 La primera vez el iPhone dirá que el desarrollador no es de confianza. Ve a **Configuración → General → VPN y gestión de dispositivos**, toca tu Apple ID y luego **Confiar**. Abre la app.
 
 ## 6. Cada 7 días (renovar)
@@ -85,5 +93,6 @@ Copia el proyecto nuevo a la Mac (reemplaza la carpeta, pero **conserva** `src-t
 
 - **"No profiles for 'com.jordan.misfinanzas' were found"**: falta elegir el Team en el paso 5.1.
 - **"Untrusted Developer"** en el iPhone: falta confiar en el desarrollador (paso 5, al final).
+- **"npm: command not found"** al compilar en Xcode: falta el paso 1.5.
 - **La app abre en blanco**: quedó en configuración Debug. Cámbiala a **Release** (paso 5.3) y vuelve a tocar ▶.
 - **Límite de apps**: con una cuenta gratis caben hasta 3 apps instaladas así al mismo tiempo.
