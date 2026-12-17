@@ -1,8 +1,12 @@
 import { useState, type ReactNode } from 'react'
+import { HandCoins } from 'lucide-react'
 import { dueDateIn, listDebts, summarizeDebts } from '../db/debts'
 import { PlusIcon } from '../components/Icons'
+import { IconTile } from '../components/IconTile'
 import { ProgressBar } from '../components/ProgressBar'
-import { Button, Card, CardTitle, EmptyState, ErrorText, Tile } from '../components/ui'
+import { Button, Card, Count, EmptyState, ErrorText, SectionLabel } from '../components/ui'
+import { categoryVisual } from '../lib/categoryVisual'
+import { useIsDark } from '../lib/chartTheme'
 import { formatCOP, formatMonth, todayISO } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { useAppState } from '../state/AppState'
@@ -67,31 +71,38 @@ export function DebtsPage() {
 
       {active.length > 0 && (
         <div className="space-y-4">
-          <section aria-label="Resumen" className="grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-lg:gap-3 max-lg:[&>*:first-child]:col-span-2">
-            <Tile
-              i={0}
-              tone="ink"
-              label={`Te falta pagar en ${monthName}`}
-              value={summary.toPayMonth}
-              format={formatCOP}
-              note={summary.toPayMonth === 0 ? 'Estás al día con los pagos del mes' : 'Suma de cuotas y pagos fijos pendientes'}
-            />
-            <Tile i={1} label="Debes en total" value={summary.owedByMe} format={formatCOP} valueClassName={summary.owedByMe ? 'text-expense' : ''} />
-            <Tile i={2} label="Te deben en total" value={summary.owedToMe} format={formatCOP} valueClassName={summary.owedToMe ? 'text-income' : ''} />
-          </section>
+          <Card>
+            <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-4 max-lg:grid-cols-2">
+              <div className="min-w-0 max-lg:col-span-2">
+                <p className="text-[13px] text-muted">Te falta pagar en {monthName}</p>
+                <p className="truncate text-[32px] font-bold tabular-nums tracking-[-0.03em]">
+                  <Count value={summary.toPayMonth} format={formatCOP} />
+                </p>
+                <p className="text-[13px] text-muted">
+                  {summary.toPayMonth === 0 ? 'Estás al día con los pagos del mes' : 'Cuotas y pagos fijos pendientes'}
+                </p>
+              </div>
+              <div className="min-w-0 self-end">
+                <p className="text-[13px] text-muted">Debes en total</p>
+                <p className={`truncate text-[20px] font-bold tabular-nums ${summary.owedByMe ? 'text-expense' : ''}`}>{formatCOP(summary.owedByMe)}</p>
+              </div>
+              <div className="min-w-0 self-end">
+                <p className="text-[13px] text-muted">Te deben en total</p>
+                <p className={`truncate text-[20px] font-bold tabular-nums ${summary.owedToMe ? 'text-income' : ''}`}>{formatCOP(summary.owedToMe)}</p>
+              </div>
+            </div>
+          </Card>
 
           {monthPayments.length > 0 && (
-            <Card i={1} className="p-0">
-              <div className="px-5 pt-5">
-                <CardTitle>Pagos fijos y cuotas de {monthName}</CardTitle>
-              </div>
-              <ul className="divide-y divide-line border-t border-line">
+            <section aria-label="Pagos del mes">
+              <SectionLabel>Pagos fijos y cuotas de {monthName}</SectionLabel>
+              <ul className="pane divide-y divide-line overflow-hidden">
                 {monthPayments.map((d) => (
-                  <li key={d.id} className="flex items-center gap-3 px-5 py-3 max-lg:flex-wrap max-lg:gap-y-2 max-lg:px-4">
+                  <li key={d.id} className="flex items-center gap-3 px-4 py-3 max-lg:flex-wrap max-lg:gap-y-2">
                     <DebtIcon debt={d} />
                     <span className="min-w-0 flex-1">
-                      <b className="block truncate font-semibold">{d.name}</b>
-                      <small className="block text-xs text-faint">
+                      <b className="block truncate text-[15px] font-semibold">{d.name}</b>
+                      <small className="block text-[13px] text-muted">
                         {d.kind === 'monthly' ? 'Pago fijo' : 'Cuota'}
                         {d.expected === null
                           ? ` · el día ${d.due_day} de cada mes`
@@ -101,9 +112,9 @@ export function DebtsPage() {
                       </small>
                     </span>
                     {/* En el celular: nombre y monto arriba; estado y botones en una segunda fila */}
-                    <span className="max-lg:order-2 max-lg:ml-[52px]">
+                    <span className="max-lg:order-2 max-lg:ml-[48px]">
                       {d.expected === null ? (
-                        <span className="rounded-full bg-well px-2.5 py-1 text-xs font-semibold text-muted">
+                        <span className="rounded-full bg-well px-2.5 py-1 text-[12px] font-semibold text-muted">
                           Empieza el {formatDay(firstDueDate(d, month))}
                         </span>
                       ) : (
@@ -129,7 +140,7 @@ export function DebtsPage() {
                   </li>
                 ))}
               </ul>
-            </Card>
+            </section>
           )}
 
           {owe.length > 0 && (
@@ -159,7 +170,7 @@ export function DebtsPage() {
             <Card className="p-0 opacity-80">
               <ul className="divide-y divide-line">
                 {archived.map((d) => (
-                  <li key={d.id} className="flex items-center gap-3 px-5 py-3">
+                  <li key={d.id} className="flex items-center gap-3 px-4 py-3">
                     <DebtIcon debt={d} />
                     <span className="flex-1 truncate font-semibold">{d.name}</span>
                     <Button variant="ghost" size="sm" onClick={() => setDialog({ type: 'form', debt: d })}>
@@ -196,36 +207,33 @@ function firstDueDate(d: DebtWithStatus, month: string): string {
   return dueDateIn(first, day)
 }
 
-function Section({ title, i, children }: { title: string; i: number; children: ReactNode }) {
+function Section({ title, children }: { title: string; i?: number; children: ReactNode }) {
   return (
-    <Card i={i} className="p-0">
-      <div className="px-5 pt-5">
-        <CardTitle>{title}</CardTitle>
-      </div>
-      <ul className="divide-y divide-line border-t border-line">{children}</ul>
-    </Card>
+    <section aria-label={title}>
+      <SectionLabel>{title}</SectionLabel>
+      <ul className="pane divide-y divide-line overflow-hidden">{children}</ul>
+    </section>
   )
 }
 
 function DebtIcon({ debt }: { debt: DebtWithStatus }) {
-  return (
-    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-well text-base" aria-hidden="true">
-      {debt.direction === 'owed' ? '🤝' : (debt.category_icon ?? '💳')}
-    </span>
-  )
+  const dark = useIsDark()
+  if (debt.direction === 'owed') return <IconTile Icon={HandCoins} color={dark ? '#4ade80' : '#12a150'} />
+  const v = categoryVisual({ icon: debt.category_icon, color: debt.category_color, kind: 'expense' }, dark)
+  return <IconTile Icon={v.Icon} emoji={v.emoji} color={v.color} />
 }
 
 function StatePill({ debt }: { debt: DebtWithStatus }) {
   const styles = {
     paid: 'bg-income-soft text-income',
     pending: 'bg-well text-muted',
-    late: 'bg-expense-soft text-expense',
+    late: 'bg-danger-soft text-danger',
     none: '',
   }
   const text =
     debt.state === 'paid' ? 'Pagado' : debt.state === 'late' ? 'Atrasado' : debt.paid_month > 0 ? `Faltan ${formatCOP((debt.expected ?? 0) - debt.paid_month)}` : 'Pendiente'
   if (debt.state === 'none') return null
-  return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${styles[debt.state]}`}>{text}</span>
+  return <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-semibold ${styles[debt.state]}`}>{text}</span>
 }
 
 function BalanceRow({
@@ -244,12 +252,12 @@ function BalanceRow({
   const done = remaining === 0
   const percent = (debt.paid_total / debt.amount) * 100
   return (
-    <li className="flex items-center gap-4 px-5 py-3.5 max-lg:flex-wrap max-lg:gap-3 max-lg:px-4">
+    <li className="flex items-center gap-3 px-4 py-3.5 max-lg:flex-wrap">
       <DebtIcon debt={debt} />
       <div className="min-w-0 flex-1">
         <div className="mb-1.5 flex items-baseline justify-between gap-3 max-lg:flex-col max-lg:gap-0.5">
-          <b className="truncate font-semibold">{debt.name}</b>
-          <span className="text-sm tabular-nums text-muted">
+          <b className="truncate text-[15px] font-semibold">{debt.name}</b>
+          <span className="text-[13px] tabular-nums text-muted">
             {done ? (
               <b className="text-income">{incoming ? 'Ya te pagó todo' : 'Saldada'}</b>
             ) : (
@@ -259,8 +267,8 @@ function BalanceRow({
             )}
           </span>
         </div>
-        <ProgressBar percent={percent} className={incoming ? 'bg-income' : 'bg-ink'} label={`Pagado de ${debt.name}`} />
-        <p className="mt-1.5 text-xs text-faint">
+        <ProgressBar percent={percent} className={incoming ? 'bg-income' : 'bg-link'} label={`Pagado de ${debt.name}`} />
+        <p className="mt-1.5 text-[13px] text-muted">
           {debt.installment ? `Cuota de ${formatCOP(debt.installment)} al mes` : 'Sin cuota fija'}
           {debt.due_day ? ` · se paga el día ${debt.due_day}` : ''}
           {debt.note ? ` · ${debt.note}` : ''}

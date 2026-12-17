@@ -214,6 +214,7 @@ export type DebtMonthState = 'paid' | 'pending' | 'late' | 'none'
 export interface DebtWithStatus extends Debt {
   category_name: string
   category_icon: string | null
+  category_color: string | null
   paid_total: number // todo lo pagado o abonado
   paid_month: number // lo pagado en el mes consultado
   payment_count: number

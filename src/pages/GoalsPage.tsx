@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { PiggyBank, Plus } from 'lucide-react'
 import { goalProgress, listGoals, updateGoal } from '../db/goals'
 import { EditIcon, PlusIcon } from '../components/Icons'
+import { IconTile } from '../components/IconTile'
 import { ProgressBar } from '../components/ProgressBar'
 import { Button, Card, EmptyState, ErrorText } from '../components/ui'
 import { errorMessage } from '../lib/errors'
@@ -52,11 +54,6 @@ export function GoalsPage() {
 
   return (
     <>
-      <div className="mb-3 flex justify-end">
-        <Button onClick={() => setDialog({ type: 'form', goal: null })}>
-            <PlusIcon /> Crear meta
-          </Button>
-      </div>
       <div className="space-y-6">
         <ErrorText>{error ?? actionError}</ErrorText>
 
@@ -76,7 +73,19 @@ export function GoalsPage() {
           />
         )}
 
-        {active.length > 0 && <div className="grid grid-cols-2 gap-4 max-lg:grid-cols-1">{active.map(card)}</div>}
+        {active.length > 0 && (
+          <div className="grid grid-cols-2 gap-4 max-lg:grid-cols-1">
+            {active.map(card)}
+            {/* Última tarjeta: crear otra meta */}
+            <button
+              type="button"
+              onClick={() => setDialog({ type: 'form', goal: null })}
+              className="flex min-h-[120px] items-center justify-center gap-2 rounded-[24px] border-[1.5px] border-dashed border-line-strong text-[15px] font-semibold text-muted transition-colors hover:bg-glass hover:text-fg"
+            >
+              <Plus size={18} aria-hidden="true" /> Nueva meta
+            </button>
+          </div>
+        )}
 
         {done.length > 0 && (
           <section>
@@ -148,44 +157,31 @@ function GoalCard({
   const hasTarget = goal.target_amount > 0
 
   return (
-    <Card className="relative overflow-hidden">
-      
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h3 className="flex items-center gap-2 text-[17px] font-semibold">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
-            {goal.name}
-          </h3>
-          <p className="text-xs text-faint">
-            {goal.target_date ? `Para el ${formatDate(goal.target_date)}` : 'Sin fecha límite'}
-          </p>
+    <Card>
+      <div className="flex items-center gap-3">
+        <IconTile Icon={PiggyBank} color={color} size={44} />
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-[17px] font-semibold">{goal.name}</h3>
+          <p className="text-[13px] text-muted">{goal.target_date ? `Para el ${formatDate(goal.target_date)}` : 'Sin fecha límite'}</p>
         </div>
-        <Button variant="ghost" size="sm" title="Editar meta" aria-label={`Editar ${goal.name}`} onClick={onEdit}>
-          <EditIcon />
+        {hasTarget && <span className="text-[17px] font-bold tabular-nums">{p.percent} %</span>}
+        <Button variant="ghost" size="sm" className="w-8 px-0" title="Editar meta" aria-label={`Editar ${goal.name}`} onClick={onEdit}>
+          <EditIcon size={16} />
         </Button>
       </div>
 
-      <div className="mt-4 flex items-end justify-between">
-        <p className="text-[28px] font-semibold tracking-[-0.025em] tabular-nums">{formatCOP(p.saved)}</p>
-        <p className="text-sm text-muted">
-          {hasTarget ? (
-            <>
-              de <span className="tabular-nums">{formatCOP(goal.target_amount)}</span> ·{' '}
-              <b className="text-fg">{p.percent} %</b>
-            </>
-          ) : (
-            'sin monto definido'
-          )}
-        </p>
-      </div>
+      <p className="mt-4 text-[15px] text-muted">
+        <b className="text-[22px] font-bold tabular-nums tracking-[-0.02em] text-fg">{formatCOP(p.saved)}</b>
+        {hasTarget ? <> de <span className="tabular-nums">{formatCOP(goal.target_amount)}</span></> : ' guardados'}
+      </p>
       <div className="mt-2">
-        <ProgressBar percent={hasTarget ? p.percent : 0} color={color} label={`Progreso de ${goal.name}`} />
+        <ProgressBar percent={hasTarget ? p.percent : 0} height={8} color={color} label={`Progreso de ${goal.name}`} />
       </div>
 
-      <div className="mt-3 min-h-10 text-sm">
+      <div className="mt-3 min-h-5 text-[13px]">
         {!hasTarget && (
           <p className="text-muted">
-            <button type="button" className="font-semibold text-fg underline underline-offset-[3px]" onClick={onEdit}>
+            <button type="button" className="font-semibold text-link" onClick={onEdit}>
               Dime cuánto quieres juntar
             </button>{' '}
             para ver cuánto te falta.
@@ -193,7 +189,7 @@ function GoalCard({
         )}
         {hasTarget && p.reached && (
           <div className="flex items-center justify-between">
-            <p className="font-medium text-income">¡Meta cumplida!</p>
+            <p className="font-semibold text-income">¡Meta cumplida!</p>
             {goal.status === 'active' && (
               <Button variant="secondary" size="sm" onClick={onMarkDone}>
                 Marcar como cumplida
@@ -203,28 +199,30 @@ function GoalCard({
         )}
         {hasTarget && !p.reached && (
           <p className="text-muted">
-            Te faltan <b className="tabular-nums text-fg">{formatCOP(p.remaining)}</b>
-            {p.perMonth !== null && p.monthsLeft !== null && (
+            {p.perMonth !== null ? (
               <>
-                {' '}· guarda <b className="tabular-nums text-fg">{formatCOP(p.perMonth)}</b> al mes durante {p.monthsLeft}{' '}
-                {p.monthsLeft === 1 ? 'mes' : 'meses'}
+                Guarda <b className="tabular-nums text-fg">{formatCOP(p.perMonth)}</b> al mes para llegar a tiempo
+              </>
+            ) : (
+              <>
+                Te faltan <b className="tabular-nums text-fg">{formatCOP(p.remaining)}</b>
               </>
             )}
-            {p.overdue && <span className="text-expense"> · la fecha objetivo ya pasó</span>}
+            {p.overdue && <span className="font-semibold text-danger"> · la fecha ya pasó</span>}
             {!goal.target_date && <span className="text-faint"> · ponle una fecha y te digo cuánto guardar al mes</span>}
           </p>
         )}
       </div>
 
-      <div className="mt-4 flex gap-2 border-t border-line pt-4">
+      <div className="mt-4 flex items-center gap-2">
         <Button size="sm" onClick={onAdd}>
           <PlusIcon /> Guardar plata
         </Button>
         <Button variant="secondary" size="sm" onClick={onWithdraw} disabled={p.saved <= 0}>
-          Sacar plata
+          Sacar
         </Button>
         <Button variant="ghost" size="sm" onClick={onHistory} className="ml-auto">
-          Ver historial ({goal.contribution_count})
+          Historial ({goal.contribution_count})
         </Button>
       </div>
     </Card>

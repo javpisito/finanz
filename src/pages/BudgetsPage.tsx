@@ -1,10 +1,14 @@
 import { useState } from 'react'
-import { budgetLevel, copyBudgetsFromPreviousMonth, listBudgetStatus, setBudget } from '../db/budgets'
+import { copyBudgetsFromPreviousMonth, listBudgetStatus, setBudget } from '../db/budgets'
 import { ProgressBar } from '../components/ProgressBar'
-import { LEVEL_BAR, LEVEL_TEXT } from '../lib/levels'
-import { AmountInput, Button, Card, Count, ErrorText } from '../components/ui'
+import { IconTile } from '../components/IconTile'
+import { AmountInput, Button, Card, Count, ErrorText, LinkButton, SectionLabel } from '../components/ui'
 import { errorMessage } from '../lib/errors'
-import { formatCOP, formatMonth, shiftMonth } from '../lib/format'
+import { budgetOverview, paceStatus, perDay } from '../lib/budgetPace'
+import { categoryVisual } from '../lib/categoryVisual'
+import { useIsDark } from '../lib/chartTheme'
+import { formatCOP, formatMonth, shiftMonth, todayISO } from '../lib/format'
+import { formatShort } from '../lib/shortMoney'
 import { usePlanMonth } from './PlanPage'
 import { useAsync } from '../lib/useAsync'
 import { useAppState } from '../state/AppState'
@@ -16,6 +20,9 @@ export function BudgetsPage() {
   const [message, setMessage] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [showOthers, setShowOthers] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const dark = useIsDark()
+  const today = todayISO()
   const { data: rows, error } = useAsync(() => listBudgetStatus(month), [month, dataVersion])
 
   // Al cambiar de mes se limpian los avisos del mes anterior
@@ -28,10 +35,8 @@ export function BudgetsPage() {
 
   const budgeted = rows?.filter((r) => r.budget !== null) ?? []
   const others = rows?.filter((r) => r.budget === null) ?? []
-  const totalBudget = budgeted.reduce((s, r) => s + (r.budget ?? 0), 0)
-  const totalSpent = budgeted.reduce((s, r) => s + r.spent, 0)
-  const available = totalBudget - totalSpent
-  const level = budgetLevel(totalSpent, totalBudget)
+  const overview = budgetOverview(budgeted.map((r) => ({ limit: r.budget ?? 0, spent: r.spent })))
+  const daily = perDay(overview.left, month, today)
   const monthName = formatMonth(month).replace(/ de \d{4}$/, '').toLowerCase()
   const previous = formatMonth(shiftMonth(month, -1)).replace(/ de \d{4}$/, '').toLowerCase()
 
@@ -92,31 +97,60 @@ export function BudgetsPage() {
 
         {rows && budgeted.length > 0 && (
           <Card>
-            <p className="text-[15px] text-muted">
-              En {monthName} llevas gastado{' '}
-              <b className="text-fg">
-                <Count value={totalSpent} format={formatCOP} />
-              </b>{' '}
-              de los <b className="text-fg">{formatCOP(totalBudget)}</b> que planeaste.
-            </p>
-            <p className={`mt-1 text-[26px] font-semibold tracking-[-0.025em] ${available < 0 ? 'text-expense' : ''}`}>
-              {available < 0 ? `Te pasaste ${formatCOP(-available)}` : `Te quedan ${formatCOP(available)}`}
+            <p className="text-[13px] text-muted">{overview.left < 0 ? `Presupuesto de ${monthName}` : `Te queda para gastar en ${monthName}`}</p>
+            <p
+              className={`mt-0.5 truncate text-[36px] font-bold tabular-nums tracking-[-0.03em] max-lg:text-[32px] ${
+                overview.left < 0 ? 'text-danger' : ''
+              }`}
+            >
+              {overview.left < 0 ? (
+                <>Te pasaste {formatCOP(-overview.left)}</>
+              ) : (
+                <Count value={overview.left} format={formatCOP} />
+              )}
             </p>
             <div className="mt-3">
-              <ProgressBar percent={totalBudget ? (totalSpent / totalBudget) * 100 : 0} className={LEVEL_BAR[level]} label="Presupuesto del mes" />
+              <ProgressBar
+                percent={overview.percent}
+                height={8}
+                className={overview.left < 0 ? 'bg-danger' : 'bg-link'}
+                label="Parte del presupuesto que ya usaste"
+              />
             </div>
+            <div className="mt-2 flex justify-between gap-3 text-[13px] text-muted">
+              <span>
+                Usado <b className="font-semibold tabular-nums text-fg">{formatCOP(overview.used)}</b>
+              </span>
+              <span>
+                Límite <b className="font-semibold tabular-nums text-fg">{formatCOP(overview.limit)}</b>
+              </span>
+            </div>
+            {daily !== null && (
+              <p className="mt-3 rounded-[14px] bg-well px-3.5 py-2.5 text-[14px]">
+                ≈ <b className="font-bold tabular-nums">{formatCOP(daily)}</b> por día hasta fin de mes
+              </p>
+            )}
           </Card>
         )}
 
         {rows && budgeted.length > 0 && (
-          <Card i={1} className="p-0">
-            <h2 className="border-b border-line px-5 py-3 text-[15px] font-semibold">Con límite</h2>
-            <ul className="divide-y divide-line">
+          <section aria-label="Por categoría">
+            <SectionLabel action={<LinkButton onClick={() => setEditing(!editing)}>{editing ? 'Listo' : 'Editar límites'}</LinkButton>}>
+              Por categoría
+            </SectionLabel>
+            <ul className="pane divide-y divide-line overflow-hidden">
               {budgeted.map((r) => (
-                <BudgetRow key={`${r.category_id}-${r.budget ?? 0}`} row={r} onSave={(amount) => save(r.category_id, amount)} />
+                <BudgetRow
+                  key={`${r.category_id}-${r.budget ?? 0}`}
+                  row={r}
+                  editing={editing}
+                  dark={dark}
+                  status={paceStatus(r.spent, r.budget ?? 0, month, today)}
+                  onSave={(amount) => save(r.category_id, amount)}
+                />
               ))}
             </ul>
-          </Card>
+          </section>
         )}
 
         {rows && others.length > 0 && (
@@ -129,7 +163,7 @@ export function BudgetsPage() {
                 className="flex w-full items-center justify-between px-5 py-3 text-left"
               >
                 <span className="text-[15px] font-semibold">Sin límite ({others.length})</span>
-                <span className="text-[12.5px] font-semibold text-muted">{showOthers ? 'Ocultar' : 'Mostrar para ponerles límite'}</span>
+                <span className="text-[13px] font-semibold text-link">{showOthers ? 'Ocultar' : 'Ponerles límite'}</span>
               </button>
             ) : (
               <h2 className="px-5 py-3 text-[15px] font-semibold">Tus categorías de gasto</h2>
@@ -137,7 +171,14 @@ export function BudgetsPage() {
             {(showOthers || budgeted.length === 0) && (
               <ul className="divide-y divide-line border-t border-line">
                 {others.map((r) => (
-                  <BudgetRow key={`${r.category_id}-0`} row={r} onSave={(amount) => save(r.category_id, amount)} />
+                  <BudgetRow
+                    key={`${r.category_id}-0`}
+                    row={r}
+                    editing
+                    dark={dark}
+                    status="ok"
+                    onSave={(amount) => save(r.category_id, amount)}
+                  />
                 ))}
               </ul>
             )}
@@ -148,7 +189,19 @@ export function BudgetsPage() {
   )
 }
 
-function BudgetRow({ row, onSave }: { row: BudgetStatus; onSave: (amount: number) => void }) {
+function BudgetRow({
+  row,
+  editing,
+  dark,
+  status,
+  onSave,
+}: {
+  row: BudgetStatus
+  editing: boolean
+  dark: boolean
+  status: 'over' | 'fast' | 'ok'
+  onSave: (amount: number) => void
+}) {
   // La fila se monta de nuevo cuando el límite cambia desde afuera (ver la key en la lista)
   const [draft, setDraft] = useState(row.budget ?? 0)
 
@@ -158,67 +211,69 @@ function BudgetRow({ row, onSave }: { row: BudgetStatus; onSave: (amount: number
 
   const hasBudget = row.budget !== null
   const budget = row.budget ?? 0
-  const percent = hasBudget ? (row.spent / budget) * 100 : 0
-  const level = hasBudget ? budgetLevel(row.spent, budget) : 'ok'
+  const v = categoryVisual({ icon: row.icon, color: row.color, kind: 'expense' }, dark)
 
   return (
-    <li className="grid grid-cols-[minmax(0,14rem)_1fr_10rem] items-center gap-6 px-5 py-3 max-lg:grid-cols-[minmax(0,1fr)_9rem] max-lg:gap-x-3 max-lg:gap-y-2 max-lg:px-4">
-      <div className="flex min-w-0 items-center gap-3">
-        <span
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm"
-          style={{ backgroundColor: `${row.color ?? '#8e8e89'}22` }}
-          aria-hidden="true"
-        >
-          {row.icon ?? '•'}
-        </span>
-        <span className={`truncate text-sm font-semibold ${row.archived ? 'text-faint' : ''}`}>
-          {row.name}
-          {row.archived && <span className="ml-2 text-[11px] font-medium">(archivada)</span>}
-        </span>
-      </div>
-
-      {/* En el celular la barra va abajo, a todo el ancho */}
-      <div className="min-w-0 max-lg:order-last max-lg:col-span-2">
+    <li className="flex items-center gap-3 px-4 py-3">
+      <IconTile Icon={v.Icon} emoji={v.emoji} color={v.color} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className={`truncate text-[15px] font-semibold ${row.archived ? 'text-faint' : ''}`}>
+            {row.name}
+            {row.archived && <span className="ml-2 text-[11px] font-medium">(archivada)</span>}
+          </span>
+          {hasBudget && !editing && (
+            <span className="shrink-0 text-[13px] tabular-nums text-muted">
+              {formatShort(row.spent)} / {formatShort(budget)}
+            </span>
+          )}
+        </div>
         {hasBudget ? (
           <>
-            <ProgressBar percent={percent} className={LEVEL_BAR[level]} label={`Presupuesto de ${row.name}`} />
-            <div className="mt-1.5 flex justify-between text-xs">
-              <span className="tabular-nums text-faint">
-                {formatCOP(row.spent)} de {formatCOP(budget)}
-              </span>
-              <span className={`font-semibold tabular-nums ${LEVEL_TEXT[level]}`}>
-                {row.spent > budget ? `Te pasaste ${formatCOP(row.spent - budget)}` : `Te quedan ${formatCOP(budget - row.spent)}`}
-              </span>
+            <div className="mt-[7px]">
+              <ProgressBar
+                percent={budget ? (row.spent / budget) * 100 : 0}
+                color={status === 'over' ? undefined : v.color}
+                className="bg-danger"
+                label={`Presupuesto de ${row.name}`}
+              />
             </div>
+            <p className="mt-1.5 text-[13px] tabular-nums">
+              {status === 'over' ? (
+                <span className="font-semibold text-danger">Te pasaste {formatShort(row.spent - budget)}</span>
+              ) : (
+                <span className="text-muted">
+                  Quedan {formatShort(budget - row.spent)}
+                  {status === 'fast' && <span className="font-semibold text-expense"> · vas rápido</span>}
+                </span>
+              )}
+            </p>
           </>
         ) : (
-          <p className="text-xs text-faint">
-            {row.spent > 0 ? (
-              <>
-                Llevas <span className="tabular-nums">{formatCOP(row.spent)}</span> gastado este mes
-              </>
-            ) : (
-              'Sin gastos este mes'
-            )}
+          <p className="mt-0.5 text-[13px] text-faint">
+            {row.spent > 0 ? <>Llevas <span className="tabular-nums">{formatCOP(row.spent)}</span> este mes</> : 'Sin gastos este mes'}
           </p>
         )}
       </div>
 
-      <AmountInput
-        aria-label={`Límite de ${row.name}`}
-        placeholder="Poner límite"
-        title="Escribe el límite y presiona Enter. Déjalo vacío para quitarlo."
-        value={draft}
-        onChange={setDraft}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur()
-          if (e.key === 'Escape') {
-            setDraft(row.budget ?? 0)
-            e.currentTarget.blur()
-          }
-        }}
-      />
+      {editing && (
+        <AmountInput
+          aria-label={`Límite de ${row.name}`}
+          placeholder="Poner límite"
+          title="Escribe el límite y presiona Enter. Déjalo vacío para quitarlo."
+          className="w-36 shrink-0 max-lg:w-32"
+          value={draft}
+          onChange={setDraft}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur()
+            if (e.key === 'Escape') {
+              setDraft(row.budget ?? 0)
+              e.currentTarget.blur()
+            }
+          }}
+        />
+      )}
     </li>
   )
 }

@@ -50,6 +50,7 @@ export async function listDebts(month: string, today: string, { includeArchived 
     `SELECT d.*,
             c.name AS category_name,
             c.icon AS category_icon,
+            c.color AS category_color,
             COALESCE((SELECT SUM(t.amount) FROM transactions t WHERE t.debt_id = d.id), 0) AS paid_total,
             COALESCE((SELECT SUM(t.amount) FROM transactions t
                       WHERE t.debt_id = d.id AND substr(t.date, 1, 7) = $1), 0) AS paid_month,

@@ -48,6 +48,13 @@ async function created(id: Promise<number>, at = '2026-10-01 08:00:00') {
 }
 
 describe('deudas', () => {
+  it('cada deuda trae el color que la persona le puso a su categoría', async () => {
+    await db.execute("UPDATE categories SET color = '#123456' WHERE id = $1", [HOGAR])
+    await created(createDebt(rent))
+    const [d] = await listDebts('2026-12', '2026-12-11')
+    expect(d.category_color).toBe('#123456')
+  })
+
   it('la fecha de pago se ajusta a meses cortos', () => {
     expect(dueDateIn('2027-02', 31)).toBe('2027-02-28')
     expect(dueDateIn('2026-12', 5)).toBe('2026-12-05')

@@ -17,6 +17,13 @@ export function MonthPicker({ month, onChange }: { month: string | null; onChang
   const [year, setYear] = useState(() => Number((month ?? currentMonth()).slice(0, 4)))
   // Si la píldora está cerca del borde derecho, la cuadrícula se abre hacia la izquierda
   const [alignRight, setAlignRight] = useState(false)
+
+  // Anterior / Siguiente: el año del cuadro sigue al mes elegido (de diciembre a enero cambia de año)
+  function step(from: string, delta: number) {
+    const next = shiftMonth(from, delta)
+    setYear(Number(next.slice(0, 4)))
+    onChange(next)
+  }
   const boxRef = useRef<HTMLDivElement>(null)
 
   // Cerrar al tocar afuera o con Esc
@@ -106,10 +113,10 @@ export function MonthPicker({ month, onChange }: { month: string | null; onChang
           </div>
           {month && (
             <div className="mt-2 flex justify-between border-t border-line pt-2 text-[13px] font-semibold">
-              <button type="button" className="rounded-full px-2 py-1 text-link hover:bg-well" onClick={() => onChange(shiftMonth(month, -1))}>
+              <button type="button" className="rounded-full px-2 py-1 text-link hover:bg-well" onClick={() => step(month, -1)}>
                 ‹ Anterior
               </button>
-              <button type="button" className="rounded-full px-2 py-1 text-link hover:bg-well" onClick={() => onChange(shiftMonth(month, 1))}>
+              <button type="button" className="rounded-full px-2 py-1 text-link hover:bg-well" onClick={() => step(month, 1)}>
                 Siguiente ›
               </button>
             </div>
