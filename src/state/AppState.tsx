@@ -1,8 +1,9 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { applyTheme, getTheme, type Theme } from '../lib/prefs'
 import type { TransactionRow } from '../types'
 
 // Estado global mínimo: una versión de datos (para recargar pantallas tras guardar)
-// y el control del modal de movimiento (registro rápido o edición).
+// el control del modal de movimiento (registro rápido o edición) y el tema claro u oscuro.
 
 interface AppState {
   dataVersion: number
@@ -11,6 +12,8 @@ interface AppState {
   openNewTransaction: () => void
   openEditTransaction: (t: TransactionRow) => void
   closeTransactionModal: () => void
+  theme: Theme
+  setTheme: (theme: Theme) => void
 }
 
 const AppStateContext = createContext<AppState | null>(null)
@@ -21,6 +24,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     open: false,
     editing: null,
   })
+
+  const [theme, setTheme] = useState<Theme>(getTheme)
+  useEffect(() => applyTheme(theme), [theme])
 
   const refreshData = useCallback(() => setDataVersion((v) => v + 1), [])
   const openNewTransaction = useCallback(() => setTransactionModal({ open: true, editing: null }), [])
@@ -35,8 +41,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       openNewTransaction,
       openEditTransaction,
       closeTransactionModal,
+      theme,
+      setTheme,
     }),
-    [dataVersion, refreshData, transactionModal, openNewTransaction, openEditTransaction, closeTransactionModal],
+    [dataVersion, refreshData, transactionModal, openNewTransaction, openEditTransaction, closeTransactionModal, theme],
   )
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>

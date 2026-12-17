@@ -1,13 +1,18 @@
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { AppStateProvider } from './state/AppState'
+import { LEGACY_REDIRECTS } from './lib/routes'
 import { DashboardPage } from './pages/DashboardPage'
 import { TransactionsPage } from './pages/TransactionsPage'
-import { SettingsPage } from './pages/SettingsPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { BudgetsPage } from './pages/BudgetsPage'
 import { GoalsPage } from './pages/GoalsPage'
 import { DebtsPage } from './pages/DebtsPage'
+import { PlanPage } from './pages/PlanPage'
+import { AccountsPage } from './pages/AccountsPage'
+import { SettingsSubpage } from './pages/accounts/SettingsSubpage'
+import { CategoriesSection } from './pages/settings/CategoriesSection'
+import { BackupSection } from './pages/settings/BackupSection'
 
 export default function App() {
   return (
@@ -17,11 +22,41 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<DashboardPage />} />
             <Route path="movimientos" element={<TransactionsPage />} />
-            <Route path="presupuestos" element={<BudgetsPage />} />
-            <Route path="metas" element={<GoalsPage />} />
-            <Route path="deudas" element={<DebtsPage />} />
-            <Route path="reportes" element={<ReportsPage />} />
-            <Route path="configuracion" element={<SettingsPage />} />
+            <Route path="plan" element={<PlanPage />}>
+              <Route index element={<Navigate to="presupuesto" replace />} />
+              <Route path="presupuesto" element={<BudgetsPage />} />
+              <Route path="metas" element={<GoalsPage />} />
+              <Route path="deudas" element={<DebtsPage />} />
+            </Route>
+            <Route path="cuentas" element={<AccountsPage />} />
+            <Route
+              path="cuentas/categorias"
+              element={
+                <SettingsSubpage title="Categorías">
+                  <CategoriesSection />
+                </SettingsSubpage>
+              }
+            />
+            <Route
+              path="cuentas/reportes"
+              element={
+                <SettingsSubpage title="Reportes">
+                  <ReportsPage />
+                </SettingsSubpage>
+              }
+            />
+            <Route
+              path="cuentas/respaldo"
+              element={
+                <SettingsSubpage title="Respaldo">
+                  <BackupSection />
+                </SettingsSubpage>
+              }
+            />
+            {Object.entries(LEGACY_REDIRECTS).map(([from, to]) => (
+              <Route key={from} path={from.slice(1)} element={<Navigate to={to} replace />} />
+            ))}
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
       </HashRouter>

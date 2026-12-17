@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { goalProgress, listGoals, updateGoal } from '../db/goals'
 import { EditIcon, PlusIcon } from '../components/Icons'
 import { ProgressBar } from '../components/ProgressBar'
-import { Button, Card, EmptyState, ErrorText, PageHeader } from '../components/ui'
+import { Button, Card, EmptyState, ErrorText } from '../components/ui'
 import { errorMessage } from '../lib/errors'
 import { formatCOP, formatDate, todayISO } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
@@ -52,15 +52,11 @@ export function GoalsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Metas de ahorro"
-        subtitle="Guarda plata para algo y mira cuánto te falta."
-        actions={
-          <Button onClick={() => setDialog({ type: 'form', goal: null })}>
+      <div className="mb-3 flex justify-end">
+        <Button onClick={() => setDialog({ type: 'form', goal: null })}>
             <PlusIcon /> Crear meta
           </Button>
-        }
-      />
+      </div>
       <div className="space-y-6">
         <ErrorText>{error ?? actionError}</ErrorText>
 

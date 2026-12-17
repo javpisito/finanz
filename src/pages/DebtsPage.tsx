@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import { dueDateIn, listDebts, summarizeDebts } from '../db/debts'
 import { PlusIcon } from '../components/Icons'
-import { MonthPicker } from '../components/MonthPicker'
 import { ProgressBar } from '../components/ProgressBar'
-import { Button, Card, CardTitle, EmptyState, ErrorText, PageHeader, Tile } from '../components/ui'
-import { currentMonth, formatCOP, formatMonth, todayISO } from '../lib/format'
+import { Button, Card, CardTitle, EmptyState, ErrorText, Tile } from '../components/ui'
+import { formatCOP, formatMonth, todayISO } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { useAppState } from '../state/AppState'
 import type { DebtWithStatus } from '../types'
 import { DebtFormModal, HistoryModal, PayModal } from './debts/DebtModals'
+import { usePlanMonth } from './PlanPage'
 
 type Dialog =
   | { type: 'form'; debt: DebtWithStatus | null }
@@ -23,7 +23,7 @@ const formatDay = (iso: string) => {
 
 export function DebtsPage() {
   const { dataVersion, refreshData } = useAppState()
-  const [month, setMonth] = useState(currentMonth())
+  const { month } = usePlanMonth()
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const [showArchived, setShowArchived] = useState(false)
   const { data: debts, error } = useAsync(() => listDebts(month, todayISO(), { includeArchived: true }), [month, dataVersion])
@@ -50,18 +50,11 @@ export function DebtsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Deudas"
-        subtitle="Lo que debes, tus pagos fijos de cada mes y lo que te deben."
-        actions={
-          <>
-            <MonthPicker month={month} onChange={setMonth} />
-            <Button onClick={add}>
-              <PlusIcon /> Agregar
-            </Button>
-          </>
-        }
-      />
+      <div className="mb-3 flex justify-end">
+        <Button onClick={add}>
+          <PlusIcon /> Agregar
+        </Button>
+      </div>
       <ErrorText>{error}</ErrorText>
 
       {debts && active.length === 0 && (

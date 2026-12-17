@@ -98,14 +98,14 @@ export function DashboardPage() {
 
           {(data.duePayments.length > 0 || data.pendingIncomes.length > 0) && (
             <Card i={1}>
-              <CardTitle action={<SmallLink to="/deudas">Ver deudas</SmallLink>}>Para repartir en {monthName}</CardTitle>
+              <CardTitle action={<SmallLink to="/plan/deudas">Ver deudas</SmallLink>}>Para repartir en {monthName}</CardTitle>
               <div className="grid grid-cols-[1fr_1fr_16rem] gap-8 max-lg:grid-cols-1 max-lg:gap-5">
                 <div>
                   <h3 className="mb-1 text-[12.5px] font-semibold text-muted">Te falta recibir</h3>
                   {data.pendingIncomes.length === 0 ? (
                     <p className="py-2 text-sm text-faint">
                       Nada pendiente.{' '}
-                      <Link to="/configuracion" className="underline underline-offset-[3px] hover:text-fg">
+                      <Link to="/cuentas/categorias" className="underline underline-offset-[3px] hover:text-fg">
                         Configura tus ingresos fijos
                       </Link>
                     </p>
@@ -184,7 +184,7 @@ export function DashboardPage() {
             </Card>
 
             <Card i={2} className="col-span-5 max-lg:col-span-1">
-              <CardTitle action={<SmallLink to="/configuracion">Editar</SmallLink>}>Tus cuentas</CardTitle>
+              <CardTitle action={<SmallLink to="/cuentas">Editar</SmallLink>}>Tus cuentas</CardTitle>
               <ul className="divide-y divide-line">
                 {data.accounts.map((a) => (
                   <li key={a.id} className="flex items-center justify-between gap-3 py-2.5">
@@ -203,7 +203,7 @@ export function DashboardPage() {
             <div className="grid grid-cols-2 gap-4 max-lg:grid-cols-1">
               {data.budgetAlerts.length > 0 && (
                 <Card i={3}>
-                  <CardTitle action={<SmallLink to="/presupuestos">Ver presupuestos</SmallLink>}>Ojo con estos gastos</CardTitle>
+                  <CardTitle action={<SmallLink to="/plan/presupuesto">Ver presupuestos</SmallLink>}>Ojo con estos gastos</CardTitle>
                   <ul className="space-y-4">
                     {data.budgetAlerts.map((b) => (
                       <li key={b.category_id} className="text-sm">
@@ -224,7 +224,7 @@ export function DashboardPage() {
 
               {data.goals.length > 0 && (
                 <Card i={4}>
-                  <CardTitle action={<SmallLink to="/metas">Ver metas</SmallLink>}>Tus metas de ahorro</CardTitle>
+                  <CardTitle action={<SmallLink to="/plan/metas">Ver metas</SmallLink>}>Tus metas de ahorro</CardTitle>
                   <ul className="space-y-4">
                     {data.goals.map((g) => {
                       const p = goalProgress(g, todayISO())

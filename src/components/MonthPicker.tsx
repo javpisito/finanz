@@ -15,6 +15,8 @@ const pillLabel = (month: string) => formatMonth(month).replace(' de ', ' ')
 export function MonthPicker({ month, onChange }: { month: string | null; onChange: (month: string) => void }) {
   const [open, setOpen] = useState(false)
   const [year, setYear] = useState(() => Number((month ?? currentMonth()).slice(0, 4)))
+  // Si la píldora está cerca del borde derecho, la cuadrícula se abre hacia la izquierda
+  const [alignRight, setAlignRight] = useState(false)
   const boxRef = useRef<HTMLDivElement>(null)
 
   // Cerrar al tocar afuera o con Esc
@@ -38,7 +40,11 @@ export function MonthPicker({ month, onChange }: { month: string | null; onChang
   }, [open])
 
   const toggle = () => {
-    if (!open) setYear(Number((month ?? currentMonth()).slice(0, 4)))
+    if (!open) {
+      setYear(Number((month ?? currentMonth()).slice(0, 4)))
+      const rect = boxRef.current?.getBoundingClientRect()
+      setAlignRight(!!rect && rect.left + 264 > window.innerWidth - 12)
+    }
     setOpen(!open)
   }
 
@@ -62,7 +68,7 @@ export function MonthPicker({ month, onChange }: { month: string | null; onChang
         <motion.div
           role="dialog"
           aria-label="Elegir mes"
-          className="absolute left-0 top-[calc(100%+8px)] z-40 w-[264px] rounded-[22px] bg-float p-3 shadow-pop ring-1 ring-line"
+          className={`absolute ${alignRight ? 'right-0' : 'left-0'} top-[calc(100%+8px)] z-40 w-[264px] rounded-[22px] bg-float p-3 shadow-pop ring-1 ring-line`}
           initial={{ opacity: 0, y: -6, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.3, ease: EXPO }}

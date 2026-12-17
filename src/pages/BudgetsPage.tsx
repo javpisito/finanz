@@ -1,26 +1,27 @@
 import { useState } from 'react'
 import { budgetLevel, copyBudgetsFromPreviousMonth, listBudgetStatus, setBudget } from '../db/budgets'
-import { MonthPicker } from '../components/MonthPicker'
 import { ProgressBar } from '../components/ProgressBar'
 import { LEVEL_BAR, LEVEL_TEXT } from '../lib/levels'
-import { AmountInput, Button, Card, Count, ErrorText, PageHeader } from '../components/ui'
+import { AmountInput, Button, Card, Count, ErrorText } from '../components/ui'
 import { errorMessage } from '../lib/errors'
-import { currentMonth, formatCOP, formatMonth, shiftMonth } from '../lib/format'
+import { formatCOP, formatMonth, shiftMonth } from '../lib/format'
+import { usePlanMonth } from './PlanPage'
 import { useAsync } from '../lib/useAsync'
 import { useAppState } from '../state/AppState'
 import type { BudgetStatus } from '../types'
 
 export function BudgetsPage() {
   const { dataVersion, refreshData } = useAppState()
-  const [month, setMonth] = useState(currentMonth())
+  const { month } = usePlanMonth()
   const [message, setMessage] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [showOthers, setShowOthers] = useState(false)
   const { data: rows, error } = useAsync(() => listBudgetStatus(month), [month, dataVersion])
 
   // Al cambiar de mes se limpian los avisos del mes anterior
-  function changeMonth(next: string) {
-    setMonth(next)
+  const [shownMonth, setShownMonth] = useState(month)
+  if (shownMonth !== month) {
+    setShownMonth(month)
     setMessage(null)
     setActionError(null)
   }
@@ -61,20 +62,13 @@ export function BudgetsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Presupuestos"
-        subtitle="Ponle un límite a lo que quieres gastar en cada cosa durante el mes."
-        actions={
-          <>
-            {budgeted.length > 0 && (
-              <Button variant="ghost" size="sm" onClick={copyPrevious}>
-                Copiar límites de {previous}
-              </Button>
-            )}
-            <MonthPicker month={month} onChange={changeMonth} />
-          </>
-        }
-      />
+      {budgeted.length > 0 && (
+        <div className="mb-3 flex justify-end">
+          <Button variant="ghost" size="sm" onClick={copyPrevious}>
+            Copiar límites de {previous}
+          </Button>
+        </div>
+      )}
 
       <div className="space-y-4">
         <ErrorText>{error ?? actionError}</ErrorText>

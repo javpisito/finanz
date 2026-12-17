@@ -4,7 +4,7 @@ import { CategoryBars } from '../components/charts/CategoryBars'
 import { IncomeExpenseChart } from '../components/charts/IncomeExpenseChart'
 import { ChevronLeftIcon, ChevronRightIcon } from '../components/Icons'
 import { MonthPicker } from '../components/MonthPicker'
-import { Card, CardTitle, ErrorText, PageHeader, Segmented, Tile } from '../components/ui'
+import { Card, CardTitle, ErrorText, Segmented, Tile } from '../components/ui'
 import { currentMonth, formatCOP, formatMonth, shiftMonth } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { useAppState } from '../state/AppState'
@@ -58,16 +58,10 @@ export function ReportsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Reportes"
-        subtitle="Mira cómo te ha ido con la plata en un mes o en todo el año."
-        actions={
-          <>
-            <Segmented label="Periodo" items={MODES} value={mode} onChange={setMode} />
-            {mode === 'month' ? <MonthPicker month={month} onChange={setMonth} /> : <YearPicker year={year} onChange={setYear} />}
-          </>
-        }
-      />
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <Segmented label="Periodo" items={MODES} value={mode} onChange={setMode} />
+        {mode === 'month' ? <MonthPicker month={month} onChange={setMonth} /> : <YearPicker year={year} onChange={setYear} />}
+      </div>
       <ErrorText>{error}</ErrorText>
 
       {data && (
