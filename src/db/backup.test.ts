@@ -8,7 +8,7 @@ vi.mock('./client', async (importOriginal) => ({
   getDb: async () => db,
 }))
 
-const { createBackup, parseBackup, restoreBackup, summarizeBackup, SCHEMA_VERSION } = await import('./backup')
+const { backupFileName, createBackup, parseBackup, restoreBackup, summarizeBackup, BACKUP_FORMAT, SCHEMA_VERSION } = await import('./backup')
 const { createDebt, payDebt } = await import('./debts')
 const { saveRecurringIncome, skipIncome } = await import('./incomes')
 
@@ -84,5 +84,21 @@ describe('respaldo', () => {
     await expect(restoreBackup(parseBackup(JSON.stringify(b)))).rejects.toThrow('no cambiaron')
     const [{ n }] = await db.select<{ n: number }[]>('SELECT COUNT(*) AS n FROM transactions')
     expect(n).toBe(2)
+  })
+})
+
+describe('nombre Finanz', () => {
+  it('el archivo de respaldo se llama finanz-respaldo-fecha.json', () => {
+    expect(backupFileName('2026-12-17')).toBe('finanz-respaldo-2026-12-17.json')
+  })
+
+  it('la marca interna no cambia, así la versión vieja y la nueva se entienden', async () => {
+    expect(BACKUP_FORMAT).toBe('mis-finanzas-respaldo')
+    const text = JSON.stringify(await createBackup())
+    expect(parseBackup(text).format).toBe('mis-finanzas-respaldo')
+  })
+
+  it('un archivo ajeno dice que no es un respaldo de Finanz', () => {
+    expect(() => parseBackup('{"format":"otro"}')).toThrow('no es un respaldo de Finanz')
   })
 })

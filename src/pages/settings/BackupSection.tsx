@@ -23,7 +23,7 @@ async function saveText(name: string, text: string): Promise<boolean> {
       // Si compartir no funciona, se intenta con "Guardar como"
     }
   }
-  const path = await save({ defaultPath: name, filters: [{ name: 'Respaldo de Mis Finanzas', extensions: ['json'] }] })
+  const path = await save({ defaultPath: name, filters: [{ name: 'Respaldo de Finanz', extensions: ['json'] }] })
   if (!path) return false
   await writeTextFile(path, text)
   return true

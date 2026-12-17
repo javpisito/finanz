@@ -50,7 +50,7 @@ export async function createBackup(db?: Db): Promise<Backup> {
 }
 
 export function backupFileName(today: string): string {
-  return `mis-finanzas-respaldo-${today}.json`
+  return `finanz-respaldo-${today}.json`
 }
 
 // Lee el texto de un archivo y comprueba que sea un respaldo de esta app que se pueda restaurar
@@ -59,11 +59,11 @@ export function parseBackup(text: string): Backup {
   try {
     data = JSON.parse(text)
   } catch {
-    throw new Error('Ese archivo no es un respaldo de Mis Finanzas.')
+    throw new Error('Ese archivo no es un respaldo de Finanz.')
   }
   const b = data as Partial<Backup>
   if (!b || typeof b !== 'object' || b.format !== BACKUP_FORMAT || !b.tables || typeof b.tables !== 'object') {
-    throw new Error('Ese archivo no es un respaldo de Mis Finanzas.')
+    throw new Error('Ese archivo no es un respaldo de Finanz.')
   }
   if (typeof b.schema_version !== 'number' || b.schema_version > SCHEMA_VERSION) {
     throw new Error('Este respaldo es de una versión más nueva de la app. Actualiza la app en este equipo y vuelve a intentarlo.')

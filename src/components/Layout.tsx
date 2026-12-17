@@ -106,11 +106,11 @@ export function Layout() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: EXPO }}
       >
-        <NavLink to="/" className="inline-flex items-center gap-2.5" aria-label="Mis Finanzas: inicio">
+        <NavLink to="/" className="inline-flex items-center gap-2.5" aria-label="Finanz: inicio">
           <span className="grid h-10 w-10 place-items-center rounded-[13px] bg-ink text-on-ink">
             <Logo />
           </span>
-          <b className="text-[17px] font-bold tracking-[-0.02em]">Mis Finanzas</b>
+          <b className="text-[17px] font-bold tracking-[-0.02em]">Finanz</b>
         </NavLink>
 
         <nav aria-label="Secciones" className="justify-self-center rounded-full bg-pane p-1 shadow-[inset_0_0_0_1px_var(--cb-rim)]">
@@ -155,11 +155,11 @@ export function Layout() {
 
       {/* Celular: barra superior corta (nombre y tema) */}
       <header className="flex items-center justify-between px-5 pb-2 pt-[calc(env(safe-area-inset-top)+10px)] lg:hidden">
-        <NavLink to="/" className="inline-flex items-center gap-2" aria-label="Mis Finanzas: inicio">
+        <NavLink to="/" className="inline-flex items-center gap-2" aria-label="Finanz: inicio">
           <span className="grid h-8 w-8 place-items-center rounded-[11px] bg-ink text-on-ink">
             <Logo />
           </span>
-          <b className="text-[16px] font-bold tracking-[-0.02em]">Mis Finanzas</b>
+          <b className="text-[16px] font-bold tracking-[-0.02em]">Finanz</b>
         </NavLink>
         <button
           type="button"
