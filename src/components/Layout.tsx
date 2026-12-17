@@ -37,7 +37,7 @@ export function Layout() {
         <i />
         <i />
         <i />
-        <span className="orb right-[-40px] top-[-30px] h-[150px] w-[150px] max-lg:right-[-60px]" />
+        <span className="orb right-[-60px] top-[130px] h-[150px] w-[150px] max-lg:right-[-60px] max-lg:top-[-30px]" />
         <span className="orb green bottom-[-70px] left-[-60px] h-[170px] w-[170px]" />
       </div>
 

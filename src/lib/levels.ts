@@ -4,11 +4,11 @@ import type { BudgetLevel } from '../types'
 export const LEVEL_BAR: Record<BudgetLevel, string> = {
   ok: 'bg-income',
   warning: 'bg-amber-500',
-  over: 'bg-expense',
+  over: 'bg-danger',
 }
 
 export const LEVEL_TEXT: Record<BudgetLevel, string> = {
   ok: 'text-income',
   warning: 'text-amber-600 dark:text-amber-400',
-  over: 'text-expense',
+  over: 'text-danger',
 }
