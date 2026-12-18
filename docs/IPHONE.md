@@ -4,6 +4,8 @@ La misma app se instala en el iPhone como una app normal. Funciona sin internet,
 
 **Lo que hay que saber de la opción gratis:** Apple solo firma la app por **7 días**. Pasado ese tiempo la app no abre hasta que la vuelvas a instalar desde la Mac (paso 6, un par de minutos). **Reinstalar no borra tus datos.** Solo se pierden si borras la app del iPhone. Si pagas el Apple Developer Program (US$99 al año), la firma dura un año.
 
+Para hacer cambios al código desde la Mac (y no solo instalar), mira `docs/MAC.md`.
+
 ---
 
 ## 1. Preparar la Mac (solo la primera vez)
@@ -81,9 +83,9 @@ La primera vez el iPhone dirá que el desarrollador no es de confianza. Ve a **C
 
 ## Pasar tus datos del PC al iPhone
 
-1. En el PC: **Configuración → Tus datos → Crear respaldo** y guarda el archivo `mis-finanzas-respaldo-….json`.
+1. En el PC: **Cuentas → Respaldo → Crear respaldo** y guarda el archivo `mis-finanzas-respaldo-….json`.
 2. Mándate ese archivo al iPhone (WhatsApp, correo o iCloud Drive) y guárdalo en la app **Archivos** ("Guardar en Archivos").
-3. En el iPhone: **Más → Configuración → Tus datos → Elegir archivo…**, elige el respaldo y confirma.
+3. En el iPhone: **Cuentas → Respaldo → Elegir archivo…**, elige el respaldo y confirma.
 
 Lo que había en el iPhone se reemplaza por lo del respaldo. Es una copia, no una sincronización: después cada equipo sigue por su lado. Para pasar del iPhone al PC es al revés: **Crear respaldo** en el iPhone abre "Compartir".
 
