@@ -9,7 +9,9 @@ import {
 } from 'react'
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { Link } from 'react-router-dom'
+import { PHONE } from '../lib/device'
 import { formatThousands, parseAmount } from '../lib/format'
+import { useKeyboardArea } from '../lib/keyboard'
 
 // Componentes básicos de la interfaz, con el estilo Finanz (vidrio, píldoras, movimiento suave)
 
@@ -124,9 +126,19 @@ export function Modal({
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
+  // Celular: con el teclado abierto la hoja termina justo encima de él y el campo activo queda a la vista.
+  // El fondo oscuro sigue cubriendo toda la pantalla (también detrás del teclado, que es transparente).
+  const area = useKeyboardArea()
+  useEffect(() => {
+    if (!PHONE || !open) return
+    const active = document.activeElement
+    if (active instanceof HTMLElement && panelRef.current?.contains(active)) active.scrollIntoView({ block: 'nearest' })
+  }, [area.keyboard, area.top, open])
+
   if (!open) return null
   return (
     <div
+      style={PHONE ? { top: area.top, bottom: -area.top, paddingBottom: area.keyboard } : undefined}
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/25 p-4 pt-[6vh] backdrop-blur-[6px] dark:bg-black/60 max-lg:items-end max-lg:p-0 max-lg:pt-0"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
@@ -137,7 +149,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full ${width} rounded-[28px] bg-float shadow-pop ring-1 ring-line flex max-h-[calc(94dvh-16px)] flex-col max-lg:max-h-[92dvh] max-lg:max-w-none max-lg:rounded-b-none`}
+        className={`w-full ${width} rounded-[28px] bg-float shadow-pop ring-1 ring-line flex max-h-[calc(94dvh-16px)] flex-col max-lg:max-h-[min(92dvh,calc(100%-env(safe-area-inset-top)-8px))] max-lg:max-w-none max-lg:rounded-b-none`}
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.4, ease: EXPO }}
