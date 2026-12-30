@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { transactionSubtitle } from '../lib/transactionSubtitle'
 import { motion } from 'motion/react'
+import { SlidersHorizontal } from 'lucide-react'
 import { listAccounts } from '../db/accounts'
 import { listCategories } from '../db/categories'
 import { deleteTransaction, listTransactions, summarize } from '../db/transactions'
@@ -92,7 +93,7 @@ export function TransactionsPage() {
         title="Movimientos"
         actions={
           <>
-            <Button variant="ghost" size="sm" onClick={() => setMonth(month ? null : currentMonth())}>
+            <Button variant="ghost" size="sm" className="max-lg:hidden" onClick={() => setMonth(month ? null : currentMonth())}>
               {month ? 'Ver todos los meses' : 'Ver un solo mes'}
             </Button>
             <MonthPicker month={month} onChange={setMonth} />
@@ -103,7 +104,7 @@ export function TransactionsPage() {
       {/* Filtros: buscador y tipo a la vista; cuenta y categoría, en "Más filtros" */}
       <div className="mb-5 grid grid-cols-1 gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <label className="relative min-w-0 flex-[1_1_260px]">
+          <label className="relative min-w-0 flex-[1_1_260px] max-lg:flex-[1_1_0]">
             <span className="sr-only">Buscar</span>
             <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" size={16} />
             <input
@@ -114,7 +115,19 @@ export function TransactionsPage() {
               onChange={(e) => setText(e.target.value)}
             />
           </label>
-          <div role="radiogroup" aria-label="Tipo de movimiento" className="no-scrollbar flex gap-1.5 max-lg:-mx-5 max-lg:w-[calc(100%+40px)] max-lg:overflow-x-auto max-lg:px-5">
+          <button
+            type="button"
+            aria-label="Más filtros"
+            aria-expanded={moreFilters}
+            onClick={() => setMoreFilters(!moreFilters)}
+            className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-[14px] lg:hidden ${
+              moreFilters ? 'bg-ink text-on-ink' : 'bg-glass shadow-[inset_0_0_0_1px_var(--cb-rim)]'
+            }`}
+          >
+            <SlidersHorizontal size={19} aria-hidden="true" />
+            {Boolean(accountId || categoryId || !month) && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-link" />}
+          </button>
+          <div role="radiogroup" aria-label="Tipo de movimiento" className="no-scrollbar flex gap-1.5 max-lg:-mx-5 max-lg:-my-1 max-lg:w-[calc(100%+40px)] max-lg:overflow-x-auto max-lg:py-1 max-lg:px-5">
             {KIND_FILTERS.map((f) => (
               <Chip
                 key={f.id}
@@ -127,7 +140,7 @@ export function TransactionsPage() {
                 <span className="whitespace-nowrap">{f.label}</span>
               </Chip>
             ))}
-            <Button variant="ghost" size="sm" className="shrink-0" onClick={() => setMoreFilters(!moreFilters)} aria-expanded={moreFilters}>
+            <Button variant="ghost" size="sm" className="shrink-0 max-lg:hidden" onClick={() => setMoreFilters(!moreFilters)} aria-expanded={moreFilters}>
               Más filtros{accountId || categoryId ? ' (activos)' : ''}
             </Button>
             {hasFilters && (
@@ -139,6 +152,9 @@ export function TransactionsPage() {
         </div>
         {moreFilters && (
           <div className="flex flex-wrap gap-2.5 max-lg:grid">
+            <Button variant="secondary" className="lg:hidden" onClick={() => setMonth(month ? null : currentMonth())}>
+              {month ? 'Ver todos los meses' : 'Ver un solo mes'}
+            </Button>
             <Select aria-label="Cuenta" className="w-52 max-lg:w-full" value={accountId} onChange={(e) => setAccountId(Number(e.target.value))}>
               <option value={0}>Todas las cuentas</option>
               {options?.accounts.map((a) => (

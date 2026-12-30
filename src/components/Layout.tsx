@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { motion } from 'motion/react'
 import type { AddOption } from '../lib/addMenu'
 import { useIsDark } from '../lib/chartTheme'
@@ -28,6 +28,14 @@ export function Layout() {
   const { openNewTransaction, openNewOfKind, transactionModal, hideNotice } = useAppState()
   const [addOpen, setAddOpen] = useState(false)
   const [newDebt, setNewDebt] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const mainRef = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+
+  // Cada pantalla empieza arriba, aunque la anterior se haya dejado a la mitad
+  useEffect(() => {
+    mainRef.current?.scrollTo(0, 0)
+  }, [pathname])
   const dark = useIsDark()
 
   function add(option: AddOption) {
@@ -83,7 +91,19 @@ export function Layout() {
         </button>
       </motion.header>
 
-      <main className="scroll-thin min-w-0 flex-1 overflow-y-auto px-8 pb-10 max-lg:px-5 max-lg:pb-[calc(env(safe-area-inset-bottom)+104px)] max-lg:pt-[calc(env(safe-area-inset-top)+14px)]">
+      {/* iPhone: al bajar, lo que pasa por detrás del reloj se difumina para que no se crucen los textos */}
+      {scrolled && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[calc(env(safe-area-inset-top)+10px)] bg-page/45 backdrop-blur-[12px] [mask-image:linear-gradient(#000_70%,transparent)] lg:hidden"
+        />
+      )}
+
+      <main
+        ref={mainRef}
+        onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 6)}
+        className="scroll-thin min-w-0 flex-1 overflow-y-auto px-8 pb-10 max-lg:px-5 max-lg:pb-[calc(env(safe-area-inset-bottom)+92px)] max-lg:pt-[calc(env(safe-area-inset-top)+10px)]"
+      >
         <div className="mx-auto max-w-6xl pt-3 max-lg:pt-0">
           <Outlet />
         </div>

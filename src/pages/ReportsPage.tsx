@@ -141,9 +141,12 @@ export function ReportsPage() {
       <Card i={4} className="mt-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-[15px] font-semibold">Comparar dos meses</h2>
-          <div className="flex items-center gap-2 max-lg:w-full max-lg:flex-col max-lg:items-stretch">
+          <div className="flex items-center gap-2 max-lg:w-full max-lg:justify-between">
             <MonthPicker month={monthA} onChange={setMonthA} />
-            <span className="text-sm text-muted max-lg:text-center">contra</span>
+            <span className="text-sm text-muted">
+              <span className="max-lg:hidden">contra</span>
+              <span className="lg:hidden">y</span>
+            </span>
             <MonthPicker month={monthB} onChange={setMonthB} />
           </div>
         </div>
@@ -220,15 +223,19 @@ function CompareRow({ label, a, b, upIsGood = false, strong = false }: { label: 
   return (
     <tr className={strong ? 'font-semibold' : ''}>
       <td className="py-1.5">{label}</td>
-      <td className="py-1.5 text-right">{formatCOP(a)}</td>
-      <td className="py-1.5 text-right">{formatCOP(b)}</td>
-      <td className={`py-1.5 text-right ${tone}`}>{text}</td>
+      <td className="whitespace-nowrap py-1.5 text-right">{formatCOP(a)}</td>
+      <td className="whitespace-nowrap py-1.5 text-right">{formatCOP(b)}</td>
+      <td className={`whitespace-nowrap py-1.5 text-right ${tone}`}>
+        <span className="max-lg:hidden">{text}</span>
+        {/* Celular: con signo, para que quepa en una línea */}
+        <span className="lg:hidden">{diff === 0 ? text : `${diff > 0 ? '+' : '−'} ${formatCOP(Math.abs(diff))}`}</span>
+      </td>
     </tr>
   )
 }
 
 function YearPicker({ year, onChange }: { year: string; onChange: (y: string) => void }) {
-  const arrow = 'grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-well hover:text-fg'
+  const arrow = 'grid h-8 w-8 max-lg:h-10 max-lg:w-10 place-items-center rounded-full text-muted transition-colors hover:bg-well hover:text-fg'
   return (
     <div className="flex h-10 items-center rounded-full bg-glass px-1 shadow-[inset_0_0_0_1px_var(--cb-line-2)]">
       <button type="button" className={arrow} aria-label="Año anterior" onClick={() => onChange(String(Number(year) - 1))}>

@@ -68,7 +68,7 @@ export function CategoriesSection() {
                 {items.map((c) => {
                   const v = categoryVisual(c, dark)
                   return (
-                  <li key={c.id} className={`flex items-center gap-3 px-4 py-2.5 text-sm max-lg:flex-wrap max-lg:gap-y-0.5 ${c.archived ? 'opacity-50' : ''}`}>
+                  <li key={c.id} className={`flex items-center gap-3 px-4 py-2.5 text-sm max-lg:min-h-[60px] ${c.archived ? 'opacity-50' : ''}`}>
                     <IconTile Icon={v.Icon} emoji={v.emoji} color={v.color} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[15px] font-semibold">
@@ -89,29 +89,32 @@ export function CategoriesSection() {
                         />
                       )}
                     </span>
-                    <div className="flex gap-1 max-lg:basis-full max-lg:justify-end">
+                    <div className="flex shrink-0 gap-1 max-lg:-mr-2">
                       <Button variant="ghost" size="sm" onClick={() => setEditing(c)}>
                         Editar
                       </Button>
-                      {c.archived ? (
-                        <Button variant="ghost" size="sm" onClick={() => run(() => setCategoryArchived(c.id, false))}>
-                          Volver a usar
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          title="Deja de salir al registrar, pero sus movimientos se conservan"
-                          onClick={() => run(() => setCategoryArchived(c.id, true))}
-                        >
-                          Archivar
-                        </Button>
-                      )}
-                      {c.usage_count === 0 && (
-                        <Button variant="danger" size="sm" onClick={() => remove(c)}>
-                          Eliminar
-                        </Button>
-                      )}
+                      {/* En el celular estas dos van dentro de Editar */}
+                      <span className="contents max-lg:hidden">
+                        {c.archived ? (
+                          <Button variant="ghost" size="sm" onClick={() => run(() => setCategoryArchived(c.id, false))}>
+                            Volver a usar
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            title="Deja de salir al registrar, pero sus movimientos se conservan"
+                            onClick={() => run(() => setCategoryArchived(c.id, true))}
+                          >
+                            Archivar
+                          </Button>
+                        )}
+                        {c.usage_count === 0 && (
+                          <Button variant="danger" size="sm" onClick={() => remove(c)}>
+                            Eliminar
+                          </Button>
+                        )}
+                      </span>
                     </div>
                   </li>
                   )
@@ -144,6 +147,14 @@ export function CategoriesSection() {
             setEditing(null)
             refreshData()
           }}
+          onArchive={(c) => {
+            setEditing(null)
+            void run(() => setCategoryArchived(c.id, !c.archived))
+          }}
+          onRemove={(c) => {
+            setEditing(null)
+            void remove(c)
+          }}
         />
       )}
     </div>
@@ -156,7 +167,7 @@ function RecurringLink({ text, configured, onClick }: { text: string; configured
     <button
       type="button"
       onClick={onClick}
-      className={`block text-left text-[13px] underline-offset-[3px] hover:underline ${configured ? 'font-semibold text-income' : 'text-link'}`}
+      className={`block text-left text-[13px] max-lg:-mb-2 max-lg:pb-2 max-lg:pt-0.5 underline-offset-[3px] hover:underline ${configured ? 'font-semibold text-income' : 'text-link'}`}
     >
       {text}
     </button>
@@ -168,11 +179,15 @@ function CategoryForm({
   kind,
   onClose,
   onSaved,
+  onArchive,
+  onRemove,
 }: {
   category: CategoryWithUsage | null
   kind: CategoryKind
   onClose: () => void
   onSaved: () => void
+  onArchive: (category: CategoryWithUsage) => void
+  onRemove: (category: CategoryWithUsage) => void
 }) {
   const [form, setForm] = useState<CategoryInput>(
     category
@@ -216,18 +231,30 @@ function CategoryForm({
           <Field label="Color">
             <input
               type="color"
-              className="h-[38px] w-full cursor-pointer rounded-[14px] border-0 bg-glass p-1 shadow-[inset_0_0_0_1px_var(--cb-line-2)]"
+              className="h-[38px] w-full cursor-pointer max-lg:h-11 rounded-[14px] border-0 bg-glass p-1 shadow-[inset_0_0_0_1px_var(--cb-line-2)]"
               value={form.color ?? '#64748b'}
               onChange={(e) => setForm({ ...form, color: e.target.value })}
             />
           </Field>
         </div>
         <ErrorText>{error}</ErrorText>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="secondary" onClick={onClose}>
+        <div className="flex items-center justify-end gap-2 pt-2">
+          {category && (
+            <span className="flex gap-1 lg:hidden">
+              {category.usage_count === 0 && (
+                <Button variant="danger" size="sm" onClick={() => onRemove(category)}>
+                  Eliminar
+                </Button>
+              )}
+              <Button variant="ghost" size="sm" onClick={() => onArchive(category)}>
+                {category.archived ? 'Volver a usar' : 'Archivar'}
+              </Button>
+            </span>
+          )}
+          <Button variant="secondary" onClick={onClose} className={category ? 'max-lg:hidden' : ''}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={saving}>
+          <Button type="submit" disabled={saving} className={category ? 'max-lg:flex-1' : ''}>
             Guardar
           </Button>
         </div>

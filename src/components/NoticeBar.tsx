@@ -20,7 +20,7 @@ export function NoticeBar() {
   return (
     <div
       role="status"
-      className="pointer-events-none absolute inset-x-0 bottom-6 z-40 flex justify-center px-4 max-lg:bottom-[calc(env(safe-area-inset-bottom)+88px)]"
+      className="pointer-events-none absolute inset-x-0 bottom-6 z-40 flex justify-center px-4 max-lg:bottom-[calc(max(env(safe-area-inset-bottom)-10px,12px)+76px)]"
     >
       <AnimatePresence mode="wait">
         {notice && (

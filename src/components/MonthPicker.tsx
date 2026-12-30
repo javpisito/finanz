@@ -55,7 +55,7 @@ export function MonthPicker({ month, onChange }: { month: string | null; onChang
     setOpen(!open)
   }
 
-  const arrow = 'grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-well hover:text-fg'
+  const arrow = 'grid h-8 w-8 max-lg:h-10 max-lg:w-10 place-items-center rounded-full text-muted transition-colors hover:bg-well hover:text-fg'
 
   return (
     <div ref={boxRef} className="relative">
@@ -65,7 +65,7 @@ export function MonthPicker({ month, onChange }: { month: string | null; onChang
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={`Mes: ${month ? formatMonth(month) : 'todos los meses'}. Cambiar mes`}
-        className="inline-flex h-[38px] items-center gap-2 liquid rounded-[19px] pl-3.5 pr-3 text-[15px] font-semibold"
+        className="inline-flex h-[38px] items-center gap-2 whitespace-nowrap max-lg:h-10 liquid rounded-[19px] pl-3.5 pr-3 text-[15px] font-semibold"
       >
         {month ? pillLabel(month) : 'Todos los meses'}
         <ChevronDown size={16} className={`text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />

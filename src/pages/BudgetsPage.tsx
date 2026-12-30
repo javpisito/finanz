@@ -68,7 +68,7 @@ export function BudgetsPage() {
   return (
     <>
       {budgeted.length > 0 && (
-        <div className="mb-3 flex justify-end">
+        <div className="mb-3 flex justify-end max-lg:-mt-2 max-lg:mb-1.5">
           <Button variant="ghost" size="sm" onClick={copyPrevious}>
             Copiar límites de {previous}
           </Button>

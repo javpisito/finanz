@@ -16,6 +16,7 @@
   --cb-liquid-shadow: inset 0 6px 12px -6px rgba(255, 255, 255, 0.95), inset 0 -8px 14px -8px rgba(255, 255, 255, 0.7), 0 12px 30px rgba(30, 80, 160, 0.2);
   --cb-specular: linear-gradient(135deg, #fff 0%, rgba(255, 255, 255, 0.35) 32%, rgba(255, 255, 255, 0.2) 64%, rgba(255, 255, 255, 0.95) 100%);
   --cb-saturate: 1.15;
+  --cb-bar-bg: rgba(255, 255, 255, 0.7);
   --cb-glass: rgba(255, 255, 255, 0.5);
   --cb-glass-2: rgba(255, 255, 255, 0.62);
   --cb-glass-3: rgba(255, 255, 255, 0.92);
@@ -56,6 +57,7 @@
   --cb-liquid-shadow: inset 0 6px 12px -8px rgba(255, 255, 255, 0.35), 0 14px 34px rgba(0, 0, 0, 0.45);
   --cb-specular: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.1) 32%, rgba(255, 255, 255, 0.06) 64%, rgba(255, 255, 255, 0.36) 100%);
   --cb-saturate: 1.7;
+  --cb-bar-bg: rgba(24, 27, 38, 0.72);
   --cb-glass: rgba(255, 255, 255, 0.07);
   --cb-glass-2: rgba(255, 255, 255, 0.09);
   --cb-glass-3: #1b1c21;
@@ -213,6 +215,35 @@ td {
       linear-gradient(#000 0 0) content-box exclude,
       linear-gradient(#000 0 0);
     pointer-events: none;
+  }
+
+  /* Las ventanas claras son casi blancas: ahí los campos y opciones van en gris azulado para que se distingan */
+  :root:not(.dark) [role='dialog'] {
+    --cb-glass-2: rgba(20, 40, 90, 0.055);
+    --cb-glass-3: rgba(20, 40, 90, 0.1);
+    --cb-rim: rgba(20, 40, 90, 0.1);
+    --cb-liquid-bg: rgba(20, 40, 90, 0.06);
+    --cb-liquid-shadow: none;
+  }
+
+  /* Flecha propia: la del sistema queda pegada al borde */
+  .select-chevron {
+    appearance: none;
+    padding-right: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237b8497' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 14px center;
+    background-repeat: no-repeat;
+  }
+
+  /* iPhone: sin esto la fecha se sale de su columna y queda centrada */
+  @media (max-width: 1023px) {
+    input[type='date'] {
+      appearance: none;
+      min-width: 0;
+    }
+    input[type='date']::-webkit-date-and-time-value {
+      text-align: left;
+    }
   }
 
   /* Con "reducir transparencia" del sistema, el vidrio pasa a ser casi sólido */

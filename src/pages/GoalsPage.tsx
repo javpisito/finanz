@@ -165,8 +165,8 @@ function GoalCard({
           <p className="text-[13px] text-muted">{goal.target_date ? `Para el ${formatDate(goal.target_date)}` : 'Sin fecha límite'}</p>
         </div>
         {hasTarget && <span className="text-[17px] font-bold tabular-nums">{p.percent} %</span>}
-        <Button variant="ghost" size="sm" className="w-8 px-0" title="Editar meta" aria-label={`Editar ${goal.name}`} onClick={onEdit}>
-          <EditIcon size={16} />
+        <Button variant="ghost" size="sm" className="w-8 px-0! max-lg:-mr-2 max-lg:h-11 max-lg:w-11" title="Editar meta" aria-label={`Editar ${goal.name}`} onClick={onEdit}>
+          <EditIcon size={18} />
         </Button>
       </div>
 

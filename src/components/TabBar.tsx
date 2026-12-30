@@ -70,11 +70,11 @@ export function PhoneTabBar({
           />
         )}
       </AnimatePresence>
-      <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 flex justify-center gap-2.5 px-3 lg:hidden">
+      <div className="pointer-events-none absolute inset-x-0 bottom-[max(env(safe-area-inset-bottom)-10px,12px)] z-40 flex justify-center gap-2.5 px-3 lg:hidden">
         <nav
           aria-label="Secciones"
           inert={addOpen}
-          className={`${addOpen ? 'opacity-35' : 'pointer-events-auto'} transition-opacity flex h-16 min-w-0 max-w-[290px] flex-1 items-center rounded-[32px] liquid px-1`}
+          className={`${addOpen ? 'opacity-35' : 'pointer-events-auto'} transition-opacity flex h-16 min-w-0 max-w-[380px] flex-1 items-center rounded-[32px] liquid px-1 [--cb-liquid-bg:var(--cb-bar-bg)] [--glass-blur:20px]`}
         >
           {SECTIONS.map(({ to, label, Icon, end }) => {
             const on = active === to
@@ -84,7 +84,7 @@ export function PhoneTabBar({
                 to={to}
                 end={end}
                 aria-current={on ? 'page' : undefined}
-                className={`relative flex min-w-0 flex-1 flex-col items-center gap-[3px] rounded-[26px] py-[7px] text-[10px] font-semibold ${
+                className={`relative flex min-w-0 flex-1 flex-col items-center gap-[3px] rounded-[26px] py-[7px] text-[11px] font-semibold ${
                   on ? 'text-white' : 'text-muted'
                 }`}
               >

@@ -92,7 +92,7 @@ export function GoalFormModal({
           <Field label="Color">
             <input
               type="color"
-              className="h-[38px] w-full cursor-pointer rounded-[14px] border-0 bg-glass p-1 shadow-[inset_0_0_0_1px_var(--cb-line-2)]"
+              className="h-[38px] w-full cursor-pointer max-lg:h-11 rounded-[14px] border-0 bg-glass p-1 shadow-[inset_0_0_0_1px_var(--cb-line-2)]"
               value={form.color ?? defaultColor}
               onChange={(e) => setForm({ ...form, color: e.target.value })}
             />

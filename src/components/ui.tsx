@@ -55,7 +55,7 @@ export function Input({ className = '', ...props }: InputHTMLAttributes<HTMLInpu
 }
 
 export function Select({ className = '', ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={`${fieldBase} ${withWidth(className)}`} {...props} />
+  return <select className={`${fieldBase} select-chevron ${withWidth(className)}`} {...props} />
 }
 
 export function Field({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
@@ -144,7 +144,7 @@ export function Modal({
   }, [area.keyboard, area.top, open])
 
   if (!open) return null
-  const gapBelow = !floating ? area.keyboard : area.keyboard > 0 ? area.keyboard + 10 : 'calc(env(safe-area-inset-bottom) + 12px)'
+  const gapBelow = !floating ? area.keyboard : area.keyboard > 0 ? area.keyboard + 10 : 'max(calc(env(safe-area-inset-bottom) - 14px), 12px)'
   return (
     <div
       style={PHONE ? { top: area.top, bottom: -area.top, paddingBottom: gapBelow } : undefined}
@@ -285,7 +285,7 @@ function RiseTitle({ text }: { text: string }) {
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4 max-lg:mb-4 max-lg:gap-3">
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-4 max-lg:mb-4 max-lg:min-h-10 max-lg:flex-nowrap max-lg:items-center max-lg:gap-3">
       <div>
         <RiseTitle text={title} />
         {subtitle && <p className="mt-2 text-sm text-muted">{subtitle}</p>}
@@ -490,7 +490,7 @@ export function SectionLabel({ children, action }: { children: ReactNode; action
 
 // Enlace de texto azul ("Ver todas", "Detalle"): lleva a otra pantalla o ejecuta una acción
 export function LinkButton({ to, onClick, children }: { to?: string; onClick?: () => void; children: ReactNode }) {
-  const cls = 'whitespace-nowrap text-[13px] font-semibold text-link transition-opacity hover:opacity-75'
+  const cls = 'max-lg:-mx-2 max-lg:-my-3 max-lg:px-2 max-lg:py-3 whitespace-nowrap text-[13px] font-semibold text-link transition-opacity hover:opacity-75'
   if (to) {
     return (
       <Link to={to} className={cls}>

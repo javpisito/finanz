@@ -9,7 +9,7 @@ export function SettingsSubpage({ title, children }: { title: string; children: 
     <>
       <Link
         to="/cuentas"
-        className="mb-2 inline-flex items-center gap-1 text-[15px] font-semibold text-link transition-opacity hover:opacity-75"
+        className="mb-2 inline-flex max-lg:-ml-2 max-lg:mb-0 max-lg:min-h-10 max-lg:pr-3 items-center gap-1 text-[15px] font-semibold text-link transition-opacity hover:opacity-75"
       >
         <ChevronLeft size={20} aria-hidden="true" /> Cuentas
       </Link>

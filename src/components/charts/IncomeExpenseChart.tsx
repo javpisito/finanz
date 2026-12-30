@@ -1,6 +1,7 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatCompactCOP, formatCOP, formatMonth, formatShortMonth } from '../../lib/format'
 import { useChartColors } from '../../lib/chartTheme'
+import { PHONE } from '../../lib/device'
 import type { MonthTotals } from '../../types'
 
 interface Datum extends MonthTotals {
@@ -11,6 +12,8 @@ interface Datum extends MonthTotals {
 export function IncomeExpenseChart({ months, height = 240 }: { months: MonthTotals[]; height?: number }) {
   const c = useChartColors()
   const data: Datum[] = months.map((m) => ({ ...m, label: formatShortMonth(m.month) }))
+  // Un año entero no cabe en el celular con nombres: queda la inicial de cada mes
+  const initials = PHONE && months.length > 6
 
   return (
     <div>
@@ -22,15 +25,22 @@ export function IncomeExpenseChart({ months, height = 240 }: { months: MonthTota
       />
       <div role="img" aria-label="Gráfica de ingresos y gastos por mes">
         <ResponsiveContainer width="100%" height={height}>
-          <BarChart data={data} barGap={4} barCategoryGap="30%" margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+          <BarChart data={data} barGap={initials ? 2 : 4} barCategoryGap="30%" margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke={c.grid} />
-            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: c.grid }} tick={{ fill: c.axis, fontSize: 12 }} />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={{ stroke: c.grid }}
+              interval={0}
+              tickFormatter={(label: string) => (initials ? label.charAt(0).toUpperCase() : label)}
+              tick={{ fill: c.axis, fontSize: 12 }}
+            />
             <YAxis
               tickFormatter={formatCompactCOP}
               tickLine={false}
               axisLine={false}
               tick={{ fill: c.axis, fontSize: 12 }}
-              width={76}
+              width={PHONE ? 58 : 76}
             />
             <Tooltip
               cursor={{ fill: c.track, stroke: 'none' }}
