@@ -4,17 +4,18 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  Estilo "Finanz" (Liquid Glass): fondo con resplandores de color, tarjetas de vidrio y fuente Inter.
+  Estilo "Finanz" (Liquid Glass): fondo de olas de color, tarjetas de vidrio y fuente Inter.
   Los tokens cambian solos entre modo claro y oscuro; los componentes usan las utilidades
   semánticas (bg-pane, text-fg, text-muted, text-link…) en lugar de colores fijos.
 */
 :root {
   --cb-bg: #eef3fb;
   --cb-bg-image: linear-gradient(180deg, #e3eefc 0%, #eef3fb 50%, #f6f8fc 100%);
-  --cb-glow-a: rgba(74, 222, 128, 0.09);
-  --cb-glow-b: rgba(94, 155, 255, 0.12);
-  --cb-glow-c: rgba(167, 139, 250, 0.08);
-  --cb-pane-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.26) 72%);
+  --cb-pane-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.42) 72%);
+  --cb-liquid-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.2) 100%);
+  --cb-liquid-shadow: inset 0 6px 12px -6px rgba(255, 255, 255, 0.95), inset 0 -8px 14px -8px rgba(255, 255, 255, 0.7), 0 12px 30px rgba(30, 80, 160, 0.2);
+  --cb-specular: linear-gradient(135deg, #fff 0%, rgba(255, 255, 255, 0.35) 32%, rgba(255, 255, 255, 0.2) 64%, rgba(255, 255, 255, 0.95) 100%);
+  --cb-saturate: 1.15;
   --cb-glass: rgba(255, 255, 255, 0.5);
   --cb-glass-2: rgba(255, 255, 255, 0.62);
   --cb-glass-3: rgba(255, 255, 255, 0.92);
@@ -26,17 +27,17 @@
   --cb-shadow: inset 0 1.5px 1px #fff, inset 0 0 22px rgba(255, 255, 255, 0.28), 0 12px 32px rgba(46, 89, 178, 0.14);
   --cb-shadow-pop: 0 24px 60px -18px rgba(46, 89, 178, 0.35), 0 2px 6px rgba(20, 40, 90, 0.08);
   --cb-text: #0b1530;
-  --cb-muted: rgba(30, 40, 70, 0.65);
-  --cb-faint: rgba(30, 40, 70, 0.55);
+  --cb-muted: rgba(20, 30, 60, 0.78);
+  --cb-faint: rgba(20, 30, 60, 0.68);
   --cb-body: rgba(30, 40, 70, 0.88);
   --cb-ink: #0b1530;
   --cb-on-ink: #ffffff;
-  --cb-link: #2f6bff;
-  --cb-income: #12a150;
-  --cb-expense: #c2410c;
+  --cb-link: #1d4ed8;
+  --cb-income: #0b7a3b;
+  --cb-expense: #b23a0a;
   --cb-income-soft: rgba(18, 161, 80, 0.16);
   --cb-expense-soft: rgba(194, 65, 12, 0.16);
-  --cb-danger: #dc2626;
+  --cb-danger: #c81e1e;
   --cb-danger-soft: rgba(220, 38, 38, 0.12);
   --cb-track: rgba(20, 40, 90, 0.1);
   --cb-accent: linear-gradient(180deg, #5e9bff 0%, #2f6bff 45%, #1d4ed8 100%);
@@ -50,10 +51,11 @@
 .dark {
   --cb-bg: #07080b;
   --cb-bg-image: none;
-  --cb-glow-a: rgba(74, 222, 128, 0.18);
-  --cb-glow-b: rgba(94, 155, 255, 0.18);
-  --cb-glow-c: rgba(167, 139, 250, 0.16);
-  --cb-pane-bg: rgba(255, 255, 255, 0.07);
+  --cb-pane-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 72%);
+  --cb-liquid-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%);
+  --cb-liquid-shadow: inset 0 6px 12px -8px rgba(255, 255, 255, 0.35), 0 14px 34px rgba(0, 0, 0, 0.45);
+  --cb-specular: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.1) 32%, rgba(255, 255, 255, 0.06) 64%, rgba(255, 255, 255, 0.36) 100%);
+  --cb-saturate: 1.7;
   --cb-glass: rgba(255, 255, 255, 0.07);
   --cb-glass-2: rgba(255, 255, 255, 0.09);
   --cb-glass-3: #1b1c21;
@@ -165,68 +167,54 @@ td {
 }
 
 @layer components {
-  /* Tarjeta de vidrio: el contenedor de todas las tarjetas */
-  .pane {
+  /*
+    Liquid glass: vidrio claro que deja ver las olas. Tres partes: poco desenfoque con el color
+    un poco subido, un borde de luz que brilla en dos esquinas (::before) y un reflejo interior.
+    La refracción con filtros SVG no existe en Safari, así que no se usa: se vería solo en el PC.
+  */
+  .pane,
+  .liquid {
     position: relative;
+    -webkit-backdrop-filter: blur(var(--glass-blur, 14px)) saturate(var(--cb-saturate));
+    backdrop-filter: blur(var(--glass-blur, 14px)) saturate(var(--cb-saturate));
+  }
+  .pane {
     min-width: 0;
     border-radius: 24px;
     background: var(--cb-pane-bg);
-    box-shadow:
-      inset 0 0 0 1px var(--cb-rim),
-      var(--cb-shadow);
-    -webkit-backdrop-filter: blur(24px) saturate(1.4);
-    backdrop-filter: blur(24px) saturate(1.4);
+    box-shadow: var(--cb-shadow);
+  }
+  .liquid {
+    --glass-blur: 8px;
+    background: var(--cb-liquid-bg);
+    box-shadow: var(--cb-liquid-shadow);
+  }
+  .pane::before,
+  .liquid::before,
+  .liquid-rim::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 1.25px;
+    border-radius: inherit;
+    background: var(--cb-specular);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
   }
 
-  /* Fondo: resplandores de color borrosos detrás del contenido */
-  .glow i {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(70px);
-  }
-  .glow i:nth-child(1) {
-    width: 420px;
-    height: 340px;
-    left: -120px;
-    top: -40px;
-    background: radial-gradient(closest-side, var(--cb-glow-a), transparent);
-    animation: drift-a 26s ease-in-out infinite alternate;
-  }
-  .glow i:nth-child(2) {
-    width: 420px;
-    height: 360px;
-    right: -120px;
-    top: 120px;
-    background: radial-gradient(closest-side, var(--cb-glow-b), transparent);
-    animation: drift-b 32s ease-in-out infinite alternate;
-  }
-  .glow i:nth-child(3) {
-    width: 460px;
-    height: 380px;
-    left: 30%;
-    bottom: -160px;
-    background: radial-gradient(closest-side, var(--cb-glow-c), transparent);
-    animation: drift-c 22s ease-in-out infinite alternate;
-  }
-
-  /* Orbes decorativos del modo claro (esferas con brillo). En oscuro no se ven. */
-  .orb {
-    position: absolute;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 6%, rgba(255, 255, 255, 0) 22%),
-      radial-gradient(circle at 40% 35%, #b9d6ff 0%, #5e9bff 45%, #1d4ed8 100%);
-    box-shadow: 0 30px 60px rgba(46, 89, 178, 0.25);
-    opacity: 0.9;
-  }
-  .orb.green {
-    background:
-      radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 6%, rgba(255, 255, 255, 0) 22%),
-      radial-gradient(circle at 40% 35%, #bbf7d0 0%, #34d399 45%, #047857 100%);
-    box-shadow: 0 30px 60px rgba(4, 120, 87, 0.22);
-  }
-  .dark .orb {
-    display: none;
+  /* Con "reducir transparencia" del sistema, el vidrio pasa a ser casi sólido */
+  @media (prefers-reduced-transparency: reduce) {
+    .pane,
+    .liquid {
+      background: var(--cb-float);
+    }
   }
 
   .scroll-thin {
@@ -236,29 +224,8 @@ td {
   .no-scrollbar {
     scrollbar-width: none;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .glow i {
-      animation: none;
-    }
-  }
 }
 
-@keyframes drift-a {
-  to {
-    transform: translate3d(60px, 40px, 0) scale(1.08);
-  }
-}
-@keyframes drift-b {
-  to {
-    transform: translate3d(-50px, -30px, 0) scale(1.1);
-  }
-}
-@keyframes drift-c {
-  to {
-    transform: translate3d(-40px, 50px, 0) scale(0.92);
-  }
-}
 
 /* Recharts marca con un borde el área enfocada al hacer clic; el tooltip ya da el detalle */
 .recharts-wrapper *:focus,

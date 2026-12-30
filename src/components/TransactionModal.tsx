@@ -1,58 +1,37 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { Ellipsis } from 'lucide-react'
 import { listAccounts } from '../db/accounts'
 import { listCategories } from '../db/categories'
-import { createTransaction, deleteTransaction, updateTransaction } from '../db/transactions'
+import { deleteTransaction, updateTransaction } from '../db/transactions'
 import { confirmAction } from '../lib/confirm'
 import { formatCOP, formatDate, todayISO } from '../lib/format'
-import { getLastAccountId, setLastAccountId } from '../lib/prefs'
 import { useAppState } from '../state/AppState'
 import type { AccountWithBalance, CategoryWithUsage, TransactionInput, TransactionKind, TransactionRow } from '../types'
 import { AmountInput, Button, Chip, ChipGroup, ErrorText, Input, Modal, Segmented } from './ui'
 import { IconTile } from './IconTile'
+import { RegisterFlow } from './RegisterFlow'
 import { categoryVisual } from '../lib/categoryVisual'
 import { useIsDark } from '../lib/chartTheme'
-import { dateChoice, saveLabel, visibleCategoryTiles, yesterdayISO } from '../lib/registerHelpers'
+import { dateChoice, KIND_OPTIONS, saveLabel, visibleCategoryTiles, yesterdayISO } from '../lib/registerHelpers'
 import { errorMessage } from '../lib/errors'
 
-const KINDS: { id: TransactionKind; label: string }[] = [
-  { id: 'expense', label: 'Gasto' },
-  { id: 'income', label: 'Ingreso' },
-  { id: 'transfer', label: 'Entre cuentas' },
-]
-
-// Modal de movimiento: registro rápido (Ctrl+N) o edición desde la tabla
+// Ventana de movimiento: lo nuevo se registra pregunta por pregunta; para editar se ve todo junto
 export function TransactionModal() {
   const { transactionModal, closeTransactionModal } = useAppState()
   if (!transactionModal.open) return null
+  const { editing, kind } = transactionModal
+  if (!editing) return <RegisterFlow key={kind} initialKind={kind} onClose={closeTransactionModal} />
   // La key reinicia el formulario cada vez que se abre con otro movimiento
-  return (
-    <TransactionForm
-      key={transactionModal.editing?.id ?? 'new'}
-      editing={transactionModal.editing}
-      onClose={closeTransactionModal}
-    />
-  )
+  return <TransactionForm key={editing.id} editing={editing} onClose={closeTransactionModal} />
 }
 
-function initialForm(editing: TransactionRow | null): TransactionInput {
-  if (editing) {
-    const { date, kind, amount, account_id, to_account_id, category_id, description } = editing
-    return { date, kind, amount, account_id, to_account_id, category_id, description }
-  }
-  return {
-    date: todayISO(),
-    kind: 'expense',
-    amount: 0,
-    account_id: getLastAccountId() ?? 0,
-    to_account_id: null,
-    category_id: null,
-    description: '',
-  }
+function initialForm({ date, kind, amount, account_id, to_account_id, category_id, description }: TransactionRow): TransactionInput {
+  return { date, kind, amount, account_id, to_account_id, category_id, description }
 }
 
-function TransactionForm({ editing, onClose }: { editing: TransactionRow | null; onClose: () => void }) {
-  const { refreshData } = useAppState()
+function TransactionForm({ editing, onClose }: { editing: TransactionRow; onClose: () => void }) {
+  const { refreshData, showNotice } = useAppState()
+  const formId = useId()
   const [form, setForm] = useState<TransactionInput>(() => initialForm(editing))
   const [accounts, setAccounts] = useState<AccountWithBalance[]>([])
   const [categories, setCategories] = useState<CategoryWithUsage[]>([])
@@ -69,12 +48,9 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
     Promise.all([listAccounts({ includeArchived: true }), listCategories({ includeArchived: true })]).then(
       ([allAccounts, allCategories]) => {
         const keepAccount = (a: AccountWithBalance) =>
-          !a.archived || a.id === editing?.account_id || a.id === editing?.to_account_id
-        const active = allAccounts.filter(keepAccount)
-        setAccounts(active)
-        setCategories(allCategories.filter((c) => !c.archived || c.id === editing?.category_id))
-        // Si la última cuenta usada ya no existe o está archivada, usar la primera disponible
-        setForm((f) => (active.some((a) => a.id === f.account_id && !a.archived) || editing ? f : { ...f, account_id: active[0]?.id ?? 0 }))
+          !a.archived || a.id === editing.account_id || a.id === editing.to_account_id
+        setAccounts(allAccounts.filter(keepAccount))
+        setCategories(allCategories.filter((c) => !c.archived || c.id === editing.category_id))
       },
       (e) => setError(errorMessage(e)),
     )
@@ -93,7 +69,6 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
 
   // Al editar se puede eliminar desde aquí (en el celular no hay botones al pasar el mouse)
   async function remove() {
-    if (!editing) return
     const ok = await confirmAction(
       `¿Eliminar este movimiento de ${formatCOP(editing.amount)} del ${formatDate(editing.date)}? No se puede deshacer.`,
       'Eliminar movimiento',
@@ -114,11 +89,8 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
     setSaving(true)
     setError(null)
     try {
-      if (editing) await updateTransaction(editing.id, form)
-      else {
-        await createTransaction(form)
-        setLastAccountId(form.account_id)
-      }
+      await updateTransaction(editing.id, form)
+      showNotice({ text: 'Cambios guardados' })
       refreshData()
       onClose()
     } catch (err) {
@@ -133,9 +105,34 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
   const { tiles, showMore } = visibleCategoryTiles(kindCategories, form.category_id, moreCategories)
   const chosenDate = pickDate ? 'other' : dateChoice(form.date, today)
 
+  // El botón de guardar va fuera del formulario para quedar siempre a la vista, también con el teclado abierto
+  const footer = (
+    <div className="space-y-2">
+      <ErrorText>{error}</ErrorText>
+      <div className="flex items-center gap-2">
+        <Button variant="danger" size="sm" onClick={remove}>
+          Eliminar
+        </Button>
+        <Button variant="ghost" onClick={onClose} className="max-lg:hidden">
+          Cancelar
+        </Button>
+        <Button type="submit" form={formId} disabled={saving} className="ml-auto min-w-0 flex-1 lg:max-w-sm lg:h-12">
+          <span className="truncate">{saveLabel(form.kind, form.amount)}</span>
+        </Button>
+      </div>
+    </div>
+  )
+
   return (
-    <Modal open title={editing ? 'Editar movimiento' : 'Nuevo movimiento'} onClose={onClose} width="max-w-xl">
+    <Modal
+      open
+      title="Editar movimiento"
+      onClose={onClose}
+      width="max-w-xl"
+      footer={footer}
+    >
       <form
+        id={formId}
         onSubmit={submit}
         className="space-y-5"
         onKeyDown={(e) => {
@@ -147,12 +144,11 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
           }
         }}
       >
-        <Segmented label="Tipo de movimiento" items={KINDS} value={form.kind} onChange={changeKind} />
+        <Segmented label="Tipo de movimiento" items={KIND_OPTIONS} value={form.kind} onChange={changeKind} />
 
         <label className="block">
           <span className="mb-1.5 block text-[13px] font-semibold uppercase text-muted">¿Cuánto?</span>
           <AmountInput
-            autoFocus
             value={form.amount}
             onChange={(amount) => set({ amount })}
             className="h-16 text-[36px] font-bold tracking-[-0.02em] max-lg:text-[34px]"
@@ -177,7 +173,7 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
                     style={on ? { boxShadow: `inset 0 0 0 1.5px ${v.color}`, backgroundColor: `${v.color}14` } : undefined}
                   >
                     <IconTile Icon={v.Icon} emoji={v.emoji} color={v.color} size={44} />
-                    <span className="w-full truncate text-center text-[11px] font-semibold">{c.name}</span>
+                    <span className="line-clamp-2 w-full hyphens-auto text-center text-[11px] font-semibold leading-[1.2] [overflow-wrap:anywhere]">{c.name}</span>
                   </button>
                 )
               })}
@@ -188,7 +184,7 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
                   className="flex min-w-0 flex-col items-center gap-1.5 rounded-[18px] px-1 py-2.5 text-muted transition-colors hover:bg-well"
                 >
                   <IconTile Icon={Ellipsis} color="#8e8e93" size={44} />
-                  <span className="text-[11px] font-semibold">Más</span>
+                  <span className="text-[11px] font-semibold leading-[1.2]">Más</span>
                 </button>
               )}
             </div>
@@ -264,23 +260,6 @@ function TransactionForm({ editing, onClose }: { editing: TransactionRow | null;
           placeholder={isTransfer ? 'Nota (opcional): plata para la semana' : 'Nota (opcional): almuerzo con el equipo'}
           onChange={(e) => set({ description: e.target.value })}
         />
-
-        <ErrorText>{error}</ErrorText>
-
-        <div className="flex items-center gap-2 pt-1">
-          {editing && (
-            <Button variant="danger" size="sm" onClick={remove}>
-              Eliminar
-            </Button>
-          )}
-          <Button variant="ghost" onClick={onClose} className="max-lg:hidden">
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={saving} className="ml-auto min-w-0 flex-1 lg:max-w-sm lg:h-12">
-            <span className="truncate">{saveLabel(form.kind, form.amount)}</span>
-          </Button>
-        </div>
-        {!editing && <p className="-mt-2 text-center text-xs text-faint max-lg:hidden">Enter guarda · Esc cierra</p>}
       </form>
     </Modal>
   )

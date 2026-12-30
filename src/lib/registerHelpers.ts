@@ -41,3 +41,21 @@ const SAVE_WORD: Record<TransactionKind, string> = {
 export function saveLabel(kind: TransactionKind, amount: number): string {
   return amount > 0 ? `${SAVE_WORD[kind]} · ${formatCOP(amount)}` : SAVE_WORD[kind]
 }
+
+const SAVED_WORD: Record<TransactionKind, string> = {
+  expense: 'Gasto guardado',
+  income: 'Ingreso guardado',
+  transfer: 'Movimiento guardado',
+}
+
+// Aviso que sale después de guardar: "Gasto guardado · $ 45.000"
+export function savedNotice(kind: TransactionKind, amount: number): string {
+  return `${SAVED_WORD[kind]} · ${formatCOP(amount)}`
+}
+
+// Tipos de movimiento, para elegir con Segmented
+export const KIND_OPTIONS: { id: TransactionKind; label: string }[] = [
+  { id: 'expense', label: 'Gasto' },
+  { id: 'income', label: 'Ingreso' },
+  { id: 'transfer', label: 'Entre cuentas' },
+]

@@ -7,11 +7,12 @@ import {
   type ReactNode,
   type SelectHTMLAttributes,
 } from 'react'
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
+import { animate, motion, useDragControls, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { PHONE } from '../lib/device'
 import { formatThousands, parseAmount } from '../lib/format'
 import { useKeyboardArea } from '../lib/keyboard'
+import { closesSheet } from '../lib/sheetDrag'
 
 // Componentes básicos de la interfaz, con el estilo Finanz (vidrio, píldoras, movimiento suave)
 
@@ -104,15 +105,22 @@ export function Modal({
   open,
   onClose,
   children,
+  footer,
+  floating = false,
   width = 'max-w-lg',
 }: {
   title: string
   open: boolean
   onClose: () => void
   children: ReactNode
+  /** Botones que quedan fijos abajo, siempre a la vista aunque el contenido se desplace */
+  footer?: ReactNode
+  /** Celular: ventana flotante de vidrio, separada de los bordes, en lugar de una hoja pegada abajo */
+  floating?: boolean
   width?: string
 }) {
   const panelRef = useRef<HTMLDivElement>(null)
+  const dragControls = useDragControls()
 
   useEffect(() => {
     if (!open) return
@@ -136,10 +144,11 @@ export function Modal({
   }, [area.keyboard, area.top, open])
 
   if (!open) return null
+  const gapBelow = !floating ? area.keyboard : area.keyboard > 0 ? area.keyboard + 10 : 'calc(env(safe-area-inset-bottom) + 12px)'
   return (
     <div
-      style={PHONE ? { top: area.top, bottom: -area.top, paddingBottom: area.keyboard } : undefined}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/25 p-4 pt-[6vh] backdrop-blur-[6px] dark:bg-black/60 max-lg:items-end max-lg:p-0 max-lg:pt-0"
+      style={PHONE ? { top: area.top, bottom: -area.top, paddingBottom: gapBelow } : undefined}
+      className={`fixed inset-0 z-50 flex items-start justify-center bg-black/25 p-4 pt-[6vh] backdrop-blur-[6px] dark:bg-black/60 max-lg:items-end max-lg:pt-0 ${floating ? 'max-lg:px-3' : 'max-lg:p-0'}`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -149,25 +158,54 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full ${width} rounded-[28px] bg-float shadow-pop ring-1 ring-line flex max-h-[calc(94dvh-16px)] flex-col max-lg:max-h-[min(92dvh,calc(100%-env(safe-area-inset-top)-8px))] max-lg:max-w-none max-lg:rounded-b-none`}
+        className={`w-full ${width} flex max-h-[calc(94dvh-16px)] flex-col max-lg:max-h-[min(92dvh,calc(100%-env(safe-area-inset-top)-8px))] max-lg:max-w-none ${
+          floating ? 'liquid-rim relative rounded-[32px] bg-float/85 shadow-pop' : 'rounded-[28px] bg-float shadow-pop ring-1 ring-line max-lg:rounded-b-none'
+        }`}
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.4, ease: EXPO }}
+        // Celular: la hoja se cierra bajándola desde la parte de arriba (el contenido se desplaza normal)
+        drag={PHONE ? 'y' : false}
+        dragControls={dragControls}
+        dragListener={false}
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={{ top: 0, bottom: 1 }}
+        onDragEnd={(_, info) => {
+          if (closesSheet(info.offset.y, info.velocity.y)) onClose()
+        }}
       >
-        {/* En el celular la ventana es una hoja que sube: se marca con la rayita de arriba */}
-        <span className="mx-auto mt-2 block h-[5px] w-9 rounded-full bg-line-strong lg:hidden" aria-hidden="true" />
-        <div className="flex items-center justify-between px-6 pb-1 pt-5 max-lg:px-5 max-lg:pt-2">
-          <h2 className="text-xl font-bold tracking-[-0.02em] max-lg:text-[17px] max-lg:font-semibold">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-well hover:text-fg"
-            aria-label="Cerrar"
-          >
-            ✕
-          </button>
+        <div className="max-lg:touch-none" onPointerDown={PHONE ? (e) => dragControls.start(e) : undefined}>
+          {/* En el celular la ventana es una hoja que sube: se marca con la rayita de arriba */}
+          <span className="mx-auto mt-2 block h-[5px] w-9 rounded-full bg-line-strong lg:hidden" aria-hidden="true" />
+          <div className="flex items-center justify-between px-6 pb-1 pt-5 max-lg:px-5 max-lg:pt-2">
+            <h2 className="text-xl font-bold tracking-[-0.02em] max-lg:text-[17px] max-lg:font-semibold">{title}</h2>
+            <button
+              type="button"
+              onClick={onClose}
+              className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-well hover:text-fg"
+              aria-label="Cerrar"
+            >
+              ✕
+            </button>
+          </div>
         </div>
-        <div className="scroll-thin overflow-y-auto px-6 pb-6 pt-3 max-lg:px-5 max-lg:pb-[calc(env(safe-area-inset-bottom)+20px)]">{children}</div>
+        <div
+          className={`scroll-thin min-h-0 overflow-y-auto px-6 pt-3 max-lg:px-5 ${
+            footer ? 'pb-4' : floating ? 'pb-5 max-lg:pb-4' : 'pb-6 max-lg:pb-[calc(env(safe-area-inset-bottom)+20px)]'
+          }`}
+        >
+          {children}
+        </div>
+        {footer && (
+          <div
+            className={`shrink-0 border-t border-line px-6 pb-5 pt-3 max-lg:px-5 ${
+              // Con el teclado abierto no hace falta el margen de la barra inferior del iPhone
+              area.keyboard > 0 ? 'max-lg:pb-3' : 'max-lg:pb-[calc(env(safe-area-inset-bottom)+12px)]'
+            }`}
+          >
+            {footer}
+          </div>
+        )}
       </motion.div>
     </div>
   )
@@ -295,7 +333,7 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKey}
-      className="relative inline-grid auto-cols-fr grid-flow-col rounded-full bg-glass p-[3px] shadow-[inset_0_0_0_1px_var(--cb-rim)] max-lg:grid max-lg:w-full"
+      className="relative inline-grid auto-cols-fr grid-flow-col liquid rounded-full p-[3px] max-lg:grid max-lg:w-full"
     >
       <span
         className="pointer-events-none absolute inset-y-[3px] left-[3px]"

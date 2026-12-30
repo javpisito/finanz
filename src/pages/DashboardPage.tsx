@@ -242,11 +242,11 @@ export function DashboardPage() {
           <div className="grid grid-cols-12 gap-5 max-lg:grid-cols-1">
             <section aria-label="Tus cuentas" className="col-span-5 min-w-0 max-lg:col-span-1">
               <SectionLabel action={<LinkButton to="/cuentas">Ver todas</LinkButton>}>Tus cuentas</SectionLabel>
-              <ul className="no-scrollbar grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2.5 max-lg:-mx-5 max-lg:-my-4 max-lg:flex max-lg:snap-x max-lg:overflow-x-auto max-lg:px-5 max-lg:py-4">
+              <ul className="no-scrollbar grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2.5 max-lg:-mx-5 max-lg:-mb-12 max-lg:-mt-4 max-lg:flex max-lg:snap-x max-lg:scroll-px-5 max-lg:overflow-x-auto max-lg:px-5 max-lg:pb-12 max-lg:pt-4">
                 {data.accounts.map((a, i) => (
                   <li
                     key={a.id}
-                    className={`grid min-w-0 snap-start gap-1.5 rounded-[20px] p-3.5 text-white shadow-[inset_0_-8px_20px_rgba(20,20,89,0.18),inset_0_1.5px_1px_rgba(255,255,255,0.6),0_14px_30px_rgba(46,107,255,0.32)] [background:var(--cb-account-card)] dark:text-fg dark:shadow-[inset_0_0_0_1px_var(--cb-rim)] max-lg:max-w-[230px] max-lg:shrink-0 ${
+                    className={`liquid-rim relative grid min-w-0 snap-start gap-1.5 rounded-[20px] p-3.5 text-white shadow-[inset_0_-8px_20px_rgba(20,20,89,0.18),inset_0_1.5px_1px_rgba(255,255,255,0.6),0_14px_30px_rgba(46,107,255,0.32)] [background:var(--cb-account-card)] dark:text-fg dark:shadow-[inset_0_0_0_1px_var(--cb-rim)] max-lg:max-w-[230px] max-lg:shrink-0 ${
                       i === 0 ? 'max-lg:min-w-[148px]' : 'max-lg:min-w-[118px]'
                     }`}
                   >

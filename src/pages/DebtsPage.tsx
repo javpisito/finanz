@@ -11,6 +11,7 @@ import { formatCOP, formatMonth, todayISO } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { useAppState } from '../state/AppState'
 import type { DebtWithStatus } from '../types'
+import { DebtFlow } from '../components/DebtFlow'
 import { DebtFormModal, HistoryModal, PayModal } from './debts/DebtModals'
 import { usePlanMonth } from './PlanPage'
 
@@ -184,7 +185,8 @@ export function DebtsPage() {
         </section>
       )}
 
-      {dialog?.type === 'form' && <DebtFormModal debt={dialog.debt} onClose={close} onSaved={saved} />}
+      {dialog?.type === 'form' &&
+        (dialog.debt ? <DebtFormModal debt={dialog.debt} onClose={close} onSaved={saved} /> : <DebtFlow onClose={close} />)}
       {dialog?.type === 'pay' && <PayModal debt={dialog.debt} onClose={close} onSaved={saved} />}
       {dialog?.type === 'history' && <HistoryModal debt={dialog.debt} onClose={close} />}
     </>

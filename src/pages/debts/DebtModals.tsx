@@ -1,52 +1,41 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { listAccounts } from '../../db/accounts'
 import { listCategories } from '../../db/categories'
-import { createDebt, deleteDebt, listDebtPayments, payDebt, setDebtArchived, updateDebt } from '../../db/debts'
+import { deleteDebt, listDebtPayments, payDebt, setDebtArchived, updateDebt } from '../../db/debts'
 import { AmountInput, Button, Chip, ChipGroup, ErrorText, Field, Input, Modal, Segmented, Select } from '../../components/ui'
 import { confirmAction } from '../../lib/confirm'
+import { DEBT_MODES, debtMode, DEFAULT_DEBT_CATEGORY, type DebtMode } from '../../lib/debtFlow'
 import { errorMessage } from '../../lib/errors'
 import { formatCOP, formatDate, todayISO } from '../../lib/format'
 import { getLastAccountId, setLastAccountId } from '../../lib/prefs'
 import { useAsync } from '../../lib/useAsync'
 import type { DebtDirection, DebtInput, DebtKind, DebtWithStatus } from '../../types'
 
-// Categorías creadas por la migración de deudas: se usan por defecto
-const DEFAULT_CATEGORY: Record<DebtDirection, string> = { owe: 'Pago de deudas', owed: 'Me pagaron una deuda' }
-
-type Mode = 'owe-balance' | 'owe-monthly' | 'owed'
-
-const MODES: { id: Mode; label: string }[] = [
-  { id: 'owe-balance', label: 'Una deuda' },
-  { id: 'owe-monthly', label: 'Un pago fijo' },
-  { id: 'owed', label: 'Alguien me debe' },
-]
-
-const MODE_HELP: Record<Mode, string> = {
+const MODE_HELP: Record<DebtMode, string> = {
   'owe-balance': 'Plata que debes y vas pagando hasta llegar a cero: tarjeta de crédito, préstamo, plata que te prestaron.',
   'owe-monthly': 'Algo que pagas todos los meses: arriendo, servicios, celular, una suscripción.',
   owed: 'Plata que le prestaste a alguien y te va devolviendo.',
 }
 
-const toMode = (d: { direction: DebtDirection; kind: DebtKind }): Mode =>
-  d.direction === 'owed' ? 'owed' : d.kind === 'monthly' ? 'owe-monthly' : 'owe-balance'
-
+// Editar una deuda: todo junto. Las nuevas se agregan con DebtFlow, pregunta por pregunta.
 export function DebtFormModal({
   debt,
   onClose,
   onSaved,
 }: {
-  debt: DebtWithStatus | null
+  debt: DebtWithStatus
   onClose: () => void
   onSaved: () => void
 }) {
-  const [mode, setMode] = useState<Mode>(debt ? toMode(debt) : 'owe-balance')
+  const formId = useId()
+  const [mode, setMode] = useState<DebtMode>(debtMode(debt))
   const [form, setForm] = useState({
-    name: debt?.name ?? '',
-    amount: debt?.amount ?? 0,
-    installment: debt?.installment ?? 0,
-    due_day: debt?.due_day ? String(debt.due_day) : '',
-    category_id: debt?.category_id ?? 0,
-    note: debt?.note ?? '',
+    name: debt.name,
+    amount: debt.amount,
+    installment: debt.installment ?? 0,
+    due_day: debt.due_day ? String(debt.due_day) : '',
+    category_id: debt.category_id,
+    note: debt.note ?? '',
   })
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -58,10 +47,10 @@ export function DebtFormModal({
   // Si la categoría elegida no sirve para este tipo, se usa la de por defecto
   const categoryId = kindCategories.some((c) => c.id === form.category_id)
     ? form.category_id
-    : (kindCategories.find((c) => c.name === DEFAULT_CATEGORY[direction])?.id ?? kindCategories[0]?.id ?? 0)
+    : (kindCategories.find((c) => c.name === DEFAULT_DEBT_CATEGORY[direction])?.id ?? kindCategories[0]?.id ?? 0)
 
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }))
-  const locked = Boolean(debt && debt.payment_count > 0) // con pagos no se cambia entre "debo" y "me deben"
+  const locked = debt.payment_count > 0 // con pagos no se cambia entre "debo" y "me deben"
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -79,8 +68,7 @@ export function DebtFormModal({
       note: form.note,
     }
     try {
-      if (debt) await updateDebt(debt.id, input)
-      else await createDebt(input)
+      await updateDebt(debt.id, input)
       onSaved()
     } catch (err) {
       setError(errorMessage(err))
@@ -89,7 +77,6 @@ export function DebtFormModal({
   }
 
   async function remove() {
-    if (!debt) return
     if (!(await confirmAction(`¿Eliminar "${debt.name}"? No se puede deshacer.`, 'Eliminar'))) return
     try {
       await deleteDebt(debt.id)
@@ -100,21 +87,43 @@ export function DebtFormModal({
   }
 
   async function archive() {
-    if (!debt) return
     await setDebtArchived(debt.id, !debt.archived)
     onSaved()
   }
 
   const amountLabel =
-    mode === 'owe-monthly' ? '¿Cuánto pagas cada mes?' : mode === 'owed' ? '¿Cuánto te debe?' : debt ? '¿Cuánto debías al registrarla?' : '¿Cuánto debes hoy?'
+    mode === 'owe-monthly' ? '¿Cuánto pagas cada mes?' : mode === 'owed' ? '¿Cuánto te debe?' : '¿Cuánto debías al registrarla?'
+
+  // Fuera del formulario para quedar siempre a la vista, también con el teclado abierto
+  const footer = (
+    <div className="space-y-2">
+      <ErrorText>{error}</ErrorText>
+      <div className="flex items-center gap-2">
+        {debt.payment_count === 0 && (
+          <Button variant="danger" size="sm" onClick={remove}>
+            Eliminar
+          </Button>
+        )}
+        <Button variant="ghost" size="sm" onClick={archive}>
+          {debt.archived ? 'Volver a usar' : 'Archivar'}
+        </Button>
+        <Button variant="ghost" onClick={onClose} className="ml-auto max-lg:hidden">
+          Cancelar
+        </Button>
+        <Button type="submit" form={formId} disabled={saving} className="max-lg:ml-auto max-lg:flex-1">
+          Guardar
+        </Button>
+      </div>
+    </div>
+  )
 
   return (
-    <Modal open title={debt ? 'Editar' : 'Agregar'} onClose={onClose} width="max-w-xl">
-      <form onSubmit={submit} className="space-y-5">
+    <Modal open title="Editar" onClose={onClose} width="max-w-xl" footer={footer}>
+      <form id={formId} onSubmit={submit} className="space-y-5">
         <div>
           <Segmented
-            label="Qué quieres agregar"
-            items={locked ? MODES.filter((m) => (direction === 'owed' ? m.id === 'owed' : m.id !== 'owed')) : MODES}
+            label="Qué es"
+            items={locked ? DEBT_MODES.filter((m) => (direction === 'owed' ? m.id === 'owed' : m.id !== 'owed')) : DEBT_MODES}
             value={mode}
             onChange={setMode}
           />
@@ -123,7 +132,6 @@ export function DebtFormModal({
 
         <Field label={mode === 'owed' ? '¿Quién te debe?' : '¿Qué es?'}>
           <Input
-            autoFocus
             value={form.name}
             placeholder={mode === 'owe-balance' ? 'Ej: Tarjeta RappiPay' : mode === 'owe-monthly' ? 'Ej: Arriendo' : 'Ej: Camilo'}
             onChange={(e) => set({ name: e.target.value })}
@@ -176,29 +184,6 @@ export function DebtFormModal({
         <Field label="Nota (opcional)">
           <Input value={form.note} onChange={(e) => set({ note: e.target.value })} />
         </Field>
-
-        <ErrorText>{error}</ErrorText>
-
-        <div className="flex items-center gap-2 pt-1">
-          {debt && debt.payment_count === 0 && (
-            <Button variant="danger" size="sm" onClick={remove}>
-              Eliminar
-            </Button>
-          )}
-          {debt && (
-            <Button variant="ghost" size="sm" onClick={archive}>
-              {debt.archived ? 'Volver a usar' : 'Archivar'}
-            </Button>
-          )}
-          <div className="ml-auto flex gap-2">
-            <Button variant="ghost" onClick={onClose}>
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={saving}>
-              Guardar
-            </Button>
-          </div>
-        </div>
       </form>
     </Modal>
   )

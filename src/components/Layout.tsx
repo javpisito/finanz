@@ -1,11 +1,20 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { motion } from 'motion/react'
+import type { AddOption } from '../lib/addMenu'
+import { useIsDark } from '../lib/chartTheme'
 import { useAppState } from '../state/AppState'
 import { PlusIcon } from './Icons'
+import { DebtFlow } from './DebtFlow'
+import { NoticeBar } from './NoticeBar'
 import { DesktopTabs, PhoneTabBar } from './TabBar'
 import { TransactionModal } from './TransactionModal'
 import { EXPO } from './ui'
+import { GradientWave } from './ui/gradient-wave'
+
+// Fondo de olas: el primer color es la base y los demás son las capas
+const WAVE_LIGHT = ['#5cbdf8', '#ffffff', '#6cc4fa', '#ffffff', '#8fb8ff', '#ffffff']
+const WAVE_DARK = ['#07080b', '#0d2b4a', '#07080b', '#123a66', '#07080b', '#15265c']
 
 function Logo() {
   return (
@@ -16,7 +25,15 @@ function Logo() {
 }
 
 export function Layout() {
-  const { openNewTransaction } = useAppState()
+  const { openNewTransaction, openNewOfKind, transactionModal, hideNotice } = useAppState()
+  const [addOpen, setAddOpen] = useState(false)
+  const [newDebt, setNewDebt] = useState(false)
+  const dark = useIsDark()
+
+  function add(option: AddOption) {
+    if (option === 'debt') setNewDebt(true)
+    else openNewOfKind(option)
+  }
 
   // Ctrl+N abre el registro rápido desde cualquier pantalla (y evita que el WebView abra otra ventana)
   useEffect(() => {
@@ -32,14 +49,12 @@ export function Layout() {
 
   return (
     <div className="relative isolate flex h-full flex-col overflow-hidden">
-      {/* Fondo: resplandores de color y, en modo claro, orbes con brillo. Nunca reciben clics. */}
-      <div className="glow pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <span className="orb right-[-95px] top-[130px] h-[150px] w-[150px] max-lg:right-[-60px] max-lg:top-[-30px]" />
-        <span className="orb green bottom-[-70px] left-[-60px] h-[170px] w-[170px]" />
-      </div>
+      {/* Fondo de olas. Se detiene detrás de una ventana o del menú del +, donde va borroso, para cuidar la batería. */}
+      <GradientWave
+        className="-z-10"
+        colors={dark ? WAVE_DARK : WAVE_LIGHT}
+        isPlaying={!addOpen && !newDebt && !transactionModal.open}
+      />
 
       {/* PC: nombre, las 4 secciones y el botón para registrar */}
       <motion.header
@@ -75,9 +90,18 @@ export function Layout() {
       </main>
 
       {/* iPhone: barra flotante con las 4 secciones y el + */}
-      <PhoneTabBar onAdd={openNewTransaction} />
+      <PhoneTabBar
+        addOpen={addOpen}
+        onAddOpenChange={(open) => {
+          if (open) hideNotice()
+          setAddOpen(open)
+        }}
+        onAdd={add}
+      />
 
+      <NoticeBar />
       <TransactionModal />
+      {newDebt && <DebtFlow onClose={() => setNewDebt(false)} />}
     </div>
   )
 }

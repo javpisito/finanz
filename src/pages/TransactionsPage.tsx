@@ -101,7 +101,7 @@ export function TransactionsPage() {
       />
 
       {/* Filtros: buscador y tipo a la vista; cuenta y categoría, en "Más filtros" */}
-      <div className="mb-5 grid gap-3">
+      <div className="mb-5 grid grid-cols-1 gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <label className="relative min-w-0 flex-[1_1_260px]">
             <span className="sr-only">Buscar</span>

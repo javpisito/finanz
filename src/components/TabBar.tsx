@@ -1,7 +1,8 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { motion } from 'motion/react'
-import { Plus } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import type { AddOption } from '../lib/addMenu'
 import { SECTIONS, sectionFor } from '../lib/routes'
+import { AddMenu } from './AddMenu'
 import { EXPO } from './ui'
 
 // Barra de pestañas "Liquid Glass": cápsula de vidrio con las 4 secciones.
@@ -10,7 +11,7 @@ import { EXPO } from './ui'
 export function DesktopTabs() {
   const active = sectionFor(useLocation().pathname)
   return (
-    <nav aria-label="Secciones" className="justify-self-center rounded-full bg-glass p-1 shadow-[inset_0_0_0_1px_var(--cb-rim)] backdrop-blur-2xl">
+    <nav aria-label="Secciones" className="justify-self-center liquid rounded-full p-1">
       <ul className="relative flex gap-0.5">
         {SECTIONS.map(({ to, label, Icon, end }) => {
           const on = active === to
@@ -43,48 +44,66 @@ export function DesktopTabs() {
   )
 }
 
-export function PhoneTabBar({ onAdd }: { onAdd: () => void }) {
+export function PhoneTabBar({
+  addOpen,
+  onAddOpenChange,
+  onAdd,
+}: {
+  addOpen: boolean
+  onAddOpenChange: (open: boolean) => void
+  onAdd: (option: AddOption) => void
+}) {
   const active = sectionFor(useLocation().pathname)
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 flex justify-center gap-2.5 px-3 lg:hidden">
-      <nav
-        aria-label="Secciones"
-        className="pointer-events-auto flex h-16 min-w-0 max-w-[290px] flex-1 items-center rounded-[32px] bg-glass px-1 shadow-[inset_0_0_0_1px_var(--cb-rim),0_16px_36px_rgba(46,89,178,0.2)] backdrop-blur-2xl dark:shadow-[inset_0_0_0_1px_var(--cb-rim)]"
-      >
-        {SECTIONS.map(({ to, label, Icon, end }) => {
-          const on = active === to
-          return (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              aria-current={on ? 'page' : undefined}
-              className={`relative flex min-w-0 flex-1 flex-col items-center gap-[3px] rounded-[26px] py-[7px] text-[10px] font-semibold ${
-                on ? 'text-white' : 'text-muted'
-              }`}
-            >
-              {on && (
-                <motion.span
-                  layoutId="phone-tab-pill"
-                  className="absolute inset-0 rounded-[26px] [background:var(--cb-accent)] shadow-[0_6px_14px_rgba(38,99,235,0.35)] dark:[background:rgba(255,255,255,0.13)] dark:shadow-none"
-                  transition={{ duration: 0.45, ease: EXPO }}
-                  aria-hidden="true"
-                />
-              )}
-              <Icon size={22} strokeWidth={2} className="relative" aria-hidden="true" />
-              <span className="relative max-w-full truncate">{label}</span>
-            </NavLink>
-          )
-        })}
-      </nav>
-      <button
-        type="button"
-        onClick={onAdd}
-        aria-label="Registrar un gasto, ingreso o movimiento entre cuentas"
-        className="pointer-events-auto grid h-16 w-16 shrink-0 place-items-center rounded-full text-on-accent shadow-accent [background:var(--cb-accent)] active:scale-95"
-      >
-        <Plus size={28} strokeWidth={2.2} />
-      </button>
-    </div>
+    <>
+      {/* Con el menú del + abierto, el resto de la pantalla se difumina y al tocarlo se cierra */}
+      <AnimatePresence>
+        {addOpen && (
+          <motion.div
+            className="absolute inset-0 z-30 bg-page/55 backdrop-blur-[10px] lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => onAddOpenChange(false)}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
+      <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 flex justify-center gap-2.5 px-3 lg:hidden">
+        <nav
+          aria-label="Secciones"
+          inert={addOpen}
+          className={`${addOpen ? 'opacity-35' : 'pointer-events-auto'} transition-opacity flex h-16 min-w-0 max-w-[290px] flex-1 items-center rounded-[32px] liquid px-1`}
+        >
+          {SECTIONS.map(({ to, label, Icon, end }) => {
+            const on = active === to
+            return (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                aria-current={on ? 'page' : undefined}
+                className={`relative flex min-w-0 flex-1 flex-col items-center gap-[3px] rounded-[26px] py-[7px] text-[10px] font-semibold ${
+                  on ? 'text-white' : 'text-muted'
+                }`}
+              >
+                {on && (
+                  <motion.span
+                    layoutId="phone-tab-pill"
+                    className="absolute inset-0 rounded-[26px] [background:var(--cb-accent)] shadow-[0_6px_14px_rgba(38,99,235,0.35)] dark:[background:rgba(255,255,255,0.13)] dark:shadow-none"
+                    transition={{ duration: 0.45, ease: EXPO }}
+                    aria-hidden="true"
+                  />
+                )}
+                <Icon size={22} strokeWidth={2} className="relative" aria-hidden="true" />
+                <span className="relative max-w-full truncate">{label}</span>
+              </NavLink>
+            )
+          })}
+        </nav>
+        <AddMenu open={addOpen} onOpenChange={onAddOpenChange} onChoose={onAdd} />
+      </div>
+    </>
   )
 }

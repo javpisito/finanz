@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatCOP } from './format'
-import { dateChoice, saveLabel, visibleCategoryTiles, yesterdayISO } from './registerHelpers'
+import { dateChoice, saveLabel, visibleCategoryTiles, yesterdayISO, savedNotice } from './registerHelpers'
 
 const cats = (n: number) => Array.from({ length: n }, (_, i) => ({ id: i + 1 }))
 
@@ -38,4 +38,12 @@ describe('saveLabel', () => {
     expect(saveLabel('transfer', 1000)).toBe(`Guardar movimiento · ${formatCOP(1000)}`)
   })
   it('sin monto, solo el texto', () => expect(saveLabel('expense', 0)).toBe('Guardar gasto'))
+})
+
+describe('savedNotice', () => {
+  it('dice qué se guardó y cuánto', () => {
+    expect(savedNotice('expense', 45_000).replace(/\s/g, ' ')).toBe('Gasto guardado · $ 45.000')
+    expect(savedNotice('income', 45_000).replace(/\s/g, ' ')).toBe('Ingreso guardado · $ 45.000')
+    expect(savedNotice('transfer', 45_000).replace(/\s/g, ' ')).toBe('Movimiento guardado · $ 45.000')
+  })
 })
