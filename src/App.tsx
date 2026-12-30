@@ -1,10 +1,10 @@
+import { lazy, Suspense } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { AppStateProvider } from './state/AppState'
 import { LEGACY_REDIRECTS } from './lib/routes'
 import { DashboardPage } from './pages/DashboardPage'
 import { TransactionsPage } from './pages/TransactionsPage'
-import { ReportsPage } from './pages/ReportsPage'
 import { BudgetsPage } from './pages/BudgetsPage'
 import { GoalsPage } from './pages/GoalsPage'
 import { DebtsPage } from './pages/DebtsPage'
@@ -13,6 +13,9 @@ import { AccountsPage } from './pages/AccountsPage'
 import { SettingsSubpage } from './pages/accounts/SettingsSubpage'
 import { CategoriesSection } from './pages/settings/CategoriesSection'
 import { BackupSection } from './pages/settings/BackupSection'
+
+// Las gráficas pesan casi la mitad de la app: se cargan al entrar a Reportes, no al abrir
+const ReportsPage = lazy(() => import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage })))
 
 export default function App() {
   return (
@@ -41,7 +44,9 @@ export default function App() {
               path="cuentas/reportes"
               element={
                 <SettingsSubpage title="Reportes">
-                  <ReportsPage />
+                  <Suspense fallback={null}>
+                    <ReportsPage />
+                  </Suspense>
                 </SettingsSubpage>
               }
             />

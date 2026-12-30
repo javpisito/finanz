@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { SCROLL_REST_MS, waveSpeed } from '../../lib/waveRest'
 
 // Fondo de olas de color en movimiento, dibujado con WebGL.
 // Adaptado del componente "Gradient Wave": mismas olas y mismas opciones, pero pensado para una app
@@ -42,6 +43,7 @@ const DEFAULT_DEFORM: Deform = {
   noiseSeed: 5,
 }
 const FRAME_MS = 1000 / 30
+const TOUCH_EVENTS = ['pointerdown', 'pointermove', 'keydown']
 
 // Ruido simplex 3D (Ashima Arts / Ian McEwan, licencia MIT)
 const SIMPLEX = `
@@ -273,12 +275,17 @@ export function GradientWave({
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
     let last = 0
+    let lastTouch = performance.now()
+    let lastScroll = -Infinity
+    let scrollTimer = 0
     const canMove = () => playing.current && !calm.matches && !document.hidden
     const tick = (now: number) => {
       frame = 0
       if (!canMove()) return
+      const speed = waveSpeed({ sinceTouch: now - lastTouch, sinceScroll: now - lastScroll })
+      if (speed === 0) return // quietas: ni siquiera se piden cuadros hasta que haya movimiento
       if (now - last >= FRAME_MS - 2) {
-        elapsed.current += Math.min(now - last, 66)
+        elapsed.current += Math.min(now - last, 66) * speed
         last = now
         wave.draw(elapsed.current)
       }
@@ -288,6 +295,18 @@ export function GradientWave({
       if (!frame && canMove()) frame = requestAnimationFrame(tick)
     }
     wake.current = start
+    const onTouch = () => {
+      lastTouch = performance.now()
+      start()
+    }
+    const onScroll = () => {
+      lastTouch = lastScroll = performance.now()
+      clearTimeout(scrollTimer)
+      scrollTimer = window.setTimeout(start, SCROLL_REST_MS + 20)
+    }
+    const passive = { capture: true, passive: true }
+    for (const type of TOUCH_EVENTS) window.addEventListener(type, onTouch, passive)
+    window.addEventListener('scroll', onScroll, passive)
 
     const observer = new ResizeObserver(() => {
       if (!container.clientWidth || !container.clientHeight) return
@@ -302,6 +321,9 @@ export function GradientWave({
     return () => {
       wake.current = () => {}
       cancelAnimationFrame(frame)
+      clearTimeout(scrollTimer)
+      for (const type of TOUCH_EVENTS) window.removeEventListener(type, onTouch, passive)
+      window.removeEventListener('scroll', onScroll, passive)
       observer.disconnect()
       document.removeEventListener('visibilitychange', start)
       calm.removeEventListener('change', start)

@@ -11,7 +11,7 @@
 :root {
   --cb-bg: #eef3fb;
   --cb-bg-image: linear-gradient(180deg, #e3eefc 0%, #eef3fb 50%, #f6f8fc 100%);
-  --cb-pane-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.42) 72%);
+  --cb-pane-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.48) 72%);
   --cb-liquid-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.2) 100%);
   --cb-liquid-shadow: inset 0 6px 12px -6px rgba(255, 255, 255, 0.95), inset 0 -8px 14px -8px rgba(255, 255, 255, 0.7), 0 12px 30px rgba(30, 80, 160, 0.2);
   --cb-specular: linear-gradient(135deg, #fff 0%, rgba(255, 255, 255, 0.35) 32%, rgba(255, 255, 255, 0.2) 64%, rgba(255, 255, 255, 0.95) 100%);
@@ -168,15 +168,21 @@ td {
 
 @layer components {
   /*
-    Liquid glass: vidrio claro que deja ver las olas. Tres partes: poco desenfoque con el color
-    un poco subido, un borde de luz que brilla en dos esquinas (::before) y un reflejo interior.
+    Liquid glass: vidrio claro que deja ver las olas. Tres partes: fondo translúcido, un borde de luz que brilla en dos esquinas (::before) y un reflejo interior.
     La refracción con filtros SVG no existe en Safari, así que no se usa: se vería solo en el PC.
   */
   .pane,
   .liquid {
     position: relative;
-    -webkit-backdrop-filter: blur(var(--glass-blur, 14px)) saturate(var(--cb-saturate));
-    backdrop-filter: blur(var(--glass-blur, 14px)) saturate(var(--cb-saturate));
+    isolation: isolate;
+  }
+  /*
+    El desenfoque es lo más caro: el teléfono lo repite con cada cuadro de las olas. Solo lo llevan
+    los controles que flotan. Las tarjetas no lo necesitan, porque las olas ya son suaves.
+  */
+  .liquid {
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--cb-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--cb-saturate));
   }
   .pane {
     min-width: 0;
