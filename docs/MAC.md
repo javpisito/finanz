@@ -6,40 +6,41 @@ La Mac ya debe tener todo lo de la sección 1 de `docs/IPHONE.md` (Xcode, Node, 
 
 ---
 
-## 1. Pasar el proyecto con su historial (solo la primera vez)
+## 1. Traer el proyecto de GitHub (solo la primera vez)
 
-El zip `Finanz - proyecto.zip` trae los archivos pero **no el historial** de cambios (git). Para trabajar en la Mac usa el archivo **`Finanz.bundle`**, que es el proyecto completo con todo su historial.
+El proyecto está en https://github.com/javpisito/finanz con todo su historial.
 
-1. Copia `Finanz.bundle` del Escritorio del PC a la Carpeta de descargas de la Mac (correo, iCloud Drive, Google Drive o USB).
-2. En Terminal:
+1. Si ya tenías la carpeta `~/Documents/Finanz`, guárdala con otro nombre (su historial es el anterior y no se mezcla con el de GitHub):
 
    ```sh
+   mv ~/Documents/Finanz ~/Documents/Finanz-viejo
+   ```
+
+2. Entra a GitHub y clona el proyecto:
+
+   ```sh
+   brew install gh
+   gh auth login
    cd ~/Documents
-   git clone ~/Downloads/Finanz.bundle Finanz
+   gh repo clone javpisito/finanz Finanz
    cd Finanz
-   git remote remove origin
    git config user.name "Jordan"
+   git config user.email "244241633+javpisito@users.noreply.github.com"
    npm install
    ```
 
-3. Trae el proyecto de iPhone que ya tenías firmado (no viaja en el bundle porque se crea en la Mac):
+   El repositorio es **público**: ese correo es el privado de GitHub, para que el tuyo no quede a la vista en los commits.
+
+3. Trae el proyecto de iPhone que ya tenías firmado (no está en GitHub porque se crea en la Mac):
 
    ```sh
-   cp -R ~/Documents/MisFinanzas/src-tauri/gen/apple src-tauri/gen/
+   mkdir -p src-tauri/gen
+   cp -R ~/Documents/Finanz-viejo/src-tauri/gen/apple src-tauri/gen/
    ```
 
    Si esa carpeta no existe, corre `npm run ios:init` y vuelve a elegir tu Team (paso 5 de `docs/IPHONE.md`).
 
-4. Revisa que todo esté bien:
-
-   ```sh
-   git log --oneline -3
-   npm test
-   ```
-
-   Debe mostrar los últimos cambios (el más reciente: "Guía para trabajar desde la Mac") y todas las pruebas en verde.
-
-Desde ahora trabaja **en `~/Documents/Finanz`**. La carpeta vieja `MisFinanzas` ya no se usa.
+4. Revisa que todo esté bien con `npm test`.
 
 ---
 
@@ -98,33 +99,30 @@ Igual que siempre: `npm run ios:open` y ▶ en Xcode (paso 5 de `docs/IPHONE.md`
 
 ---
 
-## 4. Devolver los cambios al PC
+## 4. Pasar cambios entre la Mac y el PC
 
-La Mac **no puede hacer el instalador de Windows** (`.exe`); eso se hace en el PC.
-
-1. En la Mac, con todo unido en `main`:
-
-   ```sh
-   cd ~/Documents/Finanz
-   git bundle create ~/Desktop/Finanz-mac.bundle main
-   ```
-
-2. Pasa `Finanz-mac.bundle` al Escritorio del PC.
-3. En el PC (o pídeselo a Claude en el PC):
-
-   ```powershell
-   cd C:\Users\javp1\Desktop\Apps\Finanz
-   git pull --ff-only C:\Users\javp1\Desktop\Finanz-mac.bundle main
-   npm install
-   npm test
-   npm run tauri build
-   ```
-
-**Importante:** no hagas cambios en el PC y en la Mac al mismo tiempo. Si haces algo en el PC después, haz un `Finanz.bundle` nuevo desde el PC (`git bundle create Finanz.bundle --all`) y en la Mac tráelo con:
+Antes de empezar a trabajar, en cualquiera de los dos equipos:
 
 ```sh
-git pull --ff-only ~/Downloads/Finanz.bundle main
+git checkout main
+git pull --ff-only
 ```
+
+Al terminar, con todo unido en `main` y las pruebas en verde:
+
+```sh
+git push
+```
+
+La Mac **no puede hacer el instalador de Windows** (`.exe`). En el PC, después de `git pull --ff-only`:
+
+```powershell
+npm install
+npm test
+npm run tauri build
+```
+
+**Importante:** nunca subas respaldos (`mis-finanzas-respaldo-….json`) ni la base de datos (`finanzas.db`): el repositorio es público y ahí están tus movimientos.
 
 ---
 
